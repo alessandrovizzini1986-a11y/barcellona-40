@@ -1,0 +1,269 @@
+{
+  "id": 1,
+  "nome": "Scheda 1",
+  "obiettivo": "Primo approccio pull up",
+  "sedute": 2,
+  "inizio": "2026-08-31",
+  "fine": "2026-10-11",
+  "settimane": 6,
+  "riscaldamento": [
+    {
+      "n": "Aerobico",
+      "min": 8,
+      "d": "Cyclette, tapis o ellittica: ritmo in cui sudi ma riesci a parlare."
+    },
+    {
+      "n": "Mobilità",
+      "min": 7,
+      "d": "Spalle (circonduzioni e bastone), anche (affondo mobile), caviglie."
+    }
+  ],
+  "stretching": {
+    "min": 10,
+    "d": "Catena posteriore, pettorali, flessori dell’anca, dorsali. 30–40\" per posizione, senza rimbalzi."
+  },
+  "giorni": [
+    {
+      "id": "A",
+      "nome": "Giorno A",
+      "esercizi": [
+        {
+          "id": "leg-press",
+          "n": "Leg Press",
+          "gruppo": "gambe",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "w": [
+            [[60, 12], [70, 10], [80, 8]],
+            [[70, 12], [80, 10], [90, 8]],
+            [[70, 12], [80, 10], [90, 8], [100, 6]],
+            [[80, 10], [90, 8], [90, 8], [100, 6]],
+            [[80, 12], [90, 10], [100, 8], [110, 6]],
+            [[90, 10], [100, 8], [100, 8], [110, 6]]
+          ]
+        },
+        {
+          "id": "pull-up-ass",
+          "n": "Pull up assistiti",
+          "gruppo": "dorso",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "assist": true,
+          "nota": "Il carico è l’assistenza della macchina: meno assistenza = più difficile.",
+          "w": [
+            [[-60, 8], [-60, 8], [-65, 10], [-65, 10]],
+            [[-60, 9], [-60, 9], [-60, 9], [-60, 9]],
+            [[-60, 10], [-60, 10], [-60, 10], [-60, 10]],
+            [[-55, 7], [-55, 7], [-60, 10], [-60, 10]],
+            [[-55, 8], [-55, 8], [-55, 8], [-55, 8]],
+            [[-55, 9], [-55, 9], [-55, 9], [-55, 9]]
+          ]
+        },
+        {
+          "id": "leg-extension",
+          "n": "Leg Extension",
+          "gruppo": "gambe",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "nota": "Fermo 2\" in alto, in massima contrazione.",
+          "w": [
+            [[25, 8], [25, 8], [25, 8]],
+            [[25, 9], [25, 9], [25, 9]],
+            [[25, 10], [25, 10], [25, 10]],
+            [[30, 7], [30, 7], [30, 7]],
+            [[30, 8], [30, 8], [30, 8]],
+            [[30, 9], [30, 9], [30, 9]]
+          ]
+        },
+        {
+          "id": "pulley-triangolo",
+          "n": "Pulley con triangolo",
+          "gruppo": "dorso",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "w": [
+            [[25, 10], [25, 10], [25, 10]],
+            [[25, 11], [25, 11], [25, 11]],
+            [[25, 12], [25, 12], [25, 12]],
+            [[30, 8], [30, 8], [30, 8]],
+            [[30, 9], [30, 9], [30, 9]],
+            [[30, 10], [30, 10], [30, 10]]
+          ]
+        },
+        {
+          "id": "chest-press",
+          "n": "Chest Press",
+          "gruppo": "petto",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "w": [
+            [[30, 10], [30, 10], [30, 10], [30, 10]],
+            [[35, 8], [35, 8], [30, 10], [30, 10]],
+            [[40, 6], [35, 8], [35, 8], [30, 10]],
+            [[40, 6], [40, 6], [35, 8], [35, 8]],
+            [[40, 6], [40, 6], [40, 6], [40, 6]],
+            [[40, 7], [40, 7], [40, 7], [40, 7]]
+          ]
+        },
+        {
+          "id": "push-down",
+          "n": "Push down",
+          "gruppo": "braccia",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "w": [
+            [[12.5, 10, 12], [12.5, 10, 12], [12.5, 10, 12]],
+            [[12.5, 10, 12], [12.5, 10, 12], [12.5, 10, 12]],
+            [[15, 10], [15, 10], [15, 10]],
+            [[15, 10], [15, 10], [15, 10]],
+            [[17.5, 8, 10], [17.5, 8, 10], [17.5, 8, 10]],
+            [[17.5, 8, 10], [17.5, 8, 10], [17.5, 8, 10]]
+          ]
+        },
+        {
+          "id": "plank",
+          "n": "Plank",
+          "gruppo": "core",
+          "rec": 60,
+          "recTxt": "1'",
+          "tipo": "tempo",
+          "nota": "Target in secondi. Bacino in linea, addome e glutei attivi.",
+          "w": [
+            [[0, 30], [0, 30], [0, 30]],
+            [[0, 35], [0, 35], [0, 35]],
+            [[0, 35], [0, 35], [0, 35]],
+            [[0, 40], [0, 40], [0, 40]],
+            [[0, 40], [0, 40], [0, 40]],
+            [[0, 40], [0, 40], [0, 40], [0, 40]]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "nome": "Giorno B",
+      "esercizi": [
+        {
+          "id": "affondi-indietro",
+          "n": "Affondi indietro",
+          "gruppo": "gambe",
+          "rec": 40,
+          "recTxt": "30–45\" tra le gambe",
+          "tipo": "carico",
+          "perMano": true,
+          "nota": "Ultima serie a ripetizioni massime. Braccia distese in avanti e busto leggermente inclinato avanti; piede dritto, non allungare troppo la gamba dietro; peso sempre sul centro del piede.",
+          "w": [
+            [[0, 12], [4, 10], [6, 8], [0, "max"]],
+            [[4, 10], [6, 8], [8, 6], [4, "max"]],
+            [[4, 12], [6, 10], [8, 8], [4, "max"]],
+            [[6, 10], [8, 8], [10, 6], [6, "max"]],
+            [[6, 12], [8, 10], [10, 8], [6, "max"]],
+            [[10, 8, 10], [10, 8, 10], [10, 8, 10], [10, 8, 10]]
+          ]
+        },
+        {
+          "id": "lat-prona",
+          "n": "Lat machine presa prona",
+          "gruppo": "dorso",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "nota": "Ultima serie a ripetizioni massime.",
+          "w": [
+            [[30, 12], [35, 10], [40, 8], [30, "max"]],
+            [[30, 13], [35, 11], [40, 9], [30, "max"]],
+            [[30, 14], [35, 12], [40, 10], [30, "max"]],
+            [[35, 12], [40, 10], [45, 8], [35, "max"]],
+            [[35, 13], [40, 11], [45, 9], [35, "max"]],
+            [[35, 14], [40, 12], [45, 10], [35, "max"]]
+          ]
+        },
+        {
+          "id": "leg-curl",
+          "n": "Leg Curl",
+          "gruppo": "gambe",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "nota": "Fermo 2\" in basso, in massima contrazione.",
+          "w": [
+            [[35, 8], [35, 8], [35, 8]],
+            [[35, 9], [35, 9], [35, 9]],
+            [[35, 10], [35, 10], [35, 10]],
+            [[40, 7], [40, 7], [40, 7]],
+            [[40, 8], [40, 8], [40, 8]],
+            [[40, 9], [40, 9], [40, 9]]
+          ]
+        },
+        {
+          "id": "low-row",
+          "n": "Low row",
+          "gruppo": "dorso",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "w": [
+            [[30, 10], [30, 10], [30, 10]],
+            [[30, 11], [30, 11], [30, 11]],
+            [[30, 12], [30, 12], [30, 12]],
+            [[35, 8], [35, 8], [35, 8]],
+            [[35, 9], [35, 9], [35, 9]],
+            [[35, 10], [35, 10], [35, 10]]
+          ]
+        },
+        {
+          "id": "push-up-ginocchia",
+          "n": "Push up con ginocchia a terra",
+          "gruppo": "petto",
+          "rec": 0,
+          "recTxt": "a sensazione",
+          "tipo": "rt",
+          "rtBase": 30,
+          "rtStep": 5,
+          "rtLimite": 480,
+          "nota": "Ripetizioni totali nel minor tempo possibile, in quante serie vuoi. Sotto gli 8 minuti il target sale di 5 la settimana dopo."
+        },
+        {
+          "id": "curl-manubri",
+          "n": "Curl manubri",
+          "gruppo": "braccia",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "perMano": true,
+          "w": [
+            [[8, 10], [6, 12], [6, 12]],
+            [[8, 10], [8, 10], [6, 12]],
+            [[8, 10], [8, 10], [8, 10]],
+            [[10, 8], [8, 10], [6, 12]],
+            [[10, 8], [8, 10], [8, 10]],
+            [[10, 8], [10, 8], [8, 10]]
+          ]
+        },
+        {
+          "id": "alzate-laterali",
+          "n": "Alzate laterali",
+          "gruppo": "spalle",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "perMano": true,
+          "w": [
+            [[4, 15, 20], [4, 15, 20]],
+            [[4, 15, 20], [4, 15, 20]],
+            [[4, 15, 20], [4, 15, 20], [4, 15, 20]],
+            [[4, 15, 20], [4, 15, 20], [4, 15, 20]],
+            [[6, 10, 12], [6, 10, 12], [6, 10, 12]],
+            [[6, 10, 12], [6, 10, 12], [6, 10, 12]]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -3,36 +3,174 @@ name: Deploy
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      tutti_i_test:
+        description: 'Esegui anche i test della palestra e dei rigori'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  cambi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      palestra: ${{ steps.filtro.outputs.palestra }}
+      rigori: ${{ steps.filtro.outputs.rigori }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filtro
+        name: Cosa è cambiato
+        env:
+          EVENTO: ${{ github.event_name }}
+          PRIMA: ${{ github.event.before }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          TUTTI: ${{ inputs.tutti_i_test }}
+        run: |
+          set -euo pipefail
+          scrivi() { echo "palestra=$1" >> "$GITHUB_OUTPUT"; echo "rigori=$2" >> "$GITHUB_OUTPUT"; exit 0; }
+          case "$EVENTO" in
+            workflow_dispatch) if [ "$TUTTI" = "true" ]; then scrivi true true; else scrivi false false; fi ;;
+            pull_request) DA="$BASE_PR" ;;
+            push) DA="$PRIMA" ;;
+            *) scrivi true true ;;
+          esac
+          # ramo nuovo (before = 000…) o commit non raggiungibile: si prova tutto
+          if [ -z "$DA" ] || ! git cat-file -e "${DA}^{commit}" 2>/dev/null; then scrivi true true; fi
+          CAMBIATI="$(git diff --name-only "$DA" HEAD)"
+          printf '%s\n' "$CAMBIATI"
+          COMUNI='^(package\.json|package-lock\.json|\.github/workflows/pages\.yml)$'
+          PAL=false; RIG=false
+          if printf '%s\n' "$CAMBIATI" | grep -v '^gym/public/storico\.enc\.json$' | grep -Eq "^gym/|$COMUNI"; then PAL=true; fi
+          if printf '%s\n' "$CAMBIATI" | grep -Eq "^src/rigori/|^tests/|$COMUNI"; then RIG=true; fi
+          scrivi "$PAL" "$RIG"
+
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
       - run: npm ci
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-  deploy:
-    needs: build
+
+  palestra:
+    needs: cambi
+    if: needs.cambi.outputs.palestra == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run gym:valida
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:gym
+
+  e2e:
+    needs: cambi
+    if: needs.cambi.outputs.palestra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:gym
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Chromium per gli E2E
+        run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c gym/playwright.config.ts --project=iphone --project=pixel --project=sw --shard=${{ matrix.shard }}/2
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Rapporto E2E
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: gym/playwright-report
+          retention-days: 7
+
+  webkit:
+    needs: cambi
+    if: needs.cambi.outputs.palestra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:gym
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: WebKit per lo smoke
+        run: npx playwright install --with-deps webkit
+      - run: npx playwright test -c gym/playwright.config.ts --project=webkit
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+  rigori:
+    needs: cambi
+    if: needs.cambi.outputs.rigori == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:rigori
+
+  deploy:
+    needs: [cambi, build, palestra, e2e, webkit, rigori]
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request'
+          && needs.build.result == 'success'
+          && contains(fromJSON('["success","skipped"]'), needs.palestra.result)
+          && contains(fromJSON('["success","skipped"]'), needs.e2e.result)
+          && contains(fromJSON('["success","skipped"]'), needs.webkit.result)
+          && contains(fromJSON('["success","skipped"]'), needs.rigori.result) }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,0 +1,23 @@
+{
+  "sorgente": "public/gym/index.html",
+  "commit": "8bb76de",
+  "sha256": "29728c0677168dee2eff5bceb013869f7d2a340d29805b363d412bf0be9cf85e",
+  "letterali": {
+    "S1": {
+      "righe": [1082, 1174],
+      "sha256Compatto": "f4478983360c1d52bb6e60c486a01e527b0b517935d1cf28375b2ac21db9cbc4"
+    },
+    "S2": {
+      "righe": [1186, 1324],
+      "sha256Compatto": "7bf35328883eb4644c87bf922b4f08e65dbdf824c786ebb409d7c084760fcf4e"
+    },
+    "FIG": {
+      "righe": [1331, 1402],
+      "sha256Compatto": "81168d3fba05b4bcc6af535b04ffdd8897472d26ae37ccc2b332a6e0f1b2a281"
+    },
+    "GUIDA": {
+      "righe": [1434, 1467],
+      "sha256Compatto": "9846fc1f54db644fcaeef46b909b22370e6544f99b0879ae6dc57b9d1119bed0"
+    }
+  }
+}

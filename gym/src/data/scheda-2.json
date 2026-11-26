@@ -1,0 +1,378 @@
+{
+  "id": 2,
+  "nome": "Scheda 2",
+  "obiettivo": "Primo approccio pull up",
+  "sedute": 2,
+  "inizio": "2026-10-12",
+  "fine": "2026-11-22",
+  "settimane": 6,
+  "riscaldamento": [
+    {
+      "n": "Aerobico",
+      "min": 8,
+      "d": "7–8' su tappeto o cyclette a basso impatto: serve solo a portare il corpo alla temperatura giusta per lavorare."
+    },
+    {
+      "n": "Mobilità",
+      "min": 7,
+      "d": "7–8' di mobilità e allungamento delle articolazioni e dei tendini di oggi: polsi, gomiti e spalle per la parte alta; caviglie, ginocchia e anca per la parte bassa; la schiena sempre."
+    }
+  ],
+  "stretching": {
+    "min": 10,
+    "d": "Dedica 10' allo stretching a fine allenamento."
+  },
+  "consigli": ["Riscaldamento di 15': 7–8' di aerobico a basso impatto (tappeto o cyclette) solo per portare il corpo alla temperatura giusta, poi 7–8' di mobilità e allungamento di articolazioni e tendini che lavorano nella seduta — polsi, gomiti e spalle per la parte alta; caviglie, ginocchia e anca per la parte bassa; la schiena sempre.", "Stretching di 10' a fine allenamento.", "Anche se nella scheda non sono scritte, tieni a mente e concentrati su tutte le correzioni fatte durante le sedute insieme.", "Non trascurare la tecnica: 10 ripetizioni fatte bene non sono uguali a 10 ripetizioni fatte male o con l'aiuto di qualcuno.", "A fine scheda farete un resoconto generale del mesociclo e nuovi test. Appuntati criticità e punti di forza, i carichi usati quando non erano specificati e le ripetizioni fatte nelle serie a max.", "Il trainer è a disposizione per qualsiasi chiarimento, anche con dei video se ti senti insicuro su un esercizio. Mandagli feedback durante le settimane per limare le criticità e chiarire i dubbi."],
+  "giorni": [
+    {
+      "id": "A",
+      "nome": "Giorno A",
+      "esercizi": [
+        {
+          "id": "hack-squat",
+          "n": "Hack squat",
+          "gruppo": "gambe",
+          "rec": 150,
+          "recTxt": "2'–3'",
+          "tipo": "carico",
+          "doppio": "lato",
+          "passo": 2.5,
+          "attrezzo": "Hack squat · dischi",
+          "prog": {
+            "tipo": "kgMax",
+            "base": 10,
+            "passo": 2.5,
+            "soglia": 8,
+            "serie": 3,
+            "rip": 6
+          },
+          "regola": "Se nella serie a max fai almeno 8 ripetizioni, la settimana dopo aumenta di 5 kg in totale (+2,5 per lato)."
+        },
+        {
+          "id": "chin-up",
+          "n": "Chin up",
+          "gruppo": "dorso",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "corpo": "Elastico arancione + giallo",
+          "corpoBreve": "elastico",
+          "attrezzo": "Sbarra con elastico arancione + giallo",
+          "w": [
+            [[null, 3], [null, 3], [null, 3], [null, 3]],
+            [[null, 3], [null, 3], [null, 3], [null, 3], [null, 3]],
+            [[null, 4], [null, 4], [null, 3], [null, 3]],
+            [[null, 4], [null, 4], [null, 4], [null, 4]],
+            [[null, 4], [null, 4], [null, 4], [null, 4], [null, 4]],
+            [[null, 5], [null, 5], [null, 4], [null, 4]]
+          ]
+        },
+        {
+          "id": "leg-curl-mono",
+          "n": "Leg curl monogamba in piedi",
+          "gruppo": "gambe",
+          "rec": 40,
+          "recTxt": "30–45\" tra le gambe",
+          "tipo": "carico",
+          "uni": "gamba",
+          "attrezzo": "Leg curl in piedi",
+          "w": [
+            [[15, 12], [17.5, 10], [20, 8]],
+            [[15, 13], [17.5, 11], [20, 9]],
+            [[15, 14], [17.5, 12], [20, 10]],
+            [[25, 6], [22.5, 8], [20, 10]],
+            [[25, 7], [22.5, 9], [20, 11]],
+            [[25, 8], [22.5, 10], [20, 12]]
+          ]
+        },
+        {
+          "id": "distensioni-manubri",
+          "n": "Distensioni con manubri su panca piana",
+          "gruppo": "petto",
+          "rec": 120,
+          "recTxt": "2'",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 2,
+          "attrezzo": "Panca piana + manubri",
+          "modo": "Negativa (discesa) 3\" + fermo 1\" giù",
+          "w": [
+            [[14, 6], [14, 6], [14, 6], [14, 6]],
+            [[14, 6, 8], [14, 6, 8], [14, 6, 8], [14, 6, 8]],
+            [[16, 5], [16, 5], [16, 5], [16, 5]],
+            [[16, 5, 7], [16, 5, 7], [16, 5, 7], [16, 5, 7]],
+            [[18, 4], [18, 4], [18, 4], [18, 4]],
+            [[18, 4, 6], [18, 4, 6], [18, 4, 6], [18, 4, 6]]
+          ]
+        },
+        {
+          "id": "australian-pull-up",
+          "n": "Australian pull up",
+          "gruppo": "dorso",
+          "rec": 0,
+          "recTxt": "subito il push up",
+          "tipo": "carico",
+          "corpo": "Corpo libero",
+          "corpoBreve": "corpo",
+          "attrezzo": "Sbarra",
+          "modo": "Fermo 2\" su",
+          "ss": "A5",
+          "ssPos": 1,
+          "giri": 3,
+          "ssRec": 90,
+          "ssRecTxt": "1'30\" tra i giri",
+          "w": [
+            [[null, 6, 8], [null, 6, 8], [null, 6, 8]],
+            [[null, 6, 8], [null, 6, 8], [null, 6, 8]],
+            [[null, 8, 10], [null, 8, 10], [null, 8, 10]],
+            [[null, 8, 10], [null, 8, 10], [null, 8, 10]],
+            [[null, 10, 12], [null, 10, 12], [null, 10, 12]],
+            [[null, 10, 12], [null, 10, 12], [null, 10, 12]]
+          ]
+        },
+        {
+          "id": "push-up-sbarra",
+          "n": "Push up alla sbarra",
+          "gruppo": "petto",
+          "rec": 90,
+          "recTxt": "1'30\" tra i giri",
+          "tipo": "carico",
+          "corpo": "Corpo libero",
+          "corpoBreve": "corpo",
+          "attrezzo": "Sbarra ad altezza 2",
+          "modo": "Fermo 1\" giù",
+          "ss": "A5",
+          "ssPos": 2,
+          "giri": 3,
+          "w": [
+            [[null, 6, 8], [null, 6, 8], [null, 6, 8]],
+            [[null, 6, 8], [null, 6, 8], [null, 6, 8]],
+            [[null, 8, 10], [null, 8, 10], [null, 8, 10]],
+            [[null, 8, 10], [null, 8, 10], [null, 8, 10]],
+            [[null, 10, 12], [null, 10, 12], [null, 10, 12]],
+            [[null, 10, 12], [null, 10, 12], [null, 10, 12]]
+          ]
+        },
+        {
+          "id": "curl-ez",
+          "n": "Curl con asta EZ",
+          "gruppo": "braccia",
+          "rec": 0,
+          "recTxt": "subito il french press",
+          "tipo": "carico",
+          "doppio": "lato",
+          "passo": 1.25,
+          "attrezzo": "Asta EZ",
+          "ss": "A6",
+          "ssPos": 1,
+          "giri": 3,
+          "ssRec": 90,
+          "ssRecTxt": "1'30\" tra i giri",
+          "w": [
+            [[7.5, 8, 10], [7.5, 8, 10], [7.5, 8, 10]],
+            [[7.5, 8, 10], [7.5, 8, 10], [7.5, 8, 10]],
+            [[8.75, 7, 9], [8.75, 7, 9], [8.75, 7, 9]],
+            [[8.75, 7, 9], [8.75, 7, 9], [8.75, 7, 9]],
+            [[10, 6, 8], [10, 6, 8], [10, 6, 8]],
+            [[10, 6, 8], [10, 6, 8], [10, 6, 8]]
+          ]
+        },
+        {
+          "id": "french-press-ez",
+          "n": "French press con asta EZ",
+          "gruppo": "braccia",
+          "rec": 90,
+          "recTxt": "1'30\" tra i giri",
+          "tipo": "carico",
+          "doppio": "lato",
+          "passo": 1.25,
+          "attrezzo": "Panca piana + asta EZ",
+          "ss": "A6",
+          "ssPos": 2,
+          "giri": 3,
+          "w": [
+            [[7.5, 8, 10], [7.5, 8, 10], [7.5, 8, 10]],
+            [[7.5, 8, 10], [7.5, 8, 10], [7.5, 8, 10]],
+            [[8.75, 7, 9], [8.75, 7, 9], [8.75, 7, 9]],
+            [[8.75, 7, 9], [8.75, 7, 9], [8.75, 7, 9]],
+            [[10, 6, 8], [10, 6, 8], [10, 6, 8]],
+            [[10, 6, 8], [10, 6, 8], [10, 6, 8]]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "nome": "Giorno B",
+      "esercizi": [
+        {
+          "id": "stacchi-rumeni",
+          "n": "Stacchi rumeni con manubri",
+          "gruppo": "gambe",
+          "rec": 120,
+          "recTxt": "2'",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 2,
+          "attrezzo": "Manubri",
+          "modo": "Discesa 3\"",
+          "prog": {
+            "tipo": "kgMax",
+            "base": 16,
+            "passo": 2,
+            "soglia": 8,
+            "serie": 3,
+            "rip": 6
+          },
+          "regola": "Se nella serie a max fai almeno 8 ripetizioni, la settimana dopo aumenta di 2+2 kg."
+        },
+        {
+          "id": "dip-assistiti",
+          "n": "Dip assistiti",
+          "gruppo": "petto",
+          "rec": 120,
+          "recTxt": "2'",
+          "tipo": "carico",
+          "assist": true,
+          "attrezzo": "Macchina dip assistiti",
+          "nota": "Il carico è l’assistenza della macchina: meno assistenza = più difficile.",
+          "prog": {
+            "tipo": "dip",
+            "base": -35,
+            "rip": 6,
+            "serie": 3,
+            "passoKg": 5,
+            "ripScala": 9,
+            "settScala": 4
+          },
+          "regola": "Se nella serie a max fai almeno 2 ripetizioni in più della serie, la settimana dopo +1 ripetizione a serie, e così via. Se alla 4ª settimana chiudi il 3×9, la 5ª l'assistenza scala di 5 kg (−30) e si riparte da 3×6 + 1×max, con la stessa progressione."
+        },
+        {
+          "id": "leg-ext-mono",
+          "n": "Leg extension monogamba",
+          "gruppo": "gambe",
+          "rec": 40,
+          "recTxt": "30–45\" tra le gambe",
+          "tipo": "carico",
+          "uni": "gamba",
+          "attrezzo": "Leg extension",
+          "w": [
+            [[20, 10], [22.5, 8], [25, 6]],
+            [[20, 11], [22.5, 9], [25, 7]],
+            [[20, 12], [22.5, 10], [25, 8]],
+            [[27.5, 6], [25, 8], [22.5, 10]],
+            [[27.5, 7], [25, 9], [22.5, 11]],
+            [[27.5, 8], [25, 10], [22.5, 12]]
+          ]
+        },
+        {
+          "id": "lat-monobraccio",
+          "n": "Lat machine monobraccio in ginocchio",
+          "gruppo": "dorso",
+          "rec": 40,
+          "recTxt": "30–45\" tra le braccia",
+          "tipo": "carico",
+          "uni": "braccio",
+          "attrezzo": "Lat machine con maniglia singola",
+          "modo": "Discesa 3\" + fermo 1\" giù al petto (incollato)",
+          "w": [
+            [[15, 8], [15, 8], [15, 8]],
+            [[15, 9], [15, 9], [15, 9]],
+            [[15, 10], [15, 10], [15, 10]],
+            [[20, 5], [20, 5], [20, 5]],
+            [[20, 6], [20, 6], [20, 6]],
+            [[20, 7], [20, 7], [20, 7]]
+          ]
+        },
+        {
+          "id": "shoulder-press",
+          "n": "Shoulder press con manubri",
+          "gruppo": "spalle",
+          "rec": 0,
+          "recTxt": "subito il rematore",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 2,
+          "attrezzo": "Manubri",
+          "ss": "B5",
+          "ssPos": 1,
+          "giri": 3,
+          "ssRec": 105,
+          "ssRecTxt": "1'30–2' tra i giri",
+          "w": [
+            [[12, 6, 8], [12, 6, 8], [12, 6, 8]],
+            [[12, 6, 8], [12, 6, 8], [12, 6, 8]],
+            [[12, 8, 10], [12, 8, 10], [12, 8, 10]],
+            [[12, 8, 10], [12, 8, 10], [12, 8, 10]],
+            [[14, 6, 8], [14, 6, 8], [14, 6, 8]],
+            [[14, 6, 8], [14, 6, 8], [14, 6, 8]]
+          ]
+        },
+        {
+          "id": "rematore-inclinata",
+          "n": "Rematore con manubri su panca inclinata",
+          "gruppo": "dorso",
+          "rec": 105,
+          "recTxt": "1'30–2' tra i giri",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 2,
+          "attrezzo": "Panca inclinata + manubri",
+          "ss": "B5",
+          "ssPos": 2,
+          "giri": 3,
+          "w": [
+            [[16, 6, 8], [16, 6, 8], [16, 6, 8]],
+            [[16, 6, 8], [16, 6, 8], [16, 6, 8]],
+            [[16, 8, 10], [16, 8, 10], [16, 8, 10]],
+            [[16, 8, 10], [16, 8, 10], [16, 8, 10]],
+            [[18, 6, 8], [18, 6, 8], [18, 6, 8]],
+            [[18, 6, 8], [18, 6, 8], [18, 6, 8]]
+          ]
+        },
+        {
+          "id": "push-down-corda",
+          "n": "Push down con corda",
+          "gruppo": "braccia",
+          "rec": 0,
+          "recTxt": "subito il curl",
+          "tipo": "carico",
+          "attrezzo": "Cavo alto con corda",
+          "ss": "B6",
+          "ssPos": 1,
+          "giri": 3,
+          "ssRec": 75,
+          "ssRecTxt": "1'–1'30\" tra i giri",
+          "w": [
+            [[12.5, 8, 10], [12.5, 8, 10], [12.5, 8, 10]],
+            [[12.5, 8, 10], [12.5, 8, 10], [12.5, 8, 10]],
+            [[12.5, 10, 12], [12.5, 10, 12], [12.5, 10, 12]],
+            [[12.5, 10, 12], [12.5, 10, 12], [12.5, 10, 12]],
+            [[15, 8, 10], [15, 8, 10], [15, 8, 10]],
+            [[15, 8, 10], [15, 8, 10], [15, 8, 10]]
+          ]
+        },
+        {
+          "id": "curl-cavo-basso",
+          "n": "Curl al cavo basso con fune",
+          "gruppo": "braccia",
+          "rec": 75,
+          "recTxt": "1'–1'30\" tra i giri",
+          "tipo": "carico",
+          "attrezzo": "Cavo basso con fune",
+          "ss": "B6",
+          "ssPos": 2,
+          "giri": 3,
+          "w": [
+            [[12.5, 8, 10], [12.5, 8, 10], [12.5, 8, 10]],
+            [[12.5, 8, 10], [12.5, 8, 10], [12.5, 8, 10]],
+            [[12.5, 10, 12], [12.5, 10, 12], [12.5, 10, 12]],
+            [[12.5, 10, 12], [12.5, 10, 12], [12.5, 10, 12]],
+            [[15, 8, 10], [15, 8, 10], [15, 8, 10]],
+            [[15, 8, 10], [15, 8, 10], [15, 8, 10]]
+          ]
+        }
+      ]
+    }
+  ]
+}

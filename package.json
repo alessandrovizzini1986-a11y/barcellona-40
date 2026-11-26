@@ -3,11 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run build:sito && npm run build:gym && npm run verifica:gym",
+    "build:sito": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/keeper-reach.test.js tests/shot.test.js tests/mire.test.js",
+    "test": "npm run test:rigori && npm run test:gym",
+    "test:rigori": "node --test tests/keeper-reach.test.js tests/shot.test.js tests/mire.test.js",
     "test:gate": "node --test tests/keeper-reach.test.js",
     "reach": "node scripts/qa/rigori-reach.mjs",
     "og:rigori": "node scripts/qa/og-rigori.mjs",
@@ -17,7 +22,19 @@
     "foto:londra": "node scripts/londra-foto.mjs",
     "cards:londra": "node scripts/londra-cards.mjs",
     "qa:londra": "node scripts/qa/londra-check.mjs",
-    "qa:londra:ux": "node scripts/qa/londra-ux.mjs http://localhost:4173"
+    "qa:londra:ux": "node scripts/qa/londra-ux.mjs http://localhost:4173",
+    "dev:gym": "vite --config gym/vite.config.ts",
+    "build:gym": "node gym/scripts/richiedi-node.mjs && vite build --config gym/vite.config.ts",
+    "verifica:gym": "node gym/scripts/richiedi-node.mjs && node gym/scripts/verifica-pubblicato.ts dist/gym",
+    "preview:gym": "vite preview --config gym/vite.config.ts",
+    "typecheck": "tsc -b gym",
+    "lint": "eslint gym",
+    "test:gym": "vitest run --config gym/vitest.config.ts",
+    "test:e2e": "playwright test -c gym/playwright.config.ts",
+    "gym:estrai": "node gym/scripts/richiedi-node.mjs && node gym/scripts/estrai-dati-v1.ts",
+    "gym:valida": "node gym/scripts/richiedi-node.mjs && node gym/scripts/estrai-dati-v1.ts --controlla",
+    "gym:oro": "node gym/scripts/richiedi-node.mjs && node gym/scripts/oracolo/tutti.mjs",
+    "pubblica:gym": "node gym/scripts/richiedi-node.mjs && node gym/scripts/pubblica.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -27,10 +44,21 @@
     "three": "^0.186.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
     "@gltf-transform/cli": "^4.5.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "eslint": "10.15.0",
+    "fake-indexeddb": "6.2.8",
     "ffmpeg-static": "^5.3.0",
-    "playwright-core": "^1.63.0",
+    "globals": "17.14.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.63.0",
     "sharp": "^0.35.4",
-    "vite": "^8.2.2"
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "^8.2.2",
+    "vitest": "5.1.2"
   }
 }

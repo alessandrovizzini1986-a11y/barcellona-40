@@ -1,0 +1,6 @@
+{ "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM"], "module": "NodeNext", "moduleResolution": "NodeNext",
+    "types": ["node"], "tsBuildInfoFile": "../node_modules/.cache/tsc/node.tsbuildinfo" },
+  "include": ["*.config.ts", "build/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts", "tests/fabbrica/**/*.ts",
+              "src/crypto/**/*.ts", "src/types.ts", "src/costanti.ts", "src/pwa/messaggi.ts",
+              "src/sw/logica.ts", "src/persistenza/proiezione.ts"] }

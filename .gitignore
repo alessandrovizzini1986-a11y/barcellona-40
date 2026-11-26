@@ -9,3 +9,13 @@ scripts/qa/audit/out/
 
 # pacchetto per la revisione esterna della fruibilità di Londra (~24 MB): si rigenera, non si versiona
 scripts/qa/audit/londra/revisione-ux-londra.zip
+
+# IronHorse: mai dati personali in chiaro nel repo
+gym/public/storico.json
+public/gym/storico.json
+**/palestra-backup-*.json
+**/ironhorse-backup-*.json
+**/ironhorse-salvagente-*.json
+# IronHorse: artefatti dei test
+gym/test-results/
+gym/playwright-report/
