@@ -1,0 +1,49 @@
+/* IronHorse 2.0 · token del design (bp-3 §3.2 alla lettera, più i due colori d'identità di C-27/D-32).
+   L'UNICO file con colori esadecimali o rgba(): tutto il resto usa var(--…) o color-mix(in srgb, …) (test di P07).
+   --lime-id e --ciano-id sono il lime e il ciano pieni della 1.0: SOLO anello di progresso, «VAI!»/«VAI CAVALLO»,
+   «✓ Conferma & Recupera» e titolo «IronHorse»; il testo su --lime-id usa --inchiostro. Il resto usa gli accenti desaturati. */
+:root{
+  color-scheme:dark;
+  /* superfici a elevazione (M2: bianco sopra #121212) */
+  --e0:#121212; --e1:#1E1E1E; --e2:#232323; --e3:#252525; --e4:#272727;
+  --tasto:#2E2E2E; --tasto-giu:#383838;
+  /* stati d'interazione (overlay bianco) */
+  --st-hover:rgba(255,255,255,.04); --st-giu:rgba(255,255,255,.10); --st-fuoco:rgba(255,255,255,.12);
+  /* testo */
+  --testo:#E0E0E0;      /* 87 % */
+  --testo-2:#A0A0A0;    /* 60 % */
+  --testo-3:#8E8E8E;    /* etichette: il più chiaro che fa 4,5:1 anche su --e4 */
+  --testo-off:#6C6C6C;  /* 38 %: SOLO controlli disabilitati (esenti da 1.4.3) */
+  --inchiostro:#111A00; /* testo su lime (identità 1.0, r.50) */
+  --inchiostro-n:#121212; /* testo su tutti gli altri accenti */
+  /* linee */
+  --linea:rgba(255,255,255,.08);   /* decorative */
+  --linea-2:rgba(255,255,255,.14); /* decorative, più evidenti */
+  --linea-ui:#6E6E6E;              /* confini che DEVONO fare 3:1 su --e0/--e1 (1.4.11) */
+  /* identità desaturata (−20 % croma OKLCH) */
+  --acc:#CDEF65; --acc-2:#9BD24F; --ciano:#60CEF0;
+  /* identità piena della 1.0 (C-27, D-32): solo anello, «VAI!»/«VAI CAVALLO», «✓ Conferma & Recupera», titolo */
+  --lime-id:#D6FF3E; --ciano-id:#33D6FF;
+  /* stato (sempre con icona + testo) */
+  --ok:#63D49D; --warn:#F9BA5C; --err:#F1716D;
+  /* otto tinte per esercizio: STESSO ORDINE della 1.0 (r.52–53, r.1694) */
+  --c1:#CDEF65; --c2:#60CEF0; --c3:#F86EA8; --c4:#FDA164;
+  --c5:#B48CF5; --c6:#63D49D; --c7:#F8D462; --c8:#F1716D;
+  /* mappa muscolare: rampa ordinale lime (fasce 0..3) */
+  --m0:#2E2E2E; --m1:#505F20; --m2:#869E39; --m3:#C7E766; --m-bordo:#121212;
+  /* dischi */
+  --d25:#E5484D; --d20:#3E7BEA; --d15:#F2C230; --d10:#30A46C; --d5:#EDEDED;
+  --d2-5:#181818; --dcromo:#B8BEC6; --dcromo-2:#8B9096; --d-bordo:#8E8E8E; --d-ferro:#8E8E8E;
+  /* forma */
+  --r:22px; --r2:14px; --r3:9px;
+  --tocco:44px; --tocco-ok:52px; --tasto-h:56px;
+  --sp:16px; --nav-h:64px; --fb-h:64px;
+  --num:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;  /* r.687 */
+  --ease:cubic-bezier(.2,.9,.25,1);                                       /* r.57 */
+  /* pila dei livelli */
+  --z-header:30; --z-nav:40; --z-fb:45; --z-foglio:60; --z-toast:70;
+  --z-focus:90; --z-cassetto:95; --z-foglio-alto:100; --z-festa:110; --z-tut:120;
+}
+@media (prefers-contrast:more){ /* come r.779–781, ricalcolato */
+  :root{ --testo-2:#C2C2C2; --testo-3:#ABABAB; --linea:rgba(255,255,255,.18); --linea-2:rgba(255,255,255,.28); }
+}

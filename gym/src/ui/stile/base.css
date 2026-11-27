@@ -1,0 +1,74 @@
+/* IronHorse 2.0 · base (contratto §3.9): reset, tipografia, layout delle viste, preferenze di sistema.
+   Porting di r.42–111 e r.768–781, r.892–894 della 1.0 con i token di token.css (bp-3 §3.8). Niente colori qui:
+   solo var(--…) e color-mix(). */
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}                                   /* INV-241: Focus Bar e banner dipendono da hidden */
+html{background:var(--e0);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--e0);color:var(--testo);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 110px);
+  overscroll-behavior-y:contain}                                   /* INV-240: niente «trascina per aggiornare» */
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;border:none;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}    /* r.74, INV-238 */
+
+/* ---------------- tipografia: numeri protagonisti (r.76–82, r.698–699) ---------------- */
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;font-family:var(--num)}
+.dspl{font-weight:900;letter-spacing:-.035em;line-height:.92;font-variant-numeric:tabular-nums;font-family:var(--num)}
+.eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--testo-3)}
+h2.sec{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--testo-2);
+  margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h2.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--linea-2),transparent)}
+.muted{color:var(--testo-2);font-size:13px}
+
+/* ---------------- layout (r.85–94) ---------------- */
+.view{display:none;padding:0 var(--sp) var(--sp);max-width:660px;margin:0 auto}
+.view.on{display:block}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.empty{color:var(--testo-3);text-align:center;padding:42px 16px;font-size:14px;line-height:1.75}
+.empty .big{display:block;font-size:40px;margin-bottom:10px;opacity:.5}
+
+/* ---------------- campi (r.106–110): niente <input type=number> nella 2.0 (tastierino, bp-3 §7) ---------------- */
+input[type=text],input[type=password],select,textarea{background:var(--e0);border:1px solid var(--linea-ui);
+  border-radius:var(--r2);min-height:var(--tocco-ok);padding:10px 13px;width:100%;outline:none;
+  transition:border-color .2s,background .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc-2)}
+textarea{min-height:70px;resize:vertical;line-height:1.45}
+
+/* ---------------- transizioni tra tab (View Transitions, r.768–773) ---------------- */
+::view-transition-old(root){animation:.18s ease-in both vtout}
+::view-transition-new(root){animation:.26s var(--ease) both vtin}
+@keyframes vtout{to{opacity:0}}
+@keyframes vtin{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------------- app in secondo piano: niente animazioni (r.892, INV-230) ---------------- */
+body.pausa *,body.pausa *::before,body.pausa *::after{animation-play-state:paused!important}
+
+/* ---------------- riduci movimento (r.893–894, INV-237): il JS evita anche festa e cavallo ---------------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  #party,.medal,#cavallata{display:none!important}
+}
+
+/* Le regole qui sotto con :root davanti vincono su quelle dei componenti, che vengono dopo (§5.1). */
+/* ---------------- meno trasparenza (r.776–778, INV-235): niente vetro, sfondo pieno ---------------- */
+@media (prefers-reduced-transparency:reduce){
+  *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  :root header.top,:root nav.tabs,:root .toast{background:var(--e3)}
+}
+
+/* ---------------- più contrasto (r.779–781, INV-236): come la 1.0 cambiano solo i token (testi e linee, token.css);
+   nessun bordo forzato qui, così i bordi con un significato (toast, .btn.pri, .btn.danger, .danger-zone) restano ---------------- */
+@media (prefers-contrast:more){
+  :focus-visible{outline-width:3px}
+}
+
+/* ---------------- colori forzati (bp-3 §3.7): bordi di sistema, l'informazione resta nelle etichette ---------------- */
+@media (forced-colors:active){
+  :root :is(button,.btn,.pill,.card,button.val,[data-tasto]){border:1px solid ButtonText}
+  :focus-visible{outline-color:Highlight}
+}
