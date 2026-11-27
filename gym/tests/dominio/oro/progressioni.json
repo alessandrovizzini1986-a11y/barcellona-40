@@ -1,0 +1,5386 @@
+{
+  "commit": "8bb76de",
+  "ora": {
+    "A": "2026-11-10T18:00:00",
+    "B": "2026-11-20T18:00:00",
+    "C": "2026-11-20T18:00:00",
+    "R": "2026-10-08T18:00:00"
+  },
+  "fixture": {
+    "A": [
+      {
+        "id": "2026-10-13-A",
+        "data": "2026-10-13",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 1,
+        "chiusa": true,
+        "inizio": 1791907200000,
+        "fine": 1791910800000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 10,
+              "reps": 8,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-15-B",
+        "data": "2026-10-15",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 1,
+        "chiusa": true,
+        "inizio": 1792080000000,
+        "fine": 1792083600000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 8,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-20-A",
+        "data": "2026-10-20",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 2,
+        "chiusa": true,
+        "inizio": 1792512000000,
+        "fine": 1792515600000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 8,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-22-B",
+        "data": "2026-10-22",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 2,
+        "chiusa": true,
+        "inizio": 1792684800000,
+        "fine": 1792688400000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 7,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-27-A",
+        "data": "2026-10-27",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 3,
+        "chiusa": true,
+        "inizio": 1793120400000,
+        "fine": 1793124000000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 15,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 15,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 15,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 15,
+              "reps": 7,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-29-B",
+        "data": "2026-10-29",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 3,
+        "chiusa": true,
+        "inizio": 1793293200000,
+        "fine": 1793296800000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 10,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": null,
+              "reps": 9,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-03-A",
+        "data": "2026-11-03",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1793725200000,
+        "fine": 1793728800000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 15,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 15,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 15,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 17.5,
+              "reps": 9,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-05-B",
+        "data": "2026-11-05",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1793898000000,
+        "fine": 1793901600000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": false
+            }
+          ]
+        }
+      }
+    ],
+    "B": [
+      {
+        "id": "2026-10-13-A",
+        "data": "2026-10-13",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 1,
+        "chiusa": true,
+        "inizio": 1791907200000,
+        "fine": 1791910800000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-16-B",
+        "data": "2026-10-16",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 1,
+        "chiusa": true,
+        "inizio": 1792166400000,
+        "fine": 1792170000000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-20-A",
+        "data": "2026-10-20",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 2,
+        "chiusa": true,
+        "inizio": 1792512000000,
+        "fine": 1792515600000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-22-B",
+        "data": "2026-10-22",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 2,
+        "chiusa": true,
+        "inizio": 1792684800000,
+        "fine": 1792688400000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 16,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-26-A",
+        "data": "2026-10-26",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 3,
+        "chiusa": true,
+        "inizio": 1793034000000,
+        "fine": 1793037600000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 10,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 12.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": null,
+              "reps": null,
+              "fatta": false
+            },
+            {
+              "kg": null,
+              "reps": null,
+              "fatta": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-29-B",
+        "data": "2026-10-29",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 3,
+        "chiusa": true,
+        "inizio": 1793293200000,
+        "fine": 1793296800000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 18,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": 18,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-02-A",
+        "data": "2026-11-02",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1793638800000,
+        "fine": 1793642400000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 17.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 17.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 17.5,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 17.5,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-05-B",
+        "data": "2026-11-05",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1793898000000,
+        "fine": 1793901600000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 8,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            }
+          ],
+          "stacchi-rumeni": [
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-10-A",
+        "data": "2026-11-10",
+        "giorno": "A",
+        "scheda": 2,
+        "settimana": 5,
+        "chiusa": true,
+        "inizio": 1794330000000,
+        "fine": 1794333600000,
+        "esercizi": {
+          "hack-squat": [
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 6,
+              "fatta": true
+            },
+            {
+              "kg": 20,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      }
+    ],
+    "C": [
+      {
+        "id": "2026-10-15-B",
+        "data": "2026-10-15",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 1,
+        "chiusa": true,
+        "inizio": 1792080000000,
+        "fine": 1792083600000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 11,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-22-B",
+        "data": "2026-10-22",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 2,
+        "chiusa": true,
+        "inizio": 1792684800000,
+        "fine": 1792688400000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -35,
+              "reps": 7,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-10-29-B",
+        "data": "2026-10-29",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 3,
+        "chiusa": true,
+        "inizio": 1793293200000,
+        "fine": 1793296800000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-05-B",
+        "data": "2026-11-05",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1793898000000,
+        "fine": 1793901600000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -30,
+              "reps": 9,
+              "fatta": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "2026-11-12-B",
+        "data": "2026-11-12",
+        "giorno": "B",
+        "scheda": 2,
+        "settimana": 5,
+        "chiusa": true,
+        "inizio": 1794502800000,
+        "fine": 1794506400000,
+        "esercizi": {
+          "dip-assistiti": [
+            {
+              "kg": -25,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -25,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -25,
+              "reps": 9,
+              "fatta": true
+            },
+            {
+              "kg": -25,
+              "reps": 12,
+              "fatta": true
+            }
+          ]
+        }
+      }
+    ],
+    "R": [
+      {
+        "id": "2026-09-03-B",
+        "data": "2026-09-03",
+        "giorno": "B",
+        "scheda": 1,
+        "settimana": 1,
+        "chiusa": true,
+        "inizio": 1788451200000,
+        "fine": 1788454800000,
+        "esercizi": {
+          "lat-prona": [
+            {
+              "kg": 30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        },
+        "rt": {
+          "push-up-ginocchia": {
+            "reps": 30,
+            "sec": 479,
+            "start": null
+          }
+        }
+      },
+      {
+        "id": "2026-09-10-B",
+        "data": "2026-09-10",
+        "giorno": "B",
+        "scheda": 1,
+        "settimana": 2,
+        "chiusa": true,
+        "inizio": 1789056000000,
+        "fine": 1789059600000,
+        "esercizi": {
+          "lat-prona": [
+            {
+              "kg": 30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        },
+        "rt": {
+          "push-up-ginocchia": {
+            "reps": 35,
+            "sec": 480,
+            "start": null
+          }
+        }
+      },
+      {
+        "id": "2026-09-17-B",
+        "data": "2026-09-17",
+        "giorno": "B",
+        "scheda": 1,
+        "settimana": 3,
+        "chiusa": true,
+        "inizio": 1789660800000,
+        "fine": 1789664400000,
+        "esercizi": {
+          "lat-prona": [
+            {
+              "kg": 30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        },
+        "rt": {
+          "push-up-ginocchia": {
+            "reps": 34,
+            "sec": 360,
+            "start": null
+          }
+        }
+      },
+      {
+        "id": "2026-09-22-x",
+        "data": "2026-09-22",
+        "giorno": "B",
+        "scheda": 1,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1790092800000,
+        "fine": 1790096400000,
+        "esercizi": {
+          "lat-prona": [
+            {
+              "kg": 30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        },
+        "rt": {
+          "push-up-ginocchia": {
+            "reps": 35,
+            "sec": 300,
+            "start": null
+          }
+        }
+      },
+      {
+        "id": "2026-09-24-y",
+        "data": "2026-09-24",
+        "giorno": "B",
+        "scheda": 1,
+        "settimana": 4,
+        "chiusa": true,
+        "inizio": 1790265600000,
+        "fine": 1790269200000,
+        "esercizi": {
+          "lat-prona": [
+            {
+              "kg": 30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        },
+        "rt": {
+          "push-up-ginocchia": {
+            "reps": 20,
+            "sec": 600,
+            "start": null
+          }
+        }
+      },
+      {
+        "id": "2026-10-01-B",
+        "data": "2026-10-01",
+        "giorno": "B",
+        "scheda": 1,
+        "settimana": 5,
+        "chiusa": true,
+        "inizio": 1790870400000,
+        "fine": 1790874000000,
+        "esercizi": {
+          "lat-prona": [
+            {
+              "kg": 30,
+              "reps": 10,
+              "fatta": true
+            }
+          ]
+        },
+        "rt": {
+          "push-up-ginocchia": {
+            "reps": 40,
+            "sec": 0,
+            "start": null
+          }
+        }
+      }
+    ]
+  },
+  "casi": [
+    {
+      "scenario": "A",
+      "ora": "2026-11-10T18:00:00",
+      "settimanaBoot": 5,
+      "stati": [
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProg": {
+            "kg": 12.5,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 12.5+12.5 kg×6 · 12.5+12.5 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProg": {
+            "kg": 15,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 15+15 kg×6 · 15+15 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProg": {
+            "kg": 15,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 7
+              }
+            ]
+          },
+          "targetTxt": "3× 15+15 kg×6 · 15+15 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 4,
+                "kg": 17.5,
+                "rip": 6,
+                "max": 9,
+                "su": "+2.5+2.5 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 4,
+                "kg": 17.5,
+                "rip": 6,
+                "max": 9,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 20,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 7,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 8,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 4,
+                "kg": 17.5,
+                "rip": 6,
+                "max": 9,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 20,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 20,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProg": {
+            "kg": 18,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 8,
+                "su": "+2+2 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 18+18 kg×6 · 18+18 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProg": {
+            "kg": 18,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 8,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 2,
+                "kg": 18,
+                "rip": 6,
+                "max": 7
+              }
+            ]
+          },
+          "targetTxt": "3× 18+18 kg×6 · 18+18 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 8,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 2,
+                "kg": 18,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 9,
+                "su": "+2+2 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 8,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 2,
+                "kg": 18,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 9,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 4,
+                "kg": 20,
+                "rip": 6,
+                "max": 0
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 8,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 2,
+                "kg": 18,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 9,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 4,
+                "kg": 20,
+                "rip": 6,
+                "max": 0
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 20,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 7,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 8,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 2,
+                "kg": 18,
+                "rip": 6,
+                "max": 7
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 9,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 4,
+                "kg": 20,
+                "rip": 6,
+                "max": 0
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 20,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 20,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProg": {
+            "kg": -35,
+            "rip": 7,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×7 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProg": {
+            "kg": -35,
+            "rip": 8,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×8 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProg": {
+            "kg": -35,
+            "rip": 9,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×9 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProg": {
+            "kg": -30,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -35,
+                "rip": 9,
+                "max": 9,
+                "su": "assistenza -30 kg, si riparte da 3×6"
+              }
+            ]
+          },
+          "targetTxt": "3× -30 kg×6 · -30 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProg": {
+            "kg": -30,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -35,
+                "rip": 9,
+                "max": 9,
+                "su": "assistenza -30 kg, si riparte da 3×6"
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": -30,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -30 kg×6 · -30 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 7,
+          "statoProg": {
+            "kg": -30,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -35,
+                "rip": 9,
+                "max": 9,
+                "su": "assistenza -30 kg, si riparte da 3×6"
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": -30,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": -30,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -30 kg×6 · -30 kg×max"
+        }
+      ],
+      "testi": [
+        {
+          "exId": "leg-press",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "60→80 kg",
+            "serieTxt": "3 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→90 kg",
+            "serieTxt": "3 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→100 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→100 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→110 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "90→110 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 8 rip a 10+10 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "12.5+12.5 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2.5+2.5"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 8 rip a 12.5+12.5 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "15+15 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2.5+2.5"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 7 rip a 15+15 kg → target invariato.",
+          "suggerimento": {
+            "txt": "15+15 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a 17.5+17.5 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+5+5"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a 17.5+17.5 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+0 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×3",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+3 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 4 + 2× 3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-1 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+2 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+4 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 5 + 2× 4",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-2 rip"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 8 rip a 16+16 kg → <b>+2+2 kg</b>.",
+          "suggerimento": {
+            "txt": "18+18 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2+2"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 7 rip a 18+18 kg → target invariato.",
+          "suggerimento": {
+            "txt": "18+18 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 9 rip a 18+18 kg → <b>+2+2 kg</b>.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2+2"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 0 rip a 20+20 kg → target invariato.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 4: max 0 rip a 20+20 kg → target invariato.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 8 rip a -35 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 9 rip a -35 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 10 rip a -35 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a -35 kg → <b>assistenza -30 kg, si riparte da 3×6</b>.",
+          "suggerimento": {
+            "txt": "assist. 30 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "−5 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a -35 kg → <b>assistenza -30 kg, si riparte da 3×6</b>.",
+          "suggerimento": {
+            "txt": "assist. 30 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        }
+      ],
+      "targetRT": [
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 7,
+          "valore": 30
+        }
+      ]
+    },
+    {
+      "scenario": "B",
+      "ora": "2026-11-20T18:00:00",
+      "settimanaBoot": 6,
+      "stati": [
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProg": {
+            "kg": 15,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 15+15 kg×6 · 15+15 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProg": {
+            "kg": 15,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 0
+              }
+            ]
+          },
+          "targetTxt": "3× 15+15 kg×6 · 15+15 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 0
+              },
+              {
+                "w": 4,
+                "kg": 17.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProg": {
+            "kg": 22.5,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 0
+              },
+              {
+                "w": 4,
+                "kg": 17.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 5,
+                "kg": 20,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 22.5+22.5 kg×6 · 22.5+22.5 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 7,
+          "statoProg": {
+            "kg": 22.5,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 10,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 12.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 3,
+                "kg": 15,
+                "rip": 6,
+                "max": 0
+              },
+              {
+                "w": 4,
+                "kg": 17.5,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 5,
+                "kg": 20,
+                "rip": 6,
+                "max": 10,
+                "su": "+2.5+2.5 kg"
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 22.5,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 22.5+22.5 kg×6 · 22.5+22.5 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProg": {
+            "kg": 18,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 16,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 18+18 kg×6 · 18+18 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProg": {
+            "kg": 20,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 16,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 20+20 kg×6 · 20+20 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProg": {
+            "kg": 22,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 16,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 4,
+                "kg": 20,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              }
+            ]
+          },
+          "targetTxt": "3× 22+22 kg×6 · 22+22 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProg": {
+            "kg": 22,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 16,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 4,
+                "kg": 20,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 22,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 22+22 kg×6 · 22+22 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 7,
+          "statoProg": {
+            "kg": 22,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": 16,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": 16,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 3,
+                "kg": 18,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 4,
+                "kg": 20,
+                "rip": 6,
+                "max": 10,
+                "su": "+2+2 kg"
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 22,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 22,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 22+22 kg×6 · 22+22 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProg": {
+            "kg": -35,
+            "rip": 7,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×7 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProg": {
+            "kg": -35,
+            "rip": 8,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×8 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProg": {
+            "kg": -35,
+            "rip": 8,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -35,
+                "rip": 8,
+                "max": 9
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×8 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProg": {
+            "kg": -35,
+            "rip": 8,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -35,
+                "rip": 8,
+                "max": 9
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": -35,
+                "rip": 8
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×8 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 7,
+          "statoProg": {
+            "kg": -35,
+            "rip": 8,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 6
+              },
+              {
+                "w": 2,
+                "kg": -35,
+                "rip": 6,
+                "max": 8,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -35,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -35,
+                "rip": 8,
+                "max": 9
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": -35,
+                "rip": 8
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": -35,
+                "rip": 8
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×8 · -35 kg×max"
+        }
+      ],
+      "testi": [
+        {
+          "exId": "leg-press",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "60→80 kg",
+            "serieTxt": "3 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→90 kg",
+            "serieTxt": "3 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→100 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→100 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→110 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "90→110 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 6 rip a 10+10 kg → target invariato.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 10 rip a 12.5+12.5 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "15+15 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+5+5"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 0 rip a 15+15 kg → target invariato.",
+          "suggerimento": {
+            "txt": "15+15 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 10 rip a 17.5+17.5 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+5+5"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 5: max 10 rip a 20+20 kg → <b>+2.5+2.5 kg</b>.",
+          "suggerimento": {
+            "txt": "22.5+22.5 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2.5+2.5"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+0 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×3",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+3 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 4 + 2× 3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-1 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+2 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+4 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 5 + 2× 4",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-2 rip"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 6 rip a 16+16 kg → target invariato.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 10 rip a 16+16 kg → <b>+2+2 kg</b>.",
+          "suggerimento": {
+            "txt": "18+18 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2+2"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 10 rip a 18+18 kg → <b>+2+2 kg</b>.",
+          "suggerimento": {
+            "txt": "20+20 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2+2"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 10 rip a 20+20 kg → <b>+2+2 kg</b>.",
+          "suggerimento": {
+            "txt": "22+22 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+2+2"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 4: max 10 rip a 20+20 kg → <b>+2+2 kg</b>.",
+          "suggerimento": {
+            "txt": "22+22 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 6 rip a -35 kg → target invariato.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 8 rip a -35 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 9 rip a -35 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a -35 kg → target invariato.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a -35 kg → target invariato.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        }
+      ],
+      "targetRT": [
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 7,
+          "valore": 30
+        }
+      ]
+    },
+    {
+      "scenario": "C",
+      "ora": "2026-11-20T18:00:00",
+      "settimanaBoot": 6,
+      "stati": [
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 7,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 7,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProg": {
+            "kg": -35,
+            "rip": 7,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 11,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×7 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProg": {
+            "kg": -30,
+            "rip": 8,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 11,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -30,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -30 kg×8 · -30 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProg": {
+            "kg": -30,
+            "rip": 9,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 11,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -30,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -30,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -30 kg×9 · -30 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProg": {
+            "kg": -25,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 11,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -30,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -30,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -30,
+                "rip": 9,
+                "max": 9,
+                "su": "assistenza -25 kg, si riparte da 3×6"
+              }
+            ]
+          },
+          "targetTxt": "3× -25 kg×6 · -25 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProg": {
+            "kg": -25,
+            "rip": 7,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 11,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -30,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -30,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -30,
+                "rip": 9,
+                "max": 9,
+                "su": "assistenza -25 kg, si riparte da 3×6"
+              },
+              {
+                "w": 5,
+                "kg": -25,
+                "rip": 6,
+                "max": 12,
+                "su": "+1 rip a serie"
+              }
+            ]
+          },
+          "targetTxt": "3× -25 kg×7 · -25 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 7,
+          "statoProg": {
+            "kg": -25,
+            "rip": 7,
+            "storia": [
+              {
+                "w": 1,
+                "kg": -35,
+                "rip": 6,
+                "max": 11,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 2,
+                "kg": -30,
+                "rip": 7,
+                "max": 9,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 3,
+                "kg": -30,
+                "rip": 8,
+                "max": 10,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 4,
+                "kg": -30,
+                "rip": 9,
+                "max": 9,
+                "su": "assistenza -25 kg, si riparte da 3×6"
+              },
+              {
+                "w": 5,
+                "kg": -25,
+                "rip": 6,
+                "max": 12,
+                "su": "+1 rip a serie"
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": -25,
+                "rip": 7
+              }
+            ]
+          },
+          "targetTxt": "3× -25 kg×7 · -25 kg×max"
+        }
+      ],
+      "testi": [
+        {
+          "exId": "leg-press",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "60→80 kg",
+            "serieTxt": "3 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→90 kg",
+            "serieTxt": "3 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→100 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→100 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→110 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "90→110 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 2: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 3: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 4: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 5: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 6: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+0 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×3",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+3 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 4 + 2× 3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-1 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+2 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+4 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 5 + 2× 4",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-2 rip"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 2: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 3: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 4: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 5: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 6: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProgTxt": "<br>Settimana 1: si parte dal carico base.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProgTxt": "<br>Settimana 1: max 11 rip a -35 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProgTxt": "<br>Settimana 2: max 9 rip a -30 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 30 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "−5 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProgTxt": "<br>Settimana 3: max 10 rip a -30 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 30 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProgTxt": "<br>Settimana 4: max 9 rip a -30 kg → <b>assistenza -25 kg, si riparte da 3×6</b>.",
+          "suggerimento": {
+            "txt": "assist. 25 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "−5 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProgTxt": "<br>Settimana 5: max 12 rip a -25 kg → <b>+1 rip a serie</b>.",
+          "suggerimento": {
+            "txt": "assist. 25 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        }
+      ],
+      "targetRT": [
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 7,
+          "valore": 30
+        }
+      ]
+    },
+    {
+      "scenario": "R",
+      "ora": "2026-10-08T18:00:00",
+      "settimanaBoot": 6,
+      "stati": [
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "hack-squat",
+          "w": 7,
+          "statoProg": {
+            "kg": 10,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 10,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 7,
+          "statoProg": {
+            "kg": 16,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": 16,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× 16+16 kg×6 · 16+16 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": []
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 7,
+          "statoProg": {
+            "kg": -35,
+            "rip": 6,
+            "storia": [
+              {
+                "w": 1,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 2,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 3,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 4,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 5,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              },
+              {
+                "w": 6,
+                "nulla": true,
+                "kg": -35,
+                "rip": 6
+              }
+            ]
+          },
+          "targetTxt": "3× -35 kg×6 · -35 kg×max"
+        }
+      ],
+      "testi": [
+        {
+          "exId": "leg-press",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "60→80 kg",
+            "serieTxt": "3 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→90 kg",
+            "serieTxt": "3 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "70→100 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→100 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "80→110 kg",
+            "serieTxt": "4 serie",
+            "su": true,
+            "delta": "+10"
+          }
+        },
+        {
+          "exId": "leg-press",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "90→110 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "30 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "35 RT",
+            "serieTxt": "a tempo",
+            "su": true,
+            "delta": "+5"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "35 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "35 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "40 RT",
+            "serieTxt": "a tempo",
+            "su": true,
+            "delta": "+5"
+          }
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "40 RT",
+            "serieTxt": "a tempo",
+            "su": false,
+            "delta": "+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "hack-squat",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "10+10 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+0 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×3",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+3 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 4 + 2× 3",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-1 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "4×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+2 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "5×4",
+            "serieTxt": "elastico",
+            "su": true,
+            "delta": "+4 rip"
+          }
+        },
+        {
+          "exId": "chin-up",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "2× 5 + 2× 4",
+            "serieTxt": "elastico",
+            "su": false,
+            "delta": "+-2 rip"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "stacchi-rumeni",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "16+16 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "+0+0"
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 1,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 2,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 3,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 4,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 5,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        },
+        {
+          "exId": "dip-assistiti",
+          "w": 6,
+          "statoProgTxt": "",
+          "suggerimento": {
+            "txt": "assist. 35 kg",
+            "serieTxt": "4 serie",
+            "su": false,
+            "delta": "−0 assist."
+          }
+        }
+      ],
+      "targetRT": [
+        {
+          "exId": "push-up-ginocchia",
+          "w": 1,
+          "valore": 30
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 2,
+          "valore": 35
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 3,
+          "valore": 35
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 4,
+          "valore": 35
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 5,
+          "valore": 40
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 6,
+          "valore": 40
+        },
+        {
+          "exId": "push-up-ginocchia",
+          "w": 7,
+          "valore": 40
+        }
+      ]
+    }
+  ]
+}
