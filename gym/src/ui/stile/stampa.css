@@ -1,0 +1,39 @@
+/* IronHorse 2.0 · stampa del report (P11, INV-186; porting di r.868–889 della 1.0): sfondo bianco, testo nero, solo il
+   report; header, tab bar, Focus Bar, avvisi, cassetto, toast, .noprint e le altre viste nascosti; card senza ombre;
+   tabelle e grafici in grigi; blocchi e schede compilate senza interruzioni di pagina.
+   I bianchi e i grigi della carta non sono token dello schermo: si scrivono come miscele di black e white con
+   color-mix (§5.1), stessi valori della 1.0 (#fff = black 0 %, #111 ≈ black 93 %, #ccc = black 20 %, …). Ultimo foglio di indice.css. */
+@media print{
+  :root{color-scheme:light}
+  html,body{background:color-mix(in srgb,black 0%,white);color:color-mix(in srgb,black 93%,white);padding:0;font-size:12px}
+  header.top,#testata,nav.tabs,#focus-bar,#avviso-perso,#banner-aggiornamento,#cassetto,#focusHost,#sheetHost,#tutHost,
+  .noprint,.view,#toasts{display:none!important}
+  #view-report{display:block!important;padding:0;max-width:none}
+  #view-report .card{background:color-mix(in srgb,black 0%,white);border:none;padding:0;margin:0 0 16px;box-shadow:none}
+  #view-report h2.sec{color:color-mix(in srgb,black 93%,white);font-size:13px}
+  #view-report h2.sec::after{background:color-mix(in srgb,black 20%,white)}
+  #view-report th{color:color-mix(in srgb,black 60%,white)}
+  #view-report th,#view-report td{border-bottom:1px solid color-mix(in srgb,black 13%,white)}
+  #view-report .kpi span{background:color-mix(in srgb,black 4%,white);border-color:color-mix(in srgb,black 13%,white);
+    color:color-mix(in srgb,black 67%,white)}
+  #view-report .kpi b{color:color-mix(in srgb,black 93%,white)}
+  #view-report .sc{border:1px solid color-mix(in srgb,black 20%,white);background:color-mix(in srgb,black 0%,white);break-inside:avoid;margin-top:10px}
+  #view-report .sch b{color:color-mix(in srgb,black 93%,white)}
+  #view-report .sch .scn{background:color-mix(in srgb,black 6%,white);color:color-mix(in srgb,black 80%,white)}
+  #view-report .scr{border-top:1px solid color-mix(in srgb,black 10%,white)}
+  #view-report .scr .t{color:color-mix(in srgb,black 60%,white)}
+  #view-report .scr .f{color:color-mix(in srgb,black 93%,white)}
+  #view-report .scmeta span{background:color-mix(in srgb,black 4%,white);border-color:color-mix(in srgb,black 13%,white);
+    color:color-mix(in srgb,black 73%,white)}
+  #view-report .scnota{background:color-mix(in srgb,black 2%,white);border-color:color-mix(in srgb,black 13%,white);
+    color:color-mix(in srgb,black 93%,white)}
+  #view-report .scnota b{color:color-mix(in srgb,black 67%,white)}
+  .chart .lbl{fill:color-mix(in srgb,black 47%,white)}
+  .chart .axis,.chart .grid{stroke:color-mix(in srgb,black 13%,white)}
+  .chart .ln{stroke:color-mix(in srgb,black 93%,white);filter:none}
+  .chart .ar{fill:color-mix(in srgb,black 7%,white)}
+  .chart .dot{fill:color-mix(in srgb,black 0%,white);stroke:color-mix(in srgb,black 93%,white)}
+  #printhead{display:block!important;margin-bottom:18px;border-bottom:2px solid color-mix(in srgb,black 93%,white);padding-bottom:10px}
+  #printhead h1{font-size:21px}
+  #printhead .muted{color:color-mix(in srgb,black 60%,white)}
+}

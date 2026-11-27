@@ -1,0 +1,65 @@
+/* IronHorse 2.0 · tab «Scheda» e «Report» a schermo (P11; porting di r.265–271, r.361–363, r.399, r.554–585,
+   r.627–637, r.743–744 e r.890 della 1.0 con i token di bp-3 §3.8). La stampa sta in stampa.css.
+   Correzioni di bp-3 §3.5–3.6: nessun testo sotto 10,5 px; le tendine («Tutte le settimane», archivio) alte 44 px.
+   Le regole condivise con l'Allenamento (.ssgrp) sono ristrette a #view-plan: il resto lo disegna P08. */
+
+/* ---------------- SCHEDA: testata e settimane (r.555–558) ---------------- */
+.wkbar{display:flex;gap:6px;margin:10px 0 4px}
+.wkbar div{flex:1;height:8px;border-radius:99px;background:var(--e4)}
+.wkbar div.done{background:var(--acc-2)}
+.wkbar div.now{background:var(--acc);box-shadow:0 0 10px color-mix(in srgb,var(--acc) 60%,transparent)}
+.consigli ul{margin:10px 0 0;padding-left:18px}
+.consigli li{font-size:13px;line-height:1.5;color:var(--testo-2);margin-bottom:7px}
+
+/* ---------------- SCHEDA: giorni ed esercizi (r.559–575) ---------------- */
+#view-plan .ssgrp{position:relative;margin:0 0 14px;padding:10px 8px 2px 12px;border-radius:26px;
+  border:1px solid color-mix(in srgb,var(--c5) 35%,transparent);
+  background:linear-gradient(170deg,color-mix(in srgb,var(--c5) 8%,transparent),transparent 60%)}
+#view-plan .ssgrp::before{content:'';position:absolute;left:4px;top:44px;bottom:16px;width:3px;border-radius:3px;background:var(--c5)}
+#view-plan .ssgrp .sshead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 2px 10px;font-size:10.5px;
+  font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--c5)}
+#view-plan .ssgrp .sshead span{color:var(--testo-2);letter-spacing:.02em;text-transform:none;font-weight:700}
+.pex{padding:13px 2px 12px;border-top:1px solid var(--linea)}
+.ssgrp .pex:first-of-type{border-top:none;padding-top:2px}
+.pexh{display:flex;align-items:baseline;gap:10px}
+.pexh b{flex:1;font-size:15px;font-weight:900;letter-spacing:-.015em;line-height:1.25}
+.pexh b i{font-style:normal;display:inline-block;min-width:22px;color:var(--exc,var(--acc));font-size:12px;font-weight:900;margin-right:4px}
+.pexh span{flex:none;font-size:11px;color:var(--testo-3);font-weight:800}
+.pex .att{font-size:12px;color:var(--testo-2);font-weight:700;margin-top:5px}
+.pex .figrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.pex .figrow .figbtn{width:112px;height:var(--tocco-ok)}
+.pex .figrow span{font-size:11.5px;color:var(--testo-3);font-weight:700}
+.pnow{margin-top:9px;font-size:13.5px;font-weight:800;color:var(--testo);line-height:1.4}
+.pnow span{display:inline-block;margin-right:8px;font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--inchiostro);background:var(--acc);padding:3px 7px;border-radius:6px;vertical-align:1px}
+.pnota{margin-top:7px;font-size:12px}
+.pall{margin-top:8px}
+.pall summary{cursor:pointer;display:flex;align-items:center;min-height:var(--tocco);font-size:11.5px;font-weight:800;
+  color:var(--testo-3);letter-spacing:.03em;list-style:none}
+.pall summary::-webkit-details-marker{display:none}
+.pall summary::before{content:'▸ ';white-space:pre}.pall[open] summary::before{content:'▾ '}
+.wkgrid{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.wkgrid th,.wkgrid td{padding:7px 5px;border-bottom:1px solid var(--linea);text-align:left}
+.wkgrid th{font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--testo-3)}
+.pwk th{width:34px}
+.pwk tr.now td,.pwk tr.now th{color:var(--acc);font-weight:900}
+
+/* ---------------- SCHEDA: archivio (r.578–581) ---------------- */
+.arch summary{cursor:pointer;min-height:var(--tocco);font-weight:900;font-size:14.5px;list-style:none}
+.arch summary::-webkit-details-marker{display:none}
+.arch summary span{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:var(--testo-3)}
+.arch .card{background:transparent;border:none;box-shadow:none;padding:6px 0 0}
+
+/* ---------------- REPORT (r.627–637, r.399, r.890) ---------------- */
+#printhead{display:none}
+#view-report .rex{page-break-inside:avoid;break-inside:avoid}
+#view-report .chartwrap{margin-top:12px}
+#view-report table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+#view-report th,#view-report td{padding:7px 6px;border-bottom:1px solid var(--linea);text-align:left}
+#view-report th{color:var(--testo-3);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
+#view-report .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+#view-report .kpi span{flex:1;min-width:88px;background:color-mix(in srgb,var(--e0) 72%,transparent);border:1px solid var(--linea);
+  border-radius:12px;padding:9px 11px;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--testo-3)}
+#view-report .kpi b{display:block;color:var(--acc);font-size:18px;font-weight:900;letter-spacing:-.03em;
+  text-transform:none;margin-bottom:3px;font-variant-numeric:tabular-nums;font-family:var(--num)}
