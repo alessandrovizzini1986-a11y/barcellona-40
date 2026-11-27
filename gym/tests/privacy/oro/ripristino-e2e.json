@@ -1,0 +1,13 @@
+{
+  "nota": "Oro dell'E2E E-PQ-04 (e2e/privacy/ripristino.spec.ts): fixture sintetica e valori attesi dal dominio. I valori li controlla tests/privacy/condivisione/oro-ripristino.test.ts con il dominio vero sulla stessa fixture.",
+  "ora": "2026-11-12T18:00:00",
+  "scheda": 2,
+  "giorno": "A",
+  "esercizio": "hack-squat",
+  "sedute": [
+    { "id": "2026-10-20-r1", "data": "2026-10-20", "settimana": 2, "serie": [[12.5, 6], [12.5, 6], [12.5, 6], [12.5, 10]] },
+    { "id": "2026-10-27-r2", "data": "2026-10-27", "settimana": 3, "serie": [[15, 6], [15, 6], [15, 6], [15, 10]] },
+    { "id": "2026-11-03-r3", "data": "2026-11-03", "settimana": 4, "serie": [[17.5, 6], [17.5, 6], [17.5, 6], [17.5, 10]] }
+  ],
+  "atteso": { "kgPrima": 10, "kgDopo": 20, "giornoDopo": "B", "primoDelGiornoDopo": "stacchi-rumeni" }
+}
