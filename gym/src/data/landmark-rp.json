@@ -1,0 +1,42 @@
+{
+  "quadricipiti": {
+    "mv": [2, 4], "mev": [4, 6], "mav": [6, 14], "mrv": [14, 18],
+    "fonte": "https://rpstrength.com/blogs/articles/quad-hypertrophy-training-tips", "data": "2024-01-03", "verificato": true
+  },
+  "femorali": {
+    "mv": [0, 2], "mev": [2, 4], "mav": [2, 8], "mrv": [8, 14],
+    "fonte": "https://rpstrength.com/hamstring-training-tips-hyprtrophy/", "data": "2023-12-29", "verificato": true
+  },
+  "glutei": {
+    "mv": [2, 6], "mev": [6, 8], "mav": [8, 24], "mrv": [24, 30],
+    "fonte": "https://rpstrength.com/glute-training-tips-hypertrophy/", "data": "2024-01-03", "verificato": false
+  },
+  "dorso": {
+    "mv": [2, 6], "mev": [6, 8], "mav": [8, 20], "mrv": [20, 26],
+    "fonte": "https://rpstrength.com/blogs/articles/back-hypertrophy-training-tips", "data": "2023-12-29", "verificato": true
+  },
+  "pettorali": {
+    "mv": [2, 4], "mev": [4, 6], "mav": [6, 16], "mrv": [16, 24],
+    "fonte": "https://rpstrength.com/chest-training-tips-hypertrophy/", "data": "2024-01-03", "verificato": true
+  },
+  "deltoidi-ant": {
+    "mv": [0, 2], "mev": [0, 2], "mav": [4, 8], "mrv": [8, 12],
+    "fonte": "https://rpstrength.com/front-delt-training-tips-hypertrophy/", "data": "2024-01-03", "verificato": true
+  },
+  "deltoidi-lat": {
+    "mv": [2, 6], "mev": [6, 8], "mav": [8, 24], "mrv": [24, 30],
+    "fonte": "https://rpstrength.com/blogs/articles/side-delt-hypertrophy-training-tips", "data": "2024-01-03", "verificato": false
+  },
+  "bicipiti": {
+    "mv": [6, 8], "mev": [8, 10], "mav": [14, 20], "mrv": [20, 26],
+    "fonte": "https://rpstrength.com/blogs/articles/bicep-hypertrophy-training-tips", "data": "2023-12-31", "verificato": true
+  },
+  "tricipiti": {
+    "mv": [0, 4], "mev": [4, 6], "mav": [6, 16], "mrv": [16, 20],
+    "fonte": "https://rpstrength.com/triceps-hypertrophy-training-tips/", "data": "2024-01-03", "verificato": true
+  },
+  "addominali": {
+    "mv": [0, 4], "mev": [0, 4], "mav": [4, 12], "mrv": [12, 20],
+    "fonte": "https://rpstrength.com/blogs/articles/ab-hypertrophy-training-tips", "data": "2024-01-03", "verificato": true
+  }
+}
