@@ -1,0 +1,50 @@
+/* PWA (contratto §3.7, §5.1, C-19): avviso «recupero perso» e banner d'aggiornamento. Solo token di token.css (P07):
+   nessun colore scritto qui, livelli solo da --z-*. Entrambi role=status, niente lime, niente lampeggio. */
+
+/* ───────── Avviso «recupero perso» (bp-2 §8.6): sopra la Focus Bar, neutro ───────── */
+/* La Focus Bar (bp-3 §8.4) sta a --nav-h + 22px dal fondo ed è alta --fb-h: l'avviso parte --sp sopra il suo bordo. */
+#avviso-perso{
+  position:fixed; left:var(--sp); right:var(--sp); z-index:var(--z-fb);
+  bottom:calc(var(--nav-h) + 22px + var(--fb-h) + var(--sp) + env(safe-area-inset-bottom, 0px));
+  display:flex; align-items:center; gap:12px;
+  padding:10px 10px 10px 14px; border-radius:var(--r2);
+  background:var(--e4); color:var(--testo); border:1px solid var(--linea-2);
+  box-shadow:0 10px 30px -12px var(--e0);
+  cursor:pointer;
+}
+#avviso-perso[hidden]{display:none}
+#avviso-perso .ap-corpo{flex:1; min-width:0}
+#avviso-perso .ap-titolo{margin:0; font-weight:800; font-size:15px; line-height:1.3; font-variant-numeric:tabular-nums}
+#avviso-perso .ap-dettaglio{margin:3px 0 0; color:var(--testo-2); font-size:13px; line-height:1.35; overflow-wrap:anywhere}
+#avviso-perso .ap-ok{
+  flex:none; min-width:var(--tocco); min-height:var(--tocco); padding:0 14px; border-radius:var(--r3);
+  background:var(--e2); color:var(--testo); border:1px solid var(--linea-ui); font:inherit; font-weight:800; cursor:pointer;
+}
+#avviso-perso .ap-ok:active{background:var(--tasto-giu)}
+/* modalità trainer aperta: livello della Focus Bar, sopra .focus (N-01, §5.1); la barra lì sta a 82px dal fondo, sopra
+   fx-nav (bp-3 §8.4, 1.0 r.509–511), e l'avviso sopra la barra, così «‹ Precedente» e «Successivo ›» restano liberi */
+body.focus-aperto #avviso-perso{z-index:calc(var(--z-focus) + 2); bottom:calc(82px + var(--fb-h) + var(--sp) + env(safe-area-inset-bottom, 0px))}
+
+/* ───────── Banner d'aggiornamento (bp-2 §6.3): in alto sotto l'header, non modale ───────── */
+/* 124px = header.top di P07 aperto, settimana compresa (14 + 44 + 10 + 43 + 12 + 1, misurato in Chromium); compattato
+   è alto 63px e il banner resta comunque sotto. Non c'è un token d'altezza dell'header: se P07 lo aggiunge, va usato qui. */
+#banner-aggiornamento{
+  position:fixed; left:var(--sp); right:var(--sp); z-index:var(--z-fb);
+  top:calc(env(safe-area-inset-top, 0px) + 124px + var(--sp));
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  padding:10px 10px 10px 14px; border-radius:var(--r2);
+  background:var(--e4); color:var(--testo); border:1px solid var(--linea-2);
+  box-shadow:0 10px 30px -12px var(--e0);
+}
+#banner-aggiornamento[hidden]{display:none}
+#banner-aggiornamento .ba-testo{flex:1 1 12em; margin:0; font-weight:700; font-size:14px; line-height:1.35}
+#banner-aggiornamento button{
+  min-height:var(--tocco); padding:0 14px; border-radius:var(--r3); font:inherit; font-weight:800; cursor:pointer;
+  background:transparent; color:var(--testo); border:1px solid var(--linea-ui);
+}
+#banner-aggiornamento button[data-a="aggiorna"]{background:var(--acc); color:var(--inchiostro-n); border-color:var(--acc)}
+#banner-aggiornamento button:disabled{background:var(--e2); color:var(--testo-off); border-color:var(--linea); cursor:default}
+
+@media print{
+  #avviso-perso, #banner-aggiornamento{display:none!important}
+}
