@@ -1,0 +1,175 @@
+{
+  "commit": "8bb76de",
+  "ora": "2026-11-20T18:00:00",
+  "fixture": {
+    "sintetici": [
+      "",
+      "a",
+      "z",
+      "esercizio-nuovo",
+      "Hack-Squat",
+      "perché",
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "scheda-3-panca",
+      "日本"
+    ]
+  },
+  "casi": [
+    {
+      "id": "leg-press",
+      "colore": "var(--c5)"
+    },
+    {
+      "id": "pull-up-ass",
+      "colore": "var(--c8)"
+    },
+    {
+      "id": "leg-extension",
+      "colore": "var(--c1)"
+    },
+    {
+      "id": "pulley-triangolo",
+      "colore": "var(--c8)"
+    },
+    {
+      "id": "chest-press",
+      "colore": "var(--c8)"
+    },
+    {
+      "id": "push-down",
+      "colore": "var(--c6)"
+    },
+    {
+      "id": "plank",
+      "colore": "var(--c3)"
+    },
+    {
+      "id": "affondi-indietro",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "lat-prona",
+      "colore": "var(--c3)"
+    },
+    {
+      "id": "leg-curl",
+      "colore": "var(--c4)"
+    },
+    {
+      "id": "low-row",
+      "colore": "var(--c2)"
+    },
+    {
+      "id": "push-up-ginocchia",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "curl-manubri",
+      "colore": "var(--c6)"
+    },
+    {
+      "id": "alzate-laterali",
+      "colore": "var(--c5)"
+    },
+    {
+      "id": "hack-squat",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "chin-up",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "leg-curl-mono",
+      "colore": "var(--c6)"
+    },
+    {
+      "id": "distensioni-manubri",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "australian-pull-up",
+      "colore": "var(--c5)"
+    },
+    {
+      "id": "push-up-sbarra",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "curl-ez",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "french-press-ez",
+      "colore": "var(--c3)"
+    },
+    {
+      "id": "stacchi-rumeni",
+      "colore": "var(--c3)"
+    },
+    {
+      "id": "dip-assistiti",
+      "colore": "var(--c4)"
+    },
+    {
+      "id": "leg-ext-mono",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "lat-monobraccio",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "shoulder-press",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "rematore-inclinata",
+      "colore": "var(--c4)"
+    },
+    {
+      "id": "push-down-corda",
+      "colore": "var(--c4)"
+    },
+    {
+      "id": "curl-cavo-basso",
+      "colore": "var(--c4)"
+    },
+    {
+      "id": "",
+      "colore": "var(--c1)"
+    },
+    {
+      "id": "a",
+      "colore": "var(--c2)"
+    },
+    {
+      "id": "z",
+      "colore": "var(--c3)"
+    },
+    {
+      "id": "esercizio-nuovo",
+      "colore": "var(--c4)"
+    },
+    {
+      "id": "Hack-Squat",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "perché",
+      "colore": "var(--c8)"
+    },
+    {
+      "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "colore": "var(--c1)"
+    },
+    {
+      "id": "scheda-3-panca",
+      "colore": "var(--c7)"
+    },
+    {
+      "id": "日本",
+      "colore": "var(--c8)"
+    }
+  ]
+}

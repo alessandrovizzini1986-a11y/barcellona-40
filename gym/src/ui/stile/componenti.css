@@ -1,0 +1,259 @@
+/* IronHorse 2.0 · componenti condivisi (contratto §3.9): card, bottoni ≥ 44 px, chip, pillole, header, tab bar, fogli,
+   pittogrammi, anelli, grafici, toast, festa, cavallo. Porting della 1.0 (r.84–192, r.299–365, r.639–678, r.700–766)
+   con i token (bp-3 §3.8). Colori SOLO da var(--…) e color-mix(); ombre con color-mix(in srgb, black …).
+   Identità piena (--lime-id/--ciano-id, C-27): anello (#rg) e «VAI CAVALLO» qui; il resto usa gli accenti desaturati. */
+
+/* ---------------- gradienti delle <defs> di index.html (r.1028–1035): colori dal CSS, non dagli attributi ---------------- */
+#rg stop:first-child{stop-color:var(--lime-id)}
+#rg stop:last-child{stop-color:var(--ciano-id)}
+/* #ag: lo stesso colore pieno su entrambi gli stop, varia solo l'opacità (r.1033: rgba(…,.28) → rgba(…,0)); con
+   stop-color:transparent l'area sfumerebbe verso il nero (i gradienti SVG interpolano colore e opacità separati) */
+#ag stop:first-child{stop-color:var(--acc);stop-opacity:.28}
+#ag stop:last-child{stop-color:var(--acc);stop-opacity:0}
+
+/* ---------------- card (r.91–92, r.701–702) ---------------- */
+.card{background:var(--e1);border:1px solid var(--linea);border-radius:var(--r);padding:16px;margin-bottom:12px;
+  box-shadow:inset 0 1px 0 var(--st-hover),0 1px 2px color-mix(in srgb,black 35%,transparent)}
+.danger-zone{border-color:color-mix(in srgb,var(--err) 25%,transparent)}
+.danger-zone .eyebrow{color:var(--err)}
+
+/* ---------------- bottoni (r.96–105, r.703–704; bp-3 §3.6: ≥ 44 px, principali 52) ---------------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tocco-ok);padding:0 20px;
+  border-radius:16px;border:1px solid var(--linea-2);background:var(--e3);font-weight:800;font-size:14.5px;
+  letter-spacing:.01em;transition:transform .1s var(--ease),background .2s,border-color .2s;box-shadow:inset 0 1px 0 var(--st-hover)}
+.btn:active{transform:scale(.965);background:var(--tasto-giu)}
+.btn.pri{background:linear-gradient(165deg,var(--acc),var(--acc-2));border-color:transparent;color:var(--inchiostro);
+  box-shadow:0 14px 30px -16px color-mix(in srgb,var(--acc) 75%,transparent)}
+.btn.ghost{background:none;border-color:var(--linea)}
+.btn.sm{min-height:var(--tocco);padding:0 14px;font-size:13px;border-radius:11px}
+.btn.icon{min-width:48px;padding:0;font-size:16px}
+.btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 28%,transparent);background:color-mix(in srgb,var(--err) 6%,transparent)}
+.btn:disabled{color:var(--testo-off);cursor:default}
+
+/* ---------------- pillole e badge (r.112–113, r.174–177, r.216–217, r.520–521, r.849–850) ---------------- */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;
+  border:1px solid var(--linea-2);font-size:11px;font-weight:800;color:var(--testo-2);letter-spacing:.04em}
+.pill.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.adpill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:99px;
+  background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.adpill.mid{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.adpill.low{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
+.prbadge,.ptbadge,.rirbadge{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:900;letter-spacing:.1em;
+  padding:3px 7px;border-radius:5px;vertical-align:2px}
+.prbadge{background:var(--c4);color:var(--inchiostro-n)}
+.ptbadge{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}
+.rirbadge{background:color-mix(in srgb,var(--c5) 18%,transparent);color:var(--c5)}
+.modo{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:800;color:var(--c2);line-height:1.3;
+  background:color-mix(in srgb,var(--c2) 9%,transparent);border:1px solid color-mix(in srgb,var(--c2) 30%,transparent);
+  padding:4px 10px;border-radius:99px}
+.regola{margin:10px 15px 4px 17px;padding:9px 11px;border-radius:12px;font-size:12px;line-height:1.45;color:var(--testo-2);
+  background:color-mix(in srgb,var(--acc) 6%,transparent);border:1px solid color-mix(in srgb,var(--acc) 22%,transparent)}
+.regola b{color:var(--acc);font-weight:900}
+
+/* ---------------- chip (r.180–192, r.719–721) ---------------- */
+.chips{display:flex;gap:9px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:56px;padding:0 18px;border-radius:16px;border:1px solid var(--linea-2);
+  background:var(--e2);font-weight:900;font-size:16px;letter-spacing:-.01em;text-align:left;transition:all .25s var(--ease)}
+.chips button small{display:block;font-size:10.5px;font-weight:700;opacity:.75;margin-top:2px;letter-spacing:0}
+.chips button:nth-child(4n+1){--cc:var(--c1)}.chips button:nth-child(4n+2){--cc:var(--c2)}
+.chips button:nth-child(4n+3){--cc:var(--c3)}.chips button:nth-child(4n+4){--cc:var(--c4)}
+.chips button.on{background:linear-gradient(160deg,var(--cc,var(--acc)),color-mix(in srgb,var(--cc,var(--acc)) 62%,black));
+  border-color:transparent;color:var(--inchiostro-n);box-shadow:inset 0 1px 0 color-mix(in srgb,white 40%,transparent)}
+.chips button.sugg::after{content:'CONSIGLIATO';display:block;font-size:10.5px;font-weight:900;letter-spacing:.14em;
+  color:var(--acc);margin-top:3px}
+.chips button.on.sugg::after{color:color-mix(in srgb,var(--inchiostro-n) 70%,transparent)}
+
+/* ---------------- header in vetro (r.115–140, r.707–716; INV-221, INV-235) ---------------- */
+header.top{position:sticky;top:0;z-index:var(--z-header);
+  padding:calc(env(safe-area-inset-top) + 14px) var(--sp) 12px;
+  background:color-mix(in srgb,var(--e3) 72%,transparent);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border-bottom:1px solid var(--linea);transition:padding .3s var(--ease)}
+header.top .r1{display:flex;align-items:center;gap:12px}
+header.top .avatar{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 18%;
+  border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);background:var(--e2);
+  transition:width .3s var(--ease),height .3s var(--ease)}
+header.top .hi{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .when{font-size:11px;color:var(--testo-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .when b{color:var(--acc);font-weight:800}
+header.top .place{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:var(--tocco);padding:0 13px;
+  border:1px solid var(--linea-2);border-radius:99px;font-size:12px;font-weight:800;color:var(--testo-2);
+  background:var(--e2);max-width:46vw}
+header.top .place b{color:var(--testo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .place.on{border-color:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--acc);
+  background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.helpbtn{flex:none;width:var(--tocco);height:var(--tocco);border-radius:50%;background:var(--e2);border:1px solid var(--linea-2);
+  font-size:17px;font-weight:900;color:var(--testo-2)}
+.helpbtn:active{transform:scale(.92)}
+/* settimana: 7 pallini, quelli allenati si accendono (r.130–140) */
+.week{display:flex;gap:6px;margin-top:10px;max-height:70px;overflow:hidden;
+  transition:max-height .32s var(--ease),margin .32s var(--ease),opacity .25s}
+.week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:7px 0 6px;border-radius:11px;background:var(--e1);border:1px solid transparent;transition:all .3s var(--ease)}
+.week .d span{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--testo-3);text-transform:uppercase}
+.week .d i{width:7px;height:7px;border-radius:50%;background:var(--tasto);display:block;transition:all .3s var(--ease)}
+.week .d.did{background:color-mix(in srgb,var(--acc) 9%,transparent);border-color:color-mix(in srgb,var(--acc) 22%,transparent)}
+.week .d.did i{background:var(--acc);box-shadow:0 0 10px color-mix(in srgb,var(--acc) 70%,transparent);width:8px;height:8px}
+.week .d.did span{color:var(--acc)}
+.week .d.today{border-color:var(--linea-ui)}
+.week .d.today span{color:var(--testo)}
+body.scrolled .week{max-height:0;margin-top:0;opacity:0}
+body.scrolled header.top{padding-bottom:9px;padding-top:calc(env(safe-area-inset-top) + 9px)}
+body.scrolled header.top .avatar{width:32px;height:32px}
+body.scrolled header.top .hi{font-size:16px}
+
+/* ---------------- tab bar flottante (r.640–652, r.747–760; INV-220) ---------------- */
+nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:var(--z-nav);
+  display:flex;padding:5px;gap:2px;max-width:520px;margin:0 auto;border-radius:30px;border:1px solid var(--linea-2);
+  background:color-mix(in srgb,var(--e3) 72%,transparent);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--st-giu),0 18px 40px -14px color-mix(in srgb,black 85%,transparent)}
+nav.tabs button{flex:1;min-height:54px;border-radius:24px;color:var(--testo-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;position:relative;transition:color .25s,background .3s var(--ease)}
+nav.tabs button span:first-child{font-size:0;width:24px;height:24px;display:block}
+nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button:nth-child(1).on{color:var(--c1)}nav.tabs button:nth-child(2).on{color:var(--c2)}
+nav.tabs button:nth-child(3).on{color:var(--c3)}nav.tabs button:nth-child(4).on{color:var(--c4)}
+nav.tabs button.on{background:var(--st-giu);box-shadow:inset 0 1px 0 var(--linea)}
+nav.tabs button:active{transform:scale(.95)}
+
+/* ---------------- vista trainer (r.462–464; INV-187, 193): solo Storico e Report, niente controlli del proprietario ---------------- */
+body.trainer nav.tabs button[data-v=workout],body.trainer nav.tabs button[data-v=plan],
+body.trainer #view-workout,body.trainer #view-plan,body.trainer .noshare{display:none!important}
+
+/* ---------------- anello di progresso (r.150–157): colore pieno d'identità (C-27) ---------------- */
+.ring{position:relative;flex:none;width:104px;height:104px}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.ring .bgc{fill:none;stroke:var(--linea);stroke-width:9}
+.ring .fg{fill:none;stroke:url(#rg);stroke-width:9;stroke-linecap:round;
+  transition:stroke-dashoffset .9s var(--ease);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--lime-id) 35%,transparent))}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .mid b{font-size:27px;font-weight:900;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;font-family:var(--num)}
+.ring .mid i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--testo-3);margin-top:4px}
+
+/* ---------------- fogli dal basso (r.331–340, r.766; INV-223) ---------------- */
+.sheet{position:fixed;inset:0;z-index:var(--z-foglio);display:flex;align-items:flex-end;
+  background:color-mix(in srgb,black 66%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fade .22s}
+.sheet.alto{z-index:var(--z-foglio-alto)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet .pan{width:100%;max-width:660px;margin:0 auto;background:var(--e3);
+  border:1px solid var(--linea-2);border-bottom:none;border-radius:30px 30px 0 0;outline:none;
+  padding:10px 20px calc(26px + env(safe-area-inset-bottom));max-height:86svh;overflow:auto;overscroll-behavior:contain;
+  animation:up .34s var(--ease);box-shadow:0 22px 50px -22px color-mix(in srgb,black 85%,transparent)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet .grab{width:42px;height:4px;border-radius:99px;background:var(--linea-2);margin:6px auto 16px}
+.sheet h3{font-size:21px;font-weight:900;letter-spacing:-.025em;margin-bottom:4px}
+.sheet .body{color:var(--testo-2);font-size:14.5px;line-height:1.65;margin:12px 0 20px}
+.sheet .figbig{background:var(--e0);border:1px solid var(--linea);border-radius:16px;padding:10px 14px;margin:12px 0 4px}
+.sheet .figbig .fig{max-width:360px;margin:0 auto}
+.sheet .figcap{display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--testo-3);margin:6px 8px 0}
+.sheet .passi{margin:14px 0 0;padding:0;list-style:none;counter-reset:p}
+.sheet .passi li{position:relative;padding:0 0 10px 34px;font-size:14px;line-height:1.5;color:var(--testo);counter-increment:p}
+.sheet .passi li::before{content:counter(p);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;
+  background:var(--acc);color:var(--inchiostro);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.sheet .occhio{margin:6px 0 16px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--err) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--err) 28%,transparent)}
+.sheet .occhio b{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--err);margin-bottom:5px}
+.sheet .occhio li{font-size:13px;color:var(--testo-2);line-height:1.45;margin-left:16px}
+.sheet .shtag{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sheet .shtag span{font-size:11.5px;font-weight:800;color:var(--testo-2);background:var(--e2);border:1px solid var(--linea);
+  padding:4px 9px;border-radius:99px}
+
+/* ---------------- pittogrammi (r.343–349; INV-025): --ink della 1.0 = --testo ---------------- */
+.fig{--ink:var(--testo);display:block;width:100%;height:auto}
+.fig polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.fig .eq{stroke:var(--testo-3);stroke-width:4;stroke-linecap:round;fill:none}.fig .eqf{fill:var(--testo-3)}
+.fig .el{stroke:var(--c4);stroke-width:3;stroke-dasharray:4 3;stroke-linecap:round}
+.fig .fa{stroke:var(--testo-3);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.figbtn{flex:none;width:88px;height:var(--tocco);border-radius:12px;background:var(--e0);border:1px solid var(--linea-2);
+  padding:2px 4px;cursor:pointer}
+.figbtn .fig polyline{stroke-width:7}.figbtn .fig .eq{stroke-width:5}
+
+/* ---------------- grafici (r.426–433, r.618–625, r.837–839) ---------------- */
+svg.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:var(--linea);stroke-width:1}
+.chart .axis{stroke:var(--linea-2);stroke-width:1}
+.chart .lbl{fill:var(--testo-3);font-size:10.5px;font-family:system-ui;font-weight:700}
+.chart .ln{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;
+  filter:drop-shadow(0 3px 10px color-mix(in srgb,var(--acc) 35%,transparent))}
+.chart .ar{fill:url(#ag);stroke:none}
+.chart .dot{fill:var(--e0);stroke:var(--acc);stroke-width:2.4}
+.spark{flex:none;width:96px;height:30px}
+.spark path{fill:none;stroke:var(--exc,var(--acc));stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.spark circle{fill:var(--exc,var(--acc))}
+.radarwrap{display:flex;justify-content:center;padding:4px 0 2px}
+svg.radar{width:100%;max-width:360px;height:auto}
+.radar .web{fill:none;stroke:var(--linea);stroke-width:1}
+.radar .spoke{stroke:var(--linea);stroke-width:1}
+.radar .area{fill:color-mix(in srgb,var(--acc) 16%,transparent);stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.radar .pt{fill:var(--acc)}
+.radar .lbl{fill:var(--testo-2);font-size:10.5px;font-weight:800;font-family:system-ui;letter-spacing:.06em}
+
+/* ---------------- toast (r.655–664, r.764–765; INV-222, bp-3 §7.9, N-01) ---------------- */
+#toasts{position:fixed;left:14px;right:14px;bottom:calc(var(--nav-h) + var(--fb-h) + env(safe-area-inset-bottom) + 40px);
+  z-index:var(--z-toast);display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none}
+body.cassetto-aperto #toasts{top:calc(env(safe-area-inset-top) + 12px);bottom:auto}
+body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
+.toast{background:color-mix(in srgb,var(--e4) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--linea-2);border-radius:18px;padding:12px 17px;font-size:13.5px;font-weight:700;
+  box-shadow:0 22px 50px -22px color-mix(in srgb,black 85%,transparent);animation:tup .32s var(--ease);max-width:540px}
+.toast.good{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.toast.warn{border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.toast.pr{border-color:var(--c4);background:linear-gradient(140deg,color-mix(in srgb,var(--c4) 24%,var(--e2)),var(--e2));
+  color:color-mix(in srgb,var(--c4) 15%,var(--testo))}
+.toast.goal{border-color:var(--c3);background:linear-gradient(140deg,color-mix(in srgb,var(--c3) 24%,var(--e2)),var(--e2));
+  color:color-mix(in srgb,var(--c3) 15%,var(--testo))}
+@keyframes tup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.toast.out{opacity:0;transform:translateY(10px);transition:all .3s}
+
+/* ---------------- festa: coriandoli e medaglia (r.665–678; INV-115) ---------------- */
+#party{position:fixed;inset:0;z-index:var(--z-festa);pointer-events:none;overflow:hidden}
+#party i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;opacity:.95;
+  animation:fall var(--dur,1.9s) linear forwards}
+@keyframes fall{to{transform:translateY(106svh) rotate(var(--rot,540deg));opacity:.12}}
+.medal{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:calc(var(--z-festa) + 1);pointer-events:none;
+  text-align:center;padding:36px 50px;border-radius:50%;animation:medal 2s var(--ease) forwards;
+  background:radial-gradient(50% 50% at 50% 45%,color-mix(in srgb,var(--e0) 94%,transparent),
+    color-mix(in srgb,var(--e0) 72%,transparent) 58%,transparent 76%)}
+.medal .ic{font-size:76px;filter:drop-shadow(0 14px 30px color-mix(in srgb,black 70%,transparent))}
+.medal .tx{margin-top:8px;font-size:16px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;
+  background:linear-gradient(96deg,var(--acc),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes medal{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  16%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}
+  30%{transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-64%) scale(.96)}}
+
+/* ---------------- «VAI CAVALLO!» (r.300–328; INV-117): sopra cassetto e modalità trainer (--z-festa, N-01) ---------------- */
+#cavallata{position:fixed;inset:0;z-index:calc(var(--z-festa) + 2);pointer-events:none;display:flex;
+  align-items:center;justify-content:center;flex-direction:column;
+  background:radial-gradient(62% 52% at 50% 46%,color-mix(in srgb,var(--e0) 97%,transparent),
+    color-mix(in srgb,var(--e0) 90%,transparent) 55%,color-mix(in srgb,var(--e0) 78%,transparent));
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  animation:cvfade 1.9s var(--ease) forwards}
+@keyframes cvfade{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
+#cavallata .horse{width:min(78vw,340px);filter:drop-shadow(0 26px 46px color-mix(in srgb,black 85%,transparent));
+  transform-origin:50% 58%;animation:cvburst 1.9s cubic-bezier(.16,1.2,.3,1) forwards}
+#cavallata .horse img{width:100%;height:auto;display:block}
+@keyframes cvburst{
+  0%{opacity:0;transform:scale(.18) translateY(70px) rotate(-16deg)}
+  12%{opacity:1;transform:scale(1.3) translateY(-8px) rotate(5deg)}
+  22%{opacity:1;transform:scale(1.02) translateY(0) rotate(-4deg)}
+  30%{opacity:1;transform:scale(1.14) rotate(3deg)}
+  38%{opacity:1;transform:scale(1.05) rotate(-2deg)}
+  46%{opacity:1;transform:scale(1.1) rotate(1deg)}
+  78%{opacity:1;transform:scale(1.06) rotate(0)}
+  100%{opacity:0;transform:scale(1.9) rotate(2deg)}}
+#cavallata .grido{margin-top:4px;text-shadow:0 6px 24px color-mix(in srgb,black 90%,transparent);
+  font-size:clamp(26px,9vw,40px);font-weight:900;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;
+  background:linear-gradient(96deg,var(--lime-id),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:cvgrido 1.9s var(--ease) forwards}
+@keyframes cvgrido{0%{opacity:0;transform:translateY(26px) scale(.8)}
+  20%{opacity:1;transform:translateY(0) scale(1.08)}28%{transform:scale(1)}
+  74%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+#cavallata b{position:absolute;left:50%;top:46%;width:3px;height:26px;border-radius:2px;background:var(--lime-id);
+  transform-origin:50% 0;opacity:0;animation:cvscheggia .9s ease-out forwards}
+@keyframes cvscheggia{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scaleY(.3)}
+  12%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(var(--d,180px)) scaleY(1.4)}}
