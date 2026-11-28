@@ -1,6 +1,7 @@
 /* E-PQ-08 (bp-5 §9.8; INV-008, INV-010, INV-188…192, INV-194, C-33): vista trainer da trainer.html#k=… con la busta
-   servita. Nessun database, localStorage vuoto, sedute aperte, banner con la data, Report da &v=report, chiave errata,
-   chiave mancante, hashchange verso la chiave giusta SENZA ricaricare, titolo «Allenamenti di Ale» dopo 31 s.
+   servita. Nessun database, localStorage vuoto (D-T3: dopo la chiusura dello Spotlight Tour SOLO tour_trainer_v2_done
+   = '1'), sedute aperte, banner con la data, Report da &v=report, chiave errata, chiave mancante, hashchange verso la
+   chiave giusta SENZA ricaricare, titolo «Allenamenti di Ale» dopo 31 s.
    serviArchivio sempre attivo (C-11). Dati solo sintetici. Si esegue per la prima volta in P12. */
 import { expect, test, type Page } from '@playwright/test';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
@@ -27,6 +28,16 @@ async function apri(page: Page, frammento: string): Promise<void> {
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio !== undefined);
 }
 
+/** D-T3: niente in locale finché il tour (partito da solo) è aperto; chiuso con Esc, SOLO la sua chiave a '1', IDB vuoto. */
+async function soloLaChiaveDelTour(page: Page): Promise<void> {
+  await expect(page.locator('#tutHost .tut.pronto')).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#tutHost .tut')).toHaveCount(0);
+  expect(await page.evaluate(() => Object.entries(localStorage))).toEqual([['tour_trainer_v2_done', '1']]);
+  expect(await databasi(page)).toEqual([]);
+}
+
 const errore = (page: Page) => page.locator('[data-testid="errore-trainer"]');
 const banner = (page: Page) => page.locator('[data-testid="banner-trainer"]');
 
@@ -47,6 +58,7 @@ test('E-PQ-08: trainer.html#k= → index.html?trainer#k=, sedute aperte, banner,
   await expect(page.locator('#datiHost')).toBeEmpty();                               // sezione Dati non montata
   expect(await databasi(page)).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await soloLaChiaveDelTour(page);
 });
 
 test('E-PQ-08: &v=report apre il Report', async ({ page }) => {
@@ -63,6 +75,7 @@ test('E-PQ-08: chiave sbagliata → testo di chiave errata; senza #k → «Manca
   await expect(errore(page)).toContainText('Apri il link completo che ti ha mandato Alessandro (quello che finisce con #k=…).');
   expect(await databasi(page)).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await soloLaChiaveDelTour(page);
 });
 
 test('E-PQ-08, C-33: hashchange verso la chiave giusta → contenuto, senza ricaricare la pagina', async ({ page }) => {

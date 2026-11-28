@@ -2,8 +2,8 @@
    il titolo e il testo; il motore (motore.ts) li legge e non sa nulla del contenuto. Testi verificati sul codice
    (SPEC-TOUR §3, CRITICA M2): dove la missione descrive una funzione diversa da quella vera, il testo dice quella vera
    (differenze in DA_VERIFICARE.md). Un ripiego si tiene solo se mostra la stessa cosa che il testo nomina; altrimenti la
-   card va al centro, senza buco (D-T8, CRITICA G4). \u00a0 = spazio indivisibile. Il percorso del trainer si aggiunge
-   qui con lo stesso tipo. */
+   card va al centro, senza buco (D-T8, CRITICA G4). \u00a0 = spazio indivisibile. Il trainer ha solo Storico e Report
+   (la Scheda non c'è in vista trainer): i suoi passi stanno su quelle due viste. */
 import type { IdVista } from '../../types.ts';
 import { CHIAVI_LS } from '../../costanti.ts';
 
@@ -63,5 +63,32 @@ export const PERCORSO_ATLETA: Percorso = {
     { v: 'storico', icona: '🔒', titolo: 'Backup blindato e Briefing AI',
       bersagli: [{ sel: '#datiHost .dati-card' }, { sel: '#btnExport' }],
       testo: 'Backup cifrato AES-256 e 5\u00a0copie di sicurezza automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.' },
+  ],
+};
+
+/** Vista trainer (D-T3…D-T6): 5 passi su Storico e Report, ultimo bottone «Chiudi Tour», solo la sua chiave; alla chiusura
+ *  si torna dove si era (Storico, o Report con ?trainer=report). I testi «senza dati» valgono a zero sedute pubblicate e
+ *  in errore (chiave mancante o errata, niente di pubblicato), quando l'archivio è vuoto (CRITICA M2d per il passo 5). */
+export const PERCORSO_TRAINER: Percorso = {
+  id: 'trainer', ultimo: 'Chiudi Tour', chiaviFine: [CHIAVI_LS.tourTrainer], vistaFine: null, toastFine: false,
+  passi: [
+    { v: 'storico', icona: '🧑‍🏫', titolo: 'Vista trainer: sola lettura',
+      bersagli: [{ sel: '[data-testid="banner-trainer"]' }, { sel: '#tbanner' }],
+      testo: 'Qui guardi gli allenamenti che Alessandro ha pubblicato: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.' },
+    { v: 'storico', icona: '🔑', titolo: 'La chiave è nel link',
+      bersagli: [{ sel: '[data-testid="errore-trainer"]' }, { sel: '[data-testid="banner-trainer"] > span' }, { sel: '[data-testid="banner-trainer"]' }],
+      testo: 'Niente password né file: lo storico arriva cifrato e lo apre la chiave in fondo al link (#k=…). Se non si apre, qui leggi perché.' },
+    { v: 'storico', icona: '🎯', titolo: 'Colpo d\'occhio e stalli',
+      bersagli: [{ sel: '#glance .ghero' }, { sel: '#histTop .tiles' }],
+      testo: 'L\'anello è la % di serie a target dell\'ultima seduta. Scorri: esito e RIR per esercizio, sedute per settimana, stallo e fatica.',
+      testoSenzaDati: 'Qui conti le sedute degli ultimi 7\u00a0giorni e il totale. Con la prima seduta pubblicata compare l\'ultima a colpo d\'occhio.' },
+    { v: 'storico', icona: '💪', titolo: 'Muscoli e progressione',
+      bersagli: [{ sel: '#mappaMuscoli .mfig' }, { sel: '#mappaMuscoli' }],
+      testo: 'Serie a settimana per muscolo, 7\u00a0giorni o media 4\u00a0settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',
+      testoSenzaDati: 'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7\u00a0giorni o media 4\u00a0settimane.' },
+    { v: 'report', icona: '🖨️', titolo: 'Report e PDF',
+      bersagli: [{ sel: '#view-report .noprint' }, { sel: '#btnPrint' }],
+      testo: 'La scheda la leggi qui: target contro eseguito, settimana per settimana. Scegli periodo o singolo allenamento, poi «Salva PDF».',
+      testoSenzaDati: 'Con le sedute pubblicate qui leggi target contro eseguito. Scegli periodo o singolo allenamento, poi «Salva PDF».' },
   ],
 };

@@ -143,6 +143,8 @@ nav.tabs button:active{transform:scale(var(--premuto))}
 /* ---------------- vista trainer (r.462–464; INV-187, 193): solo Storico e Report, niente controlli del proprietario ---------------- */
 body.trainer nav.tabs button[data-v=workout],body.trainer nav.tabs button[data-v=plan],
 body.trainer #view-workout,body.trainer #view-plan,body.trainer .noshare{display:none!important}
+/* D-T5: in vista trainer il «?» resta visibile e apre il tour del trainer; la classe noshare non cambia (test) */
+body.trainer #btnHelp{display:inline-block!important}
 
 /* ---------------- anello di progresso multistrato (r.150–157; SPEC §4.1): tacche, traccia scura, arco #rg ambra → smeraldo
    (colore pieno d'identità, C-27), bagliore sull'svg esterno (Safari non applica sempre i filtri CSS ai figli SVG; qui non

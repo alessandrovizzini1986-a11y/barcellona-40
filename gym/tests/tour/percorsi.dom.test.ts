@@ -1,10 +1,13 @@
-// Spotlight Tour, il percorso dell'atleta come dati (D-T1, D-T2, D-T6; SPEC-TOUR §3; CRITICA G4, M2): 8 passi coi
-// titoli della missione, ultimo bottone «Inizia a spingere», chiavi di fine, selettori validi e, sull'app disegnata in
-// happy-dom con due sedute sintetiche, presenti nel DOM; testi corti; nessun colore scritto a mano nel motore.
+// Spotlight Tour, i percorsi come dati (D-T1, D-T2, D-T3, D-T6; SPEC-TOUR §3; CRITICA G4, M2): 8 passi atleta e 5
+// trainer coi titoli della missione, ultimo bottone «Inizia a spingere» / «Chiudi Tour», chiavi di fine, selettori
+// validi e, sull'app disegnata in happy-dom con sedute sintetiche (anche in vista trainer, con dati, vuota e in
+// errore), presenti nel DOM; testi corti; nessun colore scritto a mano nel motore.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PERCORSO_ATLETA } from '../../src/app/tour/percorsi.ts';
+import type { Stato } from '../../src/types.ts';
+import { PERCORSO_ATLETA, PERCORSO_TRAINER } from '../../src/app/tour/percorsi.ts';
+import { disegnaBannerTrainer } from '../../src/app/trainer.ts';
 import { creaServizi } from '../../src/app/servizi.ts';
 import { S, seduta, stato } from '../fabbrica/sintetico.ts';
 import { archivioFinto, montaGuscio } from '../integrazione/aiuti.ts';
@@ -79,5 +82,88 @@ describe('i selettori del percorso sull\'app disegnata (happy-dom, dati sintetic
     }
     expect(document.querySelector('#focus-bar')?.hasAttribute('hidden')).toBe(true);
     expect(a.motivi).toEqual([]);
+  });
+});
+
+describe('PERCORSO_TRAINER', () => {
+  const p = PERCORSO_TRAINER;
+  it('5 passi coi titoli di D-T6, ultimo bottone «Chiudi Tour», solo tour_trainer_v2_done (D-T3), niente vista di fine', () => {
+    expect(p.id).toBe('trainer');
+    expect(p.passi.map((x) => x.titolo)).toEqual(['Vista trainer: sola lettura', 'La chiave è nel link',
+      'Colpo d\'occhio e stalli', 'Muscoli e progressione', 'Report e PDF']);
+    expect(p.ultimo).toBe('Chiudi Tour');
+    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done']);
+    expect(p.vistaFine).toBeNull();
+    expect(p.toastFine).toBe(false);
+  });
+
+  it('solo Storico e Report (la Scheda non c\'è in vista trainer); «senza dati» solo nei passi 3, 4 e 5 (CRITICA M2d)', () => {
+    expect(p.passi.map((x) => x.v)).toEqual(['storico', 'storico', 'storico', 'storico', 'report']);
+    expect(p.passi.map((x) => x.testoSenzaDati !== undefined)).toEqual([false, false, true, true, true]);
+    for (const x of p.passi) {
+      expect(x.bersagli.length, x.titolo).toBeGreaterThan(0);
+      expect(x.icona, x.titolo).not.toBe('');
+      expect(x.testo.length, x.titolo).toBeLessThanOrEqual(135);
+      expect((x.testoSenzaDati ?? '').length, x.titolo).toBeLessThanOrEqual(135);
+    }
+  });
+
+  it('D-T6: i testi dicono la funzione vera (chiave nel link, niente MEV/MAV/MRV, «Salva PDF»); il «?» si nomina', () => {
+    const tutti = p.passi.map((x) => x.testo + ' ' + (x.testoSenzaDati ?? '')).join(' ');
+    expect(tutti).toContain('#k=');
+    expect(tutti).toContain('«?»');
+    expect(tutti).toContain('«Salva PDF»');
+    expect(tutti).not.toMatch(/MEV|MAV|MRV|RIR medio/);                   // D-24: mai in vista trainer
+  });
+});
+
+describe('i selettori del percorso del trainer sulla vista trainer disegnata (happy-dom, dati sintetici)', () => {
+  const STATO = (): Stato => stato([
+    seduta({ id: '2026-11-03-t1', data: '2026-11-03', scheda: 2, settimana: 4, giorno: 'A', esercizi: { 'hack-squat': [S(17.5, 6), S(17.5, 6)] } }),
+    seduta({ id: '2026-11-05-t2', data: '2026-11-05', scheda: 2, settimana: 4, giorno: 'B', esercizi: { 'dip-assistiti': [S(-35, 6)] } }),
+  ]);
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
+    vi.setSystemTime(new Date('2026-11-20T18:00:00+01:00'));
+    localStorage.clear();
+    montaGuscio();
+    document.body.classList.add('trainer');
+  });
+  afterEach(() => { vi.useRealTimers(); });
+
+  /** Vista trainer partita dal Report (?trainer=report): il tour deve disegnare lo Storico da sé. */
+  function trainer(st: Stato, esito: 'ok' | 'errore'): void {
+    const a = archivioFinto({ stato: st, solaLettura: true });
+    const s = creaServizi({ modo: 'trainer', archivio: a, rapporto: null, doc: document, win: window,
+      bannerTrainer: (h) => {
+        disegnaBannerTrainer(h, esito === 'ok'
+          ? { tipo: 'ok', stato: st, aggiornato: '2026-11-20T19:00:00.000Z', daCache: false, msDecifra: 1 }
+          : { tipo: 'errore', motivo: 'chiave-errata', titolo: 'Chiave non valida', testo: 'Il link non apre lo storico.' }, null);
+      } });
+    s.intestazione.disegna();
+    s.router.avvia(s.viste, 'report');
+    for (const x of PERCORSO_TRAINER.passi) {
+      s.router.mostra(x.v);
+      s.router.assicuraDisegnata(x.v);
+      for (const b of x.bersagli) expect(() => document.querySelector(b.sel)).not.toThrow();
+    }
+    expect(a.motivi).toEqual([]);
+  }
+  const primo = (i: number): string | null => {
+    const x = PERCORSO_TRAINER.passi[i]!;
+    return x.bersagli.find((b) => document.querySelector(b.sel) !== null)?.sel ?? null;
+  };
+
+  it('con dati: il primo bersaglio di ogni passo c\'è (il passo 2 sulla riga «Storico di Alessandro»)', () => {
+    trainer(STATO(), 'ok');
+    expect([0, 1, 2, 3, 4].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span',
+      '#glance .ghero', '#mappaMuscoli .mfig', '#view-report .noprint']);
+    expect(document.querySelector('#btnHelp')?.classList.contains('noshare')).toBe(true);   // la classe resta (D-T5)
+  });
+
+  it('in errore (chiave errata, archivio vuoto): il passo 2 sul riquadro d\'errore, il 3 sulle tessere', () => {
+    trainer(stato([]), 'errore');
+    expect([0, 1, 2, 3, 4].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="errore-trainer"]',
+      '#histTop .tiles', '#mappaMuscoli .mfig', '#view-report .noprint']);
   });
 });

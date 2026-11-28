@@ -1,20 +1,26 @@
 /* Vista trainer (contratto §3.14, §4.5; INV-187…192, C-23, C-32, C-33): `?trainer`, `?trainer=report`,
    `trainer.html#k=…`. L'archivio pubblicato si scarica e si decifra (P06, nessun IndexedDB, nessun localStorage) e si
-   apre un Archivio in sola lettura: mai dati locali, nemmeno in errore (INV-192). Viste Storico e Report sole; banner
-   in #tbanner (INV-189) o l'errore con «Riprova»; banner d'aggiornamento montato anche qui (C-23); hashchange ricarica
-   i dati sul posto, senza location.reload() (C-33, D-53). Diagnostica solo in memoria. */
+   apre un Archivio in sola lettura: mai dati locali, nemmeno in errore (INV-192). L'unica eccezione è il flag
+   d'interfaccia tour_trainer_v2_done, scritto a '1' solo alla chiusura dello Spotlight Tour del trainer (D-T3).
+   Viste Storico e Report sole; banner in #tbanner (INV-189) o l'errore con «Riprova»; banner d'aggiornamento montato
+   anche qui (C-23); hashchange ricarica i dati sul posto, senza location.reload() (C-33, D-53). Diagnostica solo in
+   memoria. */
 import type { Archivio } from '../types.ts';
+import { CHIAVI_LS, COSTANTI } from '../costanti.ts';
 import { catalogo } from '../catalogo/catalogo.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
 import { caricaVistaTrainer, type EsitoTrainer } from '../condivisione/trainer.ts';
-import { annota, collegaDeposito, tentaAsync } from '../errori/diagnostica.ts';
+import { annota, collegaDeposito, tenta, tentaAsync } from '../errori/diagnostica.ts';
 import { apriArchivio } from '../persistenza/archivio.ts';
 import { statoVuoto } from '../persistenza/avvio.ts';
 import { registraCicloVita } from '../pwa/ciclo-vita.ts';
 import { firmaDocumento, registraSW } from '../pwa/registra.ts';
-import { esc } from '../ui/dom.ts';
+import { delega, esc } from '../ui/dom.ts';
 import { testo } from '../ui/testi.ts';
-import { VERSIONE_APP, creaServizi } from './servizi.ts';
+import { VERSIONE_APP, creaServizi, perId } from './servizi.ts';
+import { creaTour } from './tour/motore.ts';
+import { tourDaVedere } from './tour/partenza.ts';
+import { PERCORSO_TRAINER } from './tour/percorsi.ts';
 
 /** INV-189: «… aggiornato al 20 novembre 2026 alle 20:00» (r.3481–3482). */
 function quando(aggiornato: string): string {
@@ -67,6 +73,10 @@ export async function avviaTrainer(vista: 'storico' | 'report'): Promise<void> {
     modo: 'trainer', archivio: await archivioDi(esito), rapporto: null, doc, win,
     bannerTrainer: (h) => { disegnaBannerTrainer(h, esito, esito.tipo === 'ok' ? esito.aggiornato : null); },
   });
+  // Spotlight Tour del trainer (D-T3, D-T4, D-T5): l'unica scrittura locale della vista trainer è tour_trainer_v2_done,
+  // alla chiusura. localStorage si legge qui, fuori da creaServizi (servizi-trainer.dom.test.ts spia creaServizi).
+  const storage = tenta('trainer', () => win.localStorage) ?? null;
+  const tour = creaTour(s, perId(doc, 'tutHost'), { storage });
 
   /** C-33: caricamento nuovo sul posto; vince l'ultimo frammento (un hashchange durante un altro caricamento). */
   let giro = 0;
@@ -79,6 +89,7 @@ export async function avviaTrainer(vista: 'storico' | 'report'): Promise<void> {
     s.sostituisciArchivio(a);                              // dominio, Contesto, router.invalida('ricaricato')
     const t = doc.getElementById('tbanner');
     if (t) disegnaBannerTrainer(t, esito, esito.tipo === 'ok' ? esito.aggiornato : null);
+    tour.rinfresca();                                      // CRITICA M6: testo e bersaglio del passo coi dati nuovi
   };
   win.addEventListener('hashchange', () => { void tentaAsync('trainer.hashchange', ricarica(), 'errore'); });
   doc.addEventListener('click', (e) => {
@@ -89,6 +100,14 @@ export async function avviaTrainer(vista: 'storico' | 'report'): Promise<void> {
   s.intestazione.disegna();                                // saluto fisso «Allenamenti di Ale» (INV-191)
   s.ui.tab = vista;                                        // router.avvia non passa da primaDiMostrare (§4.1)
   s.router.avvia(s.viste, vista);
+  const testata = doc.getElementById('testata');
+  if (testata) delega(testata, 'click', (a) => { if (a === 'aiuto') tour.apri(PERCORSO_TRAINER, 'aiuto'); });
+  // D-T4: una volta, dopo il primo caricamento (anche in errore: il passo 2 spiega l'errore); mai su hashchange o Riprova
+  if (tourDaVedere(storage, CHIAVI_LS.tourTrainer)) {
+    win.setTimeout(() => {
+      if (tourDaVedere(storage, CHIAVI_LS.tourTrainer) && doc.visibilityState === 'visible') tour.apri(PERCORSO_TRAINER, 'auto');
+    }, COSTANTI.tutorial.avvioMs);
+  }
   s.contestoVivo.avvia();
   registraCicloVita(s.cicloVita, doc, win, Date.now);
   const b = import.meta.env.BASE_URL;

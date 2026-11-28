@@ -3,6 +3,7 @@
    d726521). serviArchivio sempre attivo (C-11); orologio prima di goto; dati solo sintetici. */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { registroPiattaforma } from '../aiuti/piattaforma.ts';
@@ -19,6 +20,7 @@ test.describe('giro 1', () => {
       sessioni: [seduta({ id: '2026-11-12-a', data: '2026-11-12', scheda: 2, settimana: 5, giorno: 'A',
         esercizi: { 'distensioni-manubri': [S(12, 8), S(12, 8)], 'push-up-sbarra': [S(null, 10)] } })] }));
     await page.clock.install({ time: new Date(ORA) });
+    await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);   // niente velo del tour sopra
     await page.goto('trainer.html#k=' + CHIAVE_PROVA);
     await page.waitForURL(/index\.html\?trainer/);
     await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

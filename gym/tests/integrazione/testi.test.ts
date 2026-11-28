@@ -10,7 +10,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { TESTI } from '../../src/ui/testi.ts';
 import { messaggioCifratura } from '../../src/crypto/messaggi.ts';
-import { PERCORSO_ATLETA } from '../../src/app/tour/percorsi.ts';
+import { PERCORSO_ATLETA, PERCORSO_TRAINER } from '../../src/app/tour/percorsi.ts';
 
 const GYM = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -178,7 +178,7 @@ const CATALOGO: readonly (readonly [riga: string, testo: string])[] = [
   ['3418', 'Salta'], ['3419', 'Indietro'], ['3420', 'Avanti'], ['3420', 'Fine'],
 ];
 
-const A = PERCORSO_ATLETA.passi;
+const A = PERCORSO_ATLETA.passi, T = PERCORSO_TRAINER.passi;
 const D_T1 = 'D-T1: lo Spotlight Tour sostituisce il tutorial (INV-227…229)';
 
 /** Cambi voluti (§5.5, D-23: nel riepilogo del PR), con il testo che prende il posto del vecchio ({trainer} =
@@ -227,9 +227,9 @@ const ECCEZIONI: Readonly<Record<string, { motivo: string; ora: string }>> = {
     motivo: D_T1 + ' (passo 8)', ora: A[7]!.testo,
   },
   // il Report esce dal tour dell'atleta (l'ultimo passo è il backup): lo racconta il tour del trainer, passo 5
-  'Report per il trainer': { motivo: D_T1 + ': il Report passa al tour del trainer', ora: A[7]!.titolo },
+  'Report per il trainer': { motivo: D_T1 + ': il Report passa al tour del trainer (passo 5)', ora: T[4]!.titolo },
   'Scegli il periodo o un singolo allenamento, poi Salva PDF e mandaglielo. Il resoconto lo scrivi nella tab Scheda.': {
-    motivo: D_T1 + ': il Report passa al tour del trainer', ora: A[7]!.testo,
+    motivo: D_T1 + ': il Report passa al tour del trainer (passo 5)', ora: T[4]!.testo,
   },
 };
 
@@ -282,9 +282,11 @@ describe('C-22, C-39: testi copiati e testi con una sola fonte', () => {
     }
   });
 
-  it('lo Spotlight Tour dell\'atleta ha 8 passi coi titoli di D-T6 (D-T1: sostituisce INV-227)', () => {
+  it('lo Spotlight Tour ha 8 passi atleta e 5 trainer coi titoli di D-T6 (D-T1: sostituisce INV-227)', () => {
     expect(PERCORSO_ATLETA.passi.map((p) => p.titolo)).toEqual(['Benvenuto in IronHorse 2.0', 'Avvio seduta, zero fantasmi',
       'Il tastierino da sala', 'Rampa e dischi', 'Focus Bar e schermo acceso', 'Live PR e la volta scorsa',
       'Storico e mappa dei muscoli', 'Backup blindato e Briefing AI']);
+    expect(PERCORSO_TRAINER.passi.map((p) => p.titolo)).toEqual(['Vista trainer: sola lettura', 'La chiave è nel link',
+      'Colpo d\'occhio e stalli', 'Muscoli e progressione', 'Report e PDF']);
   });
 });

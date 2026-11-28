@@ -3,6 +3,7 @@
    mappa sui 7 giorni fino all'ultima seduta pubblicata. Archivio cifrato servito con serviArchivio (C-11); orologio
    prima di goto con lo scarto di Roma; dati sintetici. */
 import { expect, test, type Page } from '@playwright/test';
+import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
 import { S, seduta } from '../aiuti/fixture.ts';
 
@@ -32,6 +33,8 @@ async function apri(page: Page): Promise<void> {
 test.beforeEach(async ({ context, page }) => {
   await serviArchivio(context, await bustaDiProva(archivio()));
   await page.clock.install({ time: new Date(ORA) });
+  // tour del trainer già visto (D-T4): senza, il suo velo prenderebbe il tocco sulla riga della mappa
+  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);
 });
 
 test('INV-190: tutte le sedute aperte, coi corpi che arrivano a blocchi dalla più recente (§4.6)', async ({ page }) => {

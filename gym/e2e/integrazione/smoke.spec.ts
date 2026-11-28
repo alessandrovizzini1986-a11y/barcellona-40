@@ -80,14 +80,21 @@ test('smoke: vista trainer da trainer.html#k=, sola lettura', async ({ page, con
   await expect(page.locator('body')).toHaveClass(/trainer/);
   await expect(page.locator('[data-testid="banner-trainer"]')).toContainText('Storico di Alessandro');
   await expect(page.locator('#sessList details.sess')).toHaveCount(2);
-  // INV-187 (r.462–463, r.3488–3490): via le tab Allenamento e Scheda, le loro viste e tutto ciò che è .noshare («?»)
+  // INV-187 (r.462–463, r.3488–3490): via le tab Allenamento e Scheda, le loro viste e tutto ciò che è .noshare, tranne
+  // il «?» che apre il tour del trainer (D-T5)
   await expect(page).toHaveTitle('IronHorse · vista trainer');
   for (const v of ['workout', 'plan']) {
     await expect(page.locator(`nav.tabs button[data-v="${v}"]`)).toBeHidden();
     await expect(page.locator('#view-' + v)).toBeHidden();
   }
   for (const v of ['history', 'report']) await expect(page.locator(`nav.tabs button[data-v="${v}"]`)).toBeVisible();
-  await expect(page.locator('#btnHelp')).toBeHidden();
-  for (const el of await page.locator('.noshare').all()) await expect(el).toBeHidden();
+  await expect(page.locator('#btnHelp')).toBeVisible();
+  for (const el of await page.locator('.noshare:not(#btnHelp)').all()) await expect(el).toBeHidden();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  // D-T3: l'unica scrittura locale della vista trainer è tour_trainer_v2_done = '1', e solo alla chiusura del tour
+  await expect(page.locator('#tutHost .tut.pronto')).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#tutHost .tut')).toHaveCount(0);
+  expect(await page.evaluate(() => Object.entries(localStorage))).toEqual([['tour_trainer_v2_done', '1']]);
 });

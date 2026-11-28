@@ -1,8 +1,8 @@
 /* Intestazione (#testata): saluto, data/ora con «N′ in corso», 📍 del luogo, «?», striscia degli ultimi 7 giorni
    (r.899–910, r.1878–1919; INV-191, 193, 212, 217–219, 221).
-   disegna() scrive la struttura una volta (avvio.ts collega il tour a #btnHelp); aggiorna() cambia solo i testi, ogni
-   30 s e dopo ogni evento dei dati, senza ridisegnare il resto. In vista trainer: saluto fisso «Allenamenti di Ale» anche
-   dopo i 30 s (INV-191, la 1.0 lo sovrascriveva) e niente 📍 (INV-193). */
+   disegna() scrive la struttura una volta (avvio.ts e trainer.ts collegano il tour a #btnHelp); aggiorna() cambia solo
+   i testi, ogni 30 s e dopo ogni evento dei dati, senza ridisegnare il resto. In vista trainer: saluto fisso «Allenamenti
+   di Ale» anche dopo i 30 s (INV-191, la 1.0 lo sovrascriveva) e niente 📍 (INV-193). */
 import type { DataISO, Dominio, EpochMs, Servizi } from '../types.ts';
 import { COSTANTI } from '../costanti.ts';
 import { aggiungiGiorni, dataLocale } from '../catalogo/calendario.ts';

@@ -258,6 +258,17 @@ perché. Le schede del trainer (`gym/src/data/scheda-*.json`) sono estratte dall
   passphrase e «📤 Pubblica per Stefano»; il briefing non è cifrato perché anonimo. Il Report non è più un passo
   dell'atleta: lo racconta il tour del trainer. Righe misurate su Chromium coi font del container (3 a 360 px): da
   rileggere su un iPhone vero (collaudo M).
+- **Testi del tour del trainer** (`PERCORSO_TRAINER` in `gym/src/app/tour/percorsi.ts`, D-T6): stesse regole. Differenze
+  dalla missione: (2) niente password né import di file: lo storico si scarica cifrato e lo apre la chiave `#k=` del
+  link; (3) «RIR medio» non esiste (c'è il RIR per esercizio dell'ultima seduta), le progressioni sbloccate
+  (`kgMax`/`dip`) non hanno un'etichetta in vista trainer e la «frequenza» è la griglia sedute × settimane con la
+  tessera degli ultimi 7 giorni; (4) MEV/MAV/MRV non ci sono mai in vista trainer (D-24) e la curva e1RM è la
+  mini-curva «1RM stimato» in «Progressi della scheda»: il testo nomina il grafico del carico migliore per seduta;
+  (5) la Scheda non c'è in vista trainer: i target settimanali si leggono nel Report («Target vs eseguito», solo per le
+  settimane con sedute); «Salva PDF» è la stampa del browser e nei browser interni (WhatsApp) può non aprirsi. A zero
+  sedute o in errore i passi 3–5 hanno un testo «senza dati». Il «?» ora si vede anche in vista trainer (D-T5): nella
+  1.0 era nascosto con gli altri controlli del proprietario (INV-187). In un browser interno che non tiene il
+  localStorage il tour ripartirà a ogni apertura del link. Da rileggere sul telefono del trainer (collaudo M).
 - **Chiavi del tour** (`tour_athlete_v2_done`, `tour_trainer_v2_done`, D-T2): i nomi li impone la missione e non hanno
   il prefisso `gym_` delle altre chiavi, su un'origine `*.github.io` condivisa con altre app; salvagente e sentinella
   non le copiano (sono solo «guida già vista»).
