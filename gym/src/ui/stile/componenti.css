@@ -72,17 +72,23 @@
 
 /* ---------------- header in vetro (r.115–140, r.707–716; INV-221, INV-235; SPEC §4.12): luce ambra impercettibile dall'alto
    (--canvas-testata) sul vetro L1; la compattazione allo scorrimento è istantanea, la settimana sfuma solo in opacità ---------------- */
+/* vetro al 92 % (SPEC §4.12: 80 %): all'80 % il 20 % di quello che scorre sotto (il «CONSIGLIATO» dei chip, i titoli e i
+   sommari delle card) si leggeva nitido dove il blur non c'è, come in Chromium headless a DPR 2 con l'header sticky
+   (a DPR 1, o con position:fixed, lo stesso blur lo cancella); all'8 % non si legge più. --testo, --testo-2 e --testo-3
+   sul vetro: 16,24 / 6,94 / 6,45 (erano 16,41 / 7,01 / 6,52) */
 header.top{position:sticky;top:0;z-index:var(--z-header);
   padding:calc(env(safe-area-inset-top) + 14px) max(var(--sp),env(safe-area-inset-right)) 12px max(var(--sp),env(safe-area-inset-left));
-  background:var(--canvas-testata),color-mix(in srgb,var(--e1) 80%,transparent);
+  background:var(--canvas-testata),color-mix(in srgb,var(--e1) 92%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   border-bottom:1px solid var(--linea)}
 header.top .r1{display:flex;align-items:center;gap:12px}
 header.top .avatar{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 18%;
   border:2px solid color-mix(in srgb,var(--ambra) 55%,transparent);background:var(--e2)}
 header.top .hi{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header.top .when{font-size:11px;color:var(--testo-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header.top .when b{color:var(--acc);font-weight:800}
+/* «Gio 19 nov · 18:40 · 40′ in corso» è ≈ 172 px e accanto a 📍 e «?» ne restano 152 a 390 e 122 a 360: la riga va a capo
+   invece di troncarsi in «18:40 · 4…», e «N′ in corso» resta intero sulla seconda riga (a 320 anche la data va su due righe) */
+header.top .when{font-size:11px;color:var(--testo-2);margin-top:2px;line-height:1.25}
+header.top .when b{color:var(--acc);font-weight:800;white-space:nowrap}
 header.top .place{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:var(--tocco);padding:0 13px;
   border:1px solid var(--linea-2);border-radius:99px;font-size:12px;font-weight:800;color:var(--testo-2);
   background:var(--e2);max-width:46vw}
