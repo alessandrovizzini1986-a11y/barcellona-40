@@ -13,7 +13,7 @@ import { secondiRT, testoMSS } from '../../dominio/rt.ts';
 import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
 import { azioni, spuntaSerie } from './azioni.ts';
-import { ambienteDi, cardEsercizio, listaHtml } from './card.ts';
+import { ambienteDi, cardEsercizio, listaHtml, type Ambiente } from './card.ts';
 import { apriFocus, chiudiFocus, disegnaFocus, focusHtml, focusVai, modelloFocus } from './focus.ts';
 import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
@@ -40,27 +40,41 @@ export function chipHtml(chip: readonly ModelloChip[]): string {
     '" aria-pressed="' + String(c.on) + '">' + esc(c.id) + '<small>' + esc(c.nome) + '</small></button>').join('');
 }
 
-/** Scrive `h` in `el` come innerHTML, ma la <label class="fx-pt"> figlia diretta, se c'è prima e dopo con lo stesso data-a,
- *  resta lo stesso nodo: cambiano solo la classe .on e checked, i fratelli si riscrivono attorno. Così lo .sw è quello di
- *  prima e il pallino scorre con la sua transizione (SPEC §7), e il fuoco della tastiera resta sull'input (decisione 2). */
+/** Gli elementi da `nodo` in su fino a `radice` esclusa, dal più esterno; [] se `nodo` manca. */
+function catena(nodo: Element | null, radice: Node): Element[] {
+  const c: Element[] = [];
+  for (let x = nodo; x && x !== radice; x = x.parentElement) c.unshift(x);
+  return c;
+}
+
+/** Scrive `h` in `el` come innerHTML, ma la <label class="fx-pt">, se c'è prima e dopo allo stesso posto con lo stesso
+ *  data-a, resta lo stesso nodo, e con lei i suoi antenati dentro `el`: a ogni livello si copiano gli attributi nuovi e
+ *  i fratelli si riscrivono attorno; dell'input cambia solo checked. Così lo .sw è quello di prima e il pallino scorre
+ *  con la sua transizione (SPEC §7), e il fuoco della tastiera resta sull'input (decisione 2). */
 function scriviTenendoInterruttore(el: Element, h: string): void {
   const t = el.ownerDocument.createElement('template');
   t.innerHTML = h;
   const vecchia = $('label.fx-pt', el), nuova = $('label.fx-pt', t.content);
   const vi = vecchia ? $<HTMLInputElement>('input[data-a]', vecchia) : null;
   const ni = nuova ? $<HTMLInputElement>('input[data-a]', nuova) : null;
-  if (!vecchia || !nuova || !vi || !ni || vecchia.parentNode !== el || nuova.parentNode !== t.content || vi.dataset['a'] !== ni.dataset['a']) {
+  const cv = catena(vecchia, el), cn = catena(nuova, t.content);
+  if (!vi || !ni || vi.dataset['a'] !== ni.dataset['a'] || cv.length !== cn.length || cv.some((x, k) => x.tagName !== cn[k]?.tagName)) {
     el.innerHTML = h;
     return;
   }
-  vecchia.className = nuova.className;
+  cv.forEach((v, k) => {
+    const n = cn[k];
+    if (!n) return;
+    for (const a of [...v.attributes]) if (!n.hasAttribute(a.name)) v.removeAttribute(a.name);
+    for (const a of [...n.attributes]) if (v.getAttribute(a.name) !== a.value) v.setAttribute(a.name, a.value);
+    while (v.previousSibling) v.previousSibling.remove();
+    while (v.nextSibling) v.nextSibling.remove();
+    const nodi = [...(n.parentNode?.childNodes ?? [])], i = nodi.indexOf(n);
+    v.before(...nodi.slice(0, i));
+    v.after(...nodi.slice(i + 1));
+  });
   vi.defaultChecked = ni.defaultChecked;
   vi.checked = ni.checked;
-  while (vecchia.previousSibling) vecchia.previousSibling.remove();
-  while (vecchia.nextSibling) vecchia.nextSibling.remove();
-  const nodi = [...t.content.childNodes], i = nodi.indexOf(nuova);
-  vecchia.before(...nodi.slice(0, i));
-  vecchia.after(...nodi.slice(i + 1));
 }
 
 /** Riscrive in `vecchio` ciò che è cambiato in `nuovo` senza sostituire i bottoni-valore (il cassetto li tiene). */
@@ -235,7 +249,23 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     const note = $<HTMLTextAreaElement>('#noteSeduta', host);
     if (note && doc.activeElement !== note) note.value = m.note;
     dopo(m);
-    disegnaFocus(s);
+    ridisegnaFocus(amb);
+  }
+
+  /** Ridisegno completo della modalità trainer. Sullo stesso esercizio si riscrive tenendo l'interruttore «Eseguito col
+   *  personal trainer» (come nell'hero) e lo scorrimento interno; altrimenti (altro esercizio, nulla da mostrare) disegnaFocus. */
+  function ridisegnaFocus(amb: Ambiente): void {
+    const fh = s.ui.focus.aperto ? $('#focusHost', doc) : null;
+    const fm = fh ? modelloFocus(s) : null;
+    const corpo = fh ? $<HTMLElement>('.fx-body', fh) : null;
+    if (!fh || !fm || !corpo || $<HTMLElement>('.focus', fh)?.dataset['ex'] !== fm.card.ex.id) {
+      disegnaFocus(s);
+      return;
+    }
+    const top = corpo.scrollTop;
+    scriviTenendoInterruttore(fh, focusHtml(fm, amb));
+    const c = $<HTMLElement>('.fx-body', fh);
+    if (c) c.scrollTop = top;
   }
 
   function aggiorna(motivo: MotivoRidisegno): boolean {

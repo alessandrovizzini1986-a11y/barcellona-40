@@ -3,6 +3,8 @@
 // = una sola azione), arco e percentuale dell'hero animati senza toccare il testo letto dai test, medaglia NEW PR che non
 // rientra a ogni cifra. happy-dom; servizi finti attorno al dominio vero (aiuti.ts); dati solo sintetici.
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { ambienteDi } from '../../src/ui/allenamento/card.ts';
+import { focusHtml, modelloFocus } from '../../src/ui/allenamento/focus.ts';
 import { creaVistaAllenamento } from '../../src/ui/allenamento/vista.ts';
 import { S, aperta, banco, ms, seduta } from './aiuti.ts';
 
@@ -119,6 +121,52 @@ describe('interruttori del personal trainer (decisione 2: label + input switch, 
     expect(document.activeElement).toBe(input);
     expect(input.checked).toBe(true);
     expect(el('[data-z="ptex"] .fx-pt', fh).classList.contains('on')).toBe(true);
+  });
+
+  it('modalità trainer, seduta aperta: anche il ridisegno completo tiene interruttore e fuoco, con lo stesso markup', () => {
+    const b = banco({ sessioni: [aperta({ data: OGGI, giorno: 'A', scheda: 2, settimana: 6, inizio: ms('2026-11-16T17:30:00'),
+      esercizi: { 'hack-squat': [S(10, 6)] } })] });
+    const v = creaVistaAllenamento(b.s, host);
+    v.disegna();
+    el('.ex[data-ex="hack-squat"] [data-a="focus"]', host).click();
+    const fh = el('#focusHost');
+    const input = el<HTMLInputElement>('[data-a="ptex"]', fh), sw = el('[data-z="ptex"] .sw', fh), x = el('.fx-x', fh);
+    input.focus();
+    input.click();
+    v.disegna();
+    expect(el('[data-a="ptex"]', fh)).toBe(input);
+    expect(el('[data-z="ptex"] .sw', fh)).toBe(sw);
+    expect(document.activeElement).toBe(input);
+    expect(input.checked).toBe(true);
+    expect(el('[data-z="ptex"] .fx-pt', fh).classList.contains('on')).toBe(true);
+    expect(el('.fx-x', fh)).not.toBe(x);   // il resto si riscrive come prima
+    // stesso markup di un innerHTML semplice (disegnaFocus)
+    const m = modelloFocus(b.s), t = document.createElement('template');
+    t.innerHTML = m ? focusHtml(m, ambienteDi(b.s)) : '';
+    expect(fh.innerHTML).toBe(t.innerHTML);
+  });
+
+  it('modalità trainer senza seduta: il cambio che crea e poi svuota la seduta, con ridisegno completo, tiene interruttore e fuoco', () => {
+    const b = banco();
+    expect(b.stato.sessioni).toHaveLength(0);
+    const v = creaVistaAllenamento(b.s, host);
+    v.disegna();
+    el('.ex[data-ex="hack-squat"] [data-a="focus"]', host).click();
+    const fh = el('#focusHost');
+    const input = el<HTMLInputElement>('[data-a="ptex"]', fh), sw = el('[data-z="ptex"] .sw', fh);
+    // nell'app vera la seduta che nasce e si svuota cambia la struttura: il router fa disegna(), non aggiorna()
+    for (const atteso of [true, false]) {
+      input.focus();
+      input.click();
+      v.disegna();
+      expect(b.stato.sessioni[0]?.ptEx?.['hack-squat'] === true).toBe(atteso);
+      expect(el('[data-a="ptex"]', fh)).toBe(input);
+      expect(el('[data-z="ptex"] .sw', fh)).toBe(sw);
+      expect(document.activeElement).toBe(input);
+      expect(input.checked).toBe(atteso);
+      expect(el('[data-z="ptex"] .fx-pt', fh).classList.contains('on')).toBe(atteso);
+      expect(fh.querySelectorAll('label.fx-pt')).toHaveLength(1);
+    }
   });
 
   it('l\'azione sta sul change, non sul click: un click annullato (l\'interruttore non cambia) non scrive nulla', () => {
