@@ -97,6 +97,10 @@ test.describe('dischi (bp-3 §10.5)', () => {
     await apri(page, ORA_S2);
     await tocca(page, 'distensioni-manubri', 0, 'kg');
     await expect(page.locator('#cassetto [data-tasto="dischi"]')).toHaveCount(0);
+    // il cassetto aperto copre metà schermo: la testata della card curl EZ, ancora chiusa, gli sta sotto e il clic di
+    // apriCard non ci arriva (bp-3 §7.2: la pagina dietro si scorre, ma qui serve aprire un'altra card). Si chiude con ✕.
+    await premi(page, '[data-a="chiudi-cassetto"]');
+    await expect(page.locator('#cassetto.aperto')).toHaveCount(0);
     await tocca(page, 'curl-ez', 0, 'kg');
     await expect(page.locator('#cassetto [data-tasto="dischi"]')).toHaveCount(1);
   });

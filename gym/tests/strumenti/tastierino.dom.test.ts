@@ -7,6 +7,7 @@ import { ErroreOccupato } from '../../src/persistenza/archivio.ts';
 import { EVENTO_CASSETTO } from '../../src/ui/strumenti/focus-bar.ts';
 import { creaCassetto, testoTarget } from '../../src/ui/strumenti/tastierino.ts';
 import { cella, es, senzaErrori, serviziFinti, type Finti } from './aiuti.ts';
+import { S, seduta, stato } from '../fabbrica/sintetico.ts';
 
 const HACK = es('hack-squat', 6), DIP = es('dip-assistiti', 6), PLANK = es('plank', 6), CHIN = es('chin-up', 6);
 const RT = es('push-up-ginocchia', 6), MAN = es('distensioni-manubri', 6);
@@ -643,5 +644,44 @@ describe('testata e dischi', () => {
     expect(testoTarget(PLANK, 0)).toBe('target 40"');
     expect(testoTarget(CHIN, 0)).toBe('target 5 rip');
     expect(testoTarget(MAN, 0)).toBe('target 18+18 × 4–6');
+  });
+});
+
+describe('WCAG 2.5.3 (bp-3 §12; axe label-content-name-mismatch, giro 1 D6)', () => {
+  /** Parole come le conta axe: NFKD, via le parentesi, ogni carattere che non è lettera o cifra separa. */
+  const parole = (t: string): string[] => t.normalize('NFKD').replace(/\([^()]*\)/g, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ').filter(Boolean);
+  /** I bottoni con aria-label il cui nome non contiene, contigue e nell'ordine, le parole del testo visibile
+   *  (esclusi come in axe i testi di un solo carattere non numerico: ✕, ⌫, C, ↺). */
+  function discordanti(): string[] {
+    return [...host.querySelectorAll<HTMLElement>('button[aria-label]')].filter((el) => {
+      const vis = (el.textContent ?? '').trim();
+      const pv = parole(vis), pn = parole(el.getAttribute('aria-label') ?? '');
+      if (pv.length === 0 || (vis.length === 1 && /\D/.test(vis))) return false;
+      return !pn.some((_, k) => pv.every((w, j) => pn[k + j] === w));
+    }).map((el) => (el.textContent ?? '') + ' ⇒ ' + (el.getAttribute('aria-label') ?? ''));
+  }
+  const storia = stato([seduta({ data: '2026-11-12', scheda: 2, settimana: 5, giorno: 'B', esercizi: {
+    'dip-assistiti': [S(-35, 6), S(-35, 6)], 'distensioni-manubri': [S(16, 8), S(16, 8)],
+  } })]);
+
+  it('kg e reps, dischi e manubri, assistiti (Assistito e Zavorra), a tempo, a corpo libero, RT: il nome contiene il testo visibile', () => {
+    monta({ stato: storia, celle: (_b, base) => base && { ...base, ultimaReps: 6 } });
+    const visti: string[] = [];
+    for (const x of [b('hack-squat', 0), b('hack-squat', 0, 'reps'), b('distensioni-manubri', 0), b('distensioni-manubri', 0, 'reps'),
+      b('dip-assistiti', 0), b('dip-assistiti', 0, 'reps'), b('plank', 0, 'reps'), b('chin-up', 0, 'reps'), b('push-up-ginocchia', -1, 'reps')]) {
+      cassetto.apri(x);
+      visti.push(...[...host.querySelectorAll('button[aria-label]')].map((el) => el.textContent ?? ''));
+      expect(discordanti(), x.exId + ' ' + x.campo).toEqual([]);
+      if (x.exId === 'dip-assistiti' && x.campo === 'kg') {
+        premi('[data-a="zavorra"]');
+        expect(discordanti(), 'dip-assistiti zavorra').toEqual([]);
+      }
+      cassetto.chiudi();
+    }
+    // i tasti che prima davano la violazione ci sono davvero
+    for (const t of ['Avanti → Rip', 'Avanti → Kg', 'Ultima: 6', 'Ultima: 16', 'Ultima: A 35', '± Assist.', '+2,5 assist.']) expect(visti, t).toContain(t);
+    cassetto.apri(b('hack-squat', 0));
+    expect(host.querySelector('[data-tasto="avanti"]')?.getAttribute('aria-label')).toBe('Avanti Rip: passa alle ripetizioni');
   });
 });
