@@ -8,18 +8,27 @@
    transform/opacity (via le transizioni di height e width di barre e tracce). */
 
 /* ---------------- tessere e volume per sessione (r.377–390) ---------------- */
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
-.tile{background:linear-gradient(170deg,var(--e3),var(--e1));border:1px solid var(--linea);border-radius:15px;padding:13px 12px}
+/* tre tessere in riga, larghe uguali finché le etichette ci stanno (come la griglia repeat(3,1fr) di prima: a 320 px
+   102/84/84); con lo zoom della pagina (sotto i ≈ 300 px CSS) le etichette a 10,5 px non stanno più in tre colonne e la
+   terza tessera va a capo, a tutta larghezza, invece di uscire dalla card e far scorrere la pagina */
+.tiles{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.tile{flex:1 1 0;background:linear-gradient(170deg,var(--e3),var(--e1));border:1px solid var(--linea);border-radius:15px;padding:13px 12px}
 .tile b{display:block;font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .tile span{display:block;font-size:var(--t-micro);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-3);margin-top:6px}
 .tile:nth-child(1) b{color:var(--acc)}
 .tile:nth-child(2) b{color:var(--c2)}
 .tile:nth-child(3) b{color:var(--c4)}
 .bars{display:flex;align-items:flex-end;gap:5px;height:88px;margin-top:6px}
-.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.bars .b{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
 .bars .b i{width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc-2) 35%,transparent));
   min-height:4px}
 .bars .b span{font-size:var(--t-micro);color:var(--testo-3);font-weight:700;white-space:nowrap}
+/* date da 27 px: con otto colonne sotto i 320 px CSS (zoom della pagina) non stanno più una accanto all'altra; quelle pari
+   scendono di una riga, così restano intere e la colonna non allarga la card */
+@media (max-width:319px){
+  .bars:has(.b:nth-child(7)){margin-bottom:15px}
+  .bars:has(.b:nth-child(7)) .b:nth-child(even) span{transform:translateY(15px)}
+}
 
 /* ---------------- elenco sedute (r.391–398): details.card.sess ---------------- */
 .sess summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;min-height:48px}

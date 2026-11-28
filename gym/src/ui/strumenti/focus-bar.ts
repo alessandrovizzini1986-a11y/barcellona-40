@@ -48,17 +48,18 @@ export function creaFocusBar(host: HTMLElement, s: () => Servizi): VistaTimer & 
   let cronometro: number | null = null;
   /** ☀ e «tocca lo schermo» seguono il lock: ci si iscrive al primo disegno, non alla creazione (binding tardivo, D-04) */
   let togliSchermo: (() => void) | null = null;
-  /** «Tocca lo schermo…» finché un tocco può servire (bp-2 §7.4): se la richiesta ripartita da 'serve-tocco' (il click che
-   *  wakelock.ts riprova dentro il gesto) torna rifiutata, il sistema dice di no comunque (risparmio energetico, batteria
-   *  bassa) e la riga 2 torna a «Prossima», come a lock libero. Un lock riuscito rimette l'invito. */
-  let ultimoSchermo: StatoSchermo | null = null;
-  let riprova = false;
+  /** «Tocca lo schermo…» finché un tocco può servire (bp-2 §7.4). Una richiesta partita DENTRO un gesto (il ✓, o il click
+   *  che wakelock.ts riprova a 'serve-tocco': navigator.userActivation.isActive, Safari 16.4 e Chrome 72) e rifiutata vuol
+   *  dire che il sistema dice di no comunque (risparmio energetico, batteria bassa): la riga 2 torna a «Prossima», come a lock
+   *  libero. Un rifiuto FUORI dal gesto (gestore.aggiorna() al rientro, a fine recupero) non dice niente e lascia l'invito
+   *  com'era; senza userActivation l'invito resta. Un lock riuscito o rilasciato riparte da capo. */
+  let richiestaNelGesto = false;
   let toccoInutile = false;
   const seguiSchermo = (st: StatoSchermo): void => {
-    if (st === 'attivo') toccoInutile = false;
-    else if (st === 'serve-tocco' && riprova) toccoInutile = true;
-    riprova = st === 'richiesta' && ultimoSchermo === 'serve-tocco';
-    ultimoSchermo = st;
+    if (st === 'serve-tocco') {
+      if (richiestaNelGesto) toccoInutile = true;
+    } else if (st !== 'richiesta') toccoInutile = false;
+    richiestaNelGesto = st === 'richiesta' && (win?.navigator as Partial<Navigator> | undefined)?.userActivation?.isActive === true;
   };
 
   function stato(sv: Servizi): StatoFocusBar {
@@ -151,7 +152,7 @@ export function creaFocusBar(host: HTMLElement, s: () => Servizi): VistaTimer & 
       return;
     }
     if (!togliSchermo) {
-      ultimoSchermo = sv.schermo.stato();
+      seguiSchermo(sv.schermo.stato());          // una richiesta già in volo nel gesto che apre la barra conta
       togliSchermo = sv.schermo.suCambio((x) => { seguiSchermo(x); disegna(); });
     }
     const reale = sv.schermo.stato();

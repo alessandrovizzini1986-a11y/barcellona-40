@@ -55,9 +55,13 @@
    <input type="checkbox" switch data-a="pt|ptex">. L'input è il bersaglio vero, trasparente sopra l'interruttore
    disegnato (52×44): su iOS il tocco vibra da solo e gli E2E lo cliccano col suo data-a; il tocco sul resto della label
    lo commuta lo stesso. Lo stato dell'interruttore viene da :checked (subito al tocco), la tinta della riga da .on. */
-.fx-pt{position:relative;display:flex;align-items:center;gap:11px;margin-top:16px;padding:13px 15px;border-radius:15px;
+.fx-pt{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin-top:16px;padding:13px 15px;border-radius:15px;
   min-height:var(--tocco-ok);border:1px solid var(--linea-2);background:var(--e2);width:100%;font-size:14px;font-weight:var(--p-forte);
   text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* il testo prende la riga e va a capo dentro di sé; solo se accanto non ci sta nemmeno la sua parola più lunga (zoom della
+   pagina al 175 % e oltre) l'interruttore scende a destra sulla riga sotto invece di uscire dalla card. Lì l'input
+   trasparente resta a metà altezza, ma il tocco su tutta la label lo commuta e l'anello di fuoco resta sull'interruttore */
+.fx-pt>span:not(.sw){flex:1 1 0}
 .hero .fx-pt{margin-top:12px}
 @media (max-width:374px){.hero{padding:20px 16px 16px}}
 .fx-pt input{position:absolute;right:12px;top:50%;width:52px;height:var(--tocco);margin:-22px 0 0;opacity:0;cursor:pointer}
@@ -75,10 +79,12 @@
 /* 8 px tra i bottoni del segmentato (SPEC §8); sotto i 375 px l'hero scende a 16 px di margine interno. Il segmentato non si
    stringe sotto il suo contenuto (6 px ai lati del testo: a 360 «Voce», segmentato e ▶ stanno in riga con 7 px d'avanzo):
    dove la riga non basta (320 px) ▶ o il segmentato vanno a capo, a destra, invece di finire uno sotto l'altro («Media»
-   sotto ▶) o di tagliare «Bassa» e «Seduta» */
+   sotto ▶) o di tagliare «Bassa» e «Seduta»; dove non sta nemmeno nella riga intera, più metà del margine interno destro
+   (a 260 px «Seduta · Timer · Off» ci arriva per 1 px), è il segmentato a andare a capo dentro di sé, coi bottoni sempre
+   da 44: con lo zoom della pagina al 175 % e oltre non esce più dalla card */
 .voce{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:8px 8px 8px 13px;border-radius:15px;border:1px solid var(--linea-2);background:var(--e2)}
 .voce>span{flex:1;font-size:14px;font-weight:700}
-.voce .seg{display:flex;flex:none;margin-left:auto;background:var(--e0);border:1px solid var(--linea);border-radius:12px;padding:3px;gap:8px}
+.voce .seg{display:flex;flex-wrap:wrap;flex:none;max-width:calc(100% + 4px);margin-left:auto;background:var(--e0);border:1px solid var(--linea);border-radius:12px;padding:3px;gap:8px}
 .voce .seg button{flex:1 1 auto;min-height:var(--tocco);min-width:var(--tocco);padding:0 6px;border-radius:9px;font-size:12.5px;font-weight:900;
   color:var(--testo-2);transition:transform var(--dur-tocco) var(--ease)}
 .voce .seg button:active,.voce .prova:active{transform:scale(var(--premuto))}
@@ -148,7 +154,12 @@
    360, ≈ 144 a 320, invece di ≈ 114 / 90 / 84, dove titolo, attrezzo e target andavano a capo parola per parola. Da 500 px
    in su la colonna accanto al bottone ha già più di 200 px. Il margine destro porta il bottone, margini compresi, alla
    larghezza piena della testa, così va a capo da solo senza toccare il markup; il gap di 12 px lo separa dal testo sopra */
-@media (max-width:499px){.ex .head{flex-wrap:wrap}.ex .figbtn{margin:0 calc(100% - 142px) 0 54px}}
+@media (max-width:499px){.ex .head{flex-wrap:wrap}.ex .figbtn{margin:0 calc(100% - 142px) 0 54px}
+  /* con lo zoom della pagina (175–200 %) la colonna scendeva a 47 e 19 px e il titolo andava a capo lettera per lettera:
+     la colonna non scende più sotto i 96 px (la parola più lunga dei titoli nelle card chiuse, «monogamba» a 15,5 px).
+     Dove non ci starebbe, 🔍 (o ⌄ nella card chiusa) va sulla riga sotto, e se non basta anche il titolo, a tutta
+     larghezza. Card aperte invariate da 272 px in su (296 in un superset), chiuse da 249 (273) */
+  .ex .head>.grow{flex-basis:96px}}
 .ex .att{font-size:12px;color:var(--testo-2);font-weight:var(--p-semi);margin-top:4px;line-height:1.35}
 .ex .sum{display:none;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--testo-2);letter-spacing:-.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

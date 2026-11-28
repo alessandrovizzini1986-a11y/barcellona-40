@@ -209,7 +209,8 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
   .fb--recupero .fb-tempo,.fb--plank .fb-tempo{font-size:min(var(--t-timer),calc((100vw - 206px) / 2.1))}
   .fb--scaduto .fb-tempo{font-size:min(40px,calc((100vw - 206px) / 2.1))}
   .fb:is(.fb--recupero,.fb--plank,.fb--scaduto) .fb-sole{position:absolute;right:10px;bottom:1px;margin:0}
-  .fb:has(.fb-sole) .fb-prossima{right:34px}
+  /* posto al ☀ solo dove scende davvero in riga 2: in seduta resta sull'anello e «Prossima» tiene tutta la riga */
+  .fb:is(.fb--recupero,.fb--plank,.fb--scaduto):has(.fb-sole) .fb-prossima{right:34px}
 }
 
 /* ---------------- foglio dei dischi (bp-3 §10.4–§10.5; SPEC §4.8): sopra il cassetto (.sheet.alto) ---------------- */
