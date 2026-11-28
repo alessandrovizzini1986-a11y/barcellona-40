@@ -27,6 +27,8 @@ async function apriStorico(page: Page): Promise<{ conferme: string[]; errori: Er
   page.on('dialog', (d) => { conferme.push(d.message()); void d.accept(); });
   page.on('pageerror', (e) => { errori.push(e); });
   await piattaformaFinta(page);                                // niente share: il backup si scarica
+  // utente che ha già visto il tutorial: senza gym_tut_v1 il dialog di primo avvio (900 ms, INV-228) coprirebbe i tasti
+  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tutorial);
   await seminaIDB(page, iniziale());
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
