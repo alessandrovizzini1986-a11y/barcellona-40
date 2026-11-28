@@ -78,6 +78,8 @@ test('alla prima azione che scrive gym_v1 diventa il mirror v4 compatibile con l
   const v3 = fixture1_0();
   const testo = JSON.stringify(v3);
   await seminaMirror(page, v3);
+  // utente che ha già visto il tutorial: senza gym_tut_v1 il dialog di primo avvio (900 ms, INV-228) coprirebbe i tasti
+  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tutorial);
   await page.goto('./');
   await avviata(page);
   await page.locator('button.ck[data-a=ck]').first().click();
