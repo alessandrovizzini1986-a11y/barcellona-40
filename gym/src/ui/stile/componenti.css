@@ -238,15 +238,18 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
     color-mix(in srgb,var(--e0) 90%,transparent) 55%,color-mix(in srgb,var(--e0) 80%,transparent));
   animation:scena 2.4s var(--ease) forwards}
 @keyframes scena{0%{opacity:0}10%{opacity:1}78%{opacity:1}100%{opacity:0}}
-/* larga quanto il testo (con left:50% sarebbe stretta a metà schermo e «RECORD · …» andrebbe a capo parola per parola) */
+/* larga quanto il testo (con left:50% sarebbe stretta a metà schermo e «RECORD · …» andrebbe a capo parola per parola);
+   sotto i 380 px meno margine ai lati, così «RECORD · HACK SQUAT 25 KG» sta su una riga anche a 360; un nome lungo va a
+   capo su righe bilanciate (text-wrap:balance; dove manca, a capo normale) */
 .medal{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:calc(var(--z-festa) + 1);pointer-events:none;
   width:max-content;max-width:calc(100vw - 32px);
   text-align:center;padding:36px 50px;border-radius:50%;animation:medal 2s var(--ease) forwards;
   background:radial-gradient(50% 50% at 50% 45%,color-mix(in srgb,var(--e0) 94%,transparent),
     color-mix(in srgb,var(--e0) 72%,transparent) 58%,transparent 76%)}
 .medal .ic{font-size:76px;filter:drop-shadow(0 14px 30px color-mix(in srgb,black 70%,transparent))}
-.medal .tx{margin-top:8px;font-size:16px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;
+.medal .tx{margin-top:8px;font-size:16px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance;
   background:linear-gradient(96deg,var(--ambra),var(--ambra-chiaro));-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:380px){.medal{padding-inline:24px}}
 .medal.con-cavallo{padding:0;background:none}
 .medal.con-cavallo .ic{font-size:30px;line-height:1;margin-top:-2px}
 /* drop-shadow sul contenitore HTML, non sui figli SVG (Safari) */
@@ -293,16 +296,18 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
 
 /* ---------------- cavallo vettoriale (SPEC §4.10; il markup è di ui/componenti/cavallo.ts): i quattro gradienti stanno in
    CAVALLO_DEFS, una volta sola nel documento (id cv-oro, cv-lontano, cv-fiamma, cv-fiamma-2, stop in ordine di offset);
-   gli stop e i riempimenti prendono il colore da qui, coi token: nessun colore nel .ts. ---------------- */
+   gli stop e i riempimenti prendono il colore da qui, coi token: nessun colore nel .ts. I bruni rossastri (#B45309,
+   #7C2D12, #78350F, #451A03 del disegno) partono da --warn e non da --ambra, che scurito col nero vira all'oliva
+   (ΔE OKLab 0,014–0,029 invece di 0,043–0,073). ---------------- */
 #cv-oro stop:nth-child(1),#cv-fiamma stop:nth-child(2){stop-color:color-mix(in srgb,var(--ambra-chiaro) 55%,white)}
 #cv-oro stop:nth-child(2){stop-color:color-mix(in srgb,var(--ambra) 60%,var(--ambra-chiaro))}
 #cv-oro stop:nth-child(3),#cv-fiamma stop:nth-child(1),#cv-fiamma-2 stop:nth-child(2){stop-color:var(--ambra)}
 #cv-oro stop:nth-child(4),#cv-fiamma-2 stop:nth-child(1){stop-color:color-mix(in srgb,var(--warn) 72%,black)}
-#cv-lontano stop:nth-child(1){stop-color:color-mix(in srgb,var(--ambra) 72%,black)}
-#cv-lontano stop:nth-child(2){stop-color:color-mix(in srgb,var(--ambra) 45%,black)}
-.cv-zoccoli-lontani{fill:color-mix(in srgb,var(--ambra) 26%,black)}
-.cv-zoccoli{fill:color-mix(in srgb,var(--ambra) 42%,black)}
-.cv-linee{fill:color-mix(in srgb,var(--ambra) 45%,black);fill-opacity:.55}
+#cv-lontano stop:nth-child(1){stop-color:color-mix(in srgb,var(--warn) 69%,black)}
+#cv-lontano stop:nth-child(2){stop-color:color-mix(in srgb,var(--warn) 45%,black)}
+.cv-zoccoli-lontani{fill:color-mix(in srgb,var(--warn) 25%,black)}
+.cv-zoccoli{fill:color-mix(in srgb,var(--warn) 46%,black)}
+.cv-linee{fill:color-mix(in srgb,var(--warn) 45%,black);fill-opacity:.55}
 .cv-luce{fill:color-mix(in srgb,var(--ambra-chiaro) 12%,white);fill-opacity:.6}
 .cv-volto{fill:var(--e0)}
 

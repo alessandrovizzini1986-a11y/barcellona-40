@@ -23,13 +23,13 @@
 .dati-campo input:focus-visible,.dati-link:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* «L'ho salvata» come interruttore (SPEC §7, «Tactical Dark Forge»): con <input type="checkbox" switch> e, dopo l'input,
    <span class="sw" aria-hidden="true"> (markup di ui/dati/fogli.ts) l'input resta il bersaglio del tocco, 52×44 a opacità 0
-   sopra l'interruttore disegnato (su iOS vibra da solo; .check() degli E2E funziona uguale); senza lo .sw resta la casella. */
+   sopra l'interruttore disegnato (su iOS vibra da solo; .check() degli E2E funziona uguale); senza lo .sw resta la casella.
+   Input e .sw senza :has (Firefox lo ha solo dalla 121): sotto :has solo allineamento e altezza, che degradano in silenzio. */
 .dati-spunta{position:relative;display:flex;align-items:flex-start;gap:10px;min-height:var(--tocco);margin-top:12px;font-size:14px;color:var(--testo)}
 .dati-spunta input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
 .dati-spunta:has(.sw){align-items:center;gap:12px;min-height:60px;cursor:pointer}
-.dati-spunta:has(.sw) span:not(.sw){flex:1;min-width:0}
-.dati-spunta:has(.sw) input{position:absolute;right:0;top:50%;width:52px;height:var(--tocco);margin:-22px 0 0;opacity:0;cursor:pointer}
-.dati-spunta .sw{position:relative;order:1;flex:none;width:52px;height:32px;border-radius:16px;background:var(--e4);
+.dati-spunta input[switch]{position:absolute;right:0;top:50%;width:52px;height:var(--tocco);margin:-22px 0 0;opacity:0;cursor:pointer}
+.dati-spunta .sw{position:relative;order:1;flex:none;margin-left:auto;width:52px;height:32px;border-radius:16px;background:var(--e4);
   border:1px solid var(--linea-ui);pointer-events:none}   /* bordo 3,32:1 sul foglio L3 */
 .dati-spunta .sw::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:var(--grad-smeraldo);opacity:0;
   transition:opacity var(--dur-rapida)}
