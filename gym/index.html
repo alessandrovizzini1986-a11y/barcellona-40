@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IronHorse">
+<meta name="application-name" content="IronHorse">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IronHorse</title>
+<meta name="description" content="Lift like a horse. Scheda del trainer, ogni serie con carichi e ripetizioni, record e progressi. Funziona anche offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alessandrovizzini1986-a11y.github.io/barcellona-40/gym/">
+<meta property="og:site_name" content="IronHorse · Allenamenti di Ale">
+<meta property="og:title" content="IronHorse · Lift like a horse.">
+<meta property="og:description" content="Scheda del trainer, allenamento guidato, ogni serie con carichi e ripetizioni, record e progressi. Lo storico di Ale, sempre aggiornato.">
+<meta property="og:image" content="https://alessandrovizzini1986-a11y.github.io/barcellona-40/gym/og-palestra.jpg?v=6">
+<meta property="og:image:secure_url" content="https://alessandrovizzini1986-a11y.github.io/barcellona-40/gym/og-palestra.jpg?v=6">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="App IronHorse: icona, claim Lift like a horse e schermata del prossimo allenamento">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IronHorse · Lift like a horse.">
+<meta name="twitter:description" content="Lo storico di Ale: scheda, progressi e report per il trainer.">
+<meta name="twitter:image" content="https://alessandrovizzini1986-a11y.github.io/barcellona-40/gym/og-palestra.jpg?v=6">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<!-- Sentinella d'avvio (bp-5 §8.4): script classico, prima del modulo, per i guasti che il modulo non vede. -->
+<script src="/sentinella.js"></script>
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<!-- Guscio della 2.0 (contratto §5.3): host vuoti, nessun testo dinamico. Ogni host ha un CSS con un proprietario (C-19). -->
+<header id="testata" class="top"></header>
+<div id="banner-aggiornamento" hidden></div>
+
+<main class="view on" id="view-workout"></main>
+<main class="view" id="view-plan"></main>
+<main class="view" id="view-history"></main>
+<main class="view" id="view-report"></main>
+
+<aside id="focus-bar" hidden></aside>
+<div id="avviso-perso" hidden></div>
+<div id="cassetto" hidden></div>
+<div id="tutHost"></div>
+<div id="focusHost"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="annunci" aria-live="polite"></div>
+<div id="sheetHost"></div>
+
+<nav class="tabs" aria-label="Sezioni">
+  <button type="button" data-v="workout" class="on"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Allenamento</button>
+  <button type="button" data-v="plan"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span>Scheda</button>
+  <button type="button" data-v="history"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4.5-4.5 3.5 3L19.5 7"/><path d="M15.5 7h4v4"/></svg></span>Storico</button>
+  <button type="button" data-v="report"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span>Report</button>
+</nav>
+
+<!-- Gradienti dell'anello (#rg) e dei grafici (#ag): i colori degli stop vengono da componenti.css (token, C-27). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient>
+  <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient>
+</defs></svg>
+
+<div id="ih-sentinella" hidden></div>
+</body>
+</html>

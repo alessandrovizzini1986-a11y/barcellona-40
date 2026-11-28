@@ -1,0 +1,54 @@
+{
+  "nota": "Valori scritti a mano e ricalcolati col dominio vero da gym/tests/integrazione/contesto-vivo.test.ts, che fallisce se divergono; lo legge e2e/integrazione/settimana.spec.ts (gli E2E non possono importare il dominio).",
+  "esercizio": "hack-squat",
+  "ora": {
+    "domenica": "2026-10-18T23:59:00+02:00",
+    "lunedi": "2026-10-19T00:10:00+02:00"
+  },
+  "fixture": [
+    {
+      "id": "2026-10-13-e2e",
+      "data": "2026-10-13",
+      "giorno": "A",
+      "scheda": 2,
+      "settimana": 1,
+      "chiusa": true,
+      "inizio": 1791907200000,
+      "fine": 1791910800000,
+      "esercizi": {
+        "hack-squat": [
+          {
+            "kg": 10,
+            "reps": 6,
+            "fatta": true
+          },
+          {
+            "kg": 10,
+            "reps": 6,
+            "fatta": true
+          },
+          {
+            "kg": 10,
+            "reps": 6,
+            "fatta": true
+          },
+          {
+            "kg": 10,
+            "reps": 8,
+            "fatta": true
+          }
+        ]
+      }
+    }
+  ],
+  "attesi": {
+    "1": {
+      "kg": 10,
+      "targetTxt": "3× 10+10 kg×6 · 10+10 kg×max"
+    },
+    "2": {
+      "kg": 12.5,
+      "targetTxt": "3× 12.5+12.5 kg×6 · 12.5+12.5 kg×max"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+# IronHorse 2.0 · la palestra di Ale (`gym/`)
+
+App da sala in TypeScript + Vite, senza dipendenze di esercizio, pubblicata in `…/barcellona-40/gym/` insieme al sito.
+Sostituisce la 1.0 a file unico (`public/gym/index.html`, congelata al commit `8bb76de`, copia in
+`gym/tests/oracolo-v1/index.html`). Il contratto tecnico è `CONTRATTO.md` dei documenti di progetto; qui ci sono i
+comandi, la procedura per una scheda nuova e il collaudo sul telefono.
+
+## Requisiti
+
+- **Node ≥ 22.18** (type stripping dei `.ts` attivo di default). Con un Node più vecchio gli script della palestra
+  si fermano subito con «IronHorse: serve Node 22.18 o più recente (hai vX)…»: lo dice `gym/scripts/richiedi-node.mjs`,
+  che è JavaScript classico apposta (Node 20 non arriverebbe nemmeno a leggere un `.ts`). Il sito da solo si costruisce
+  con `npm run build:sito` anche con Node 20.
+- Playwright in locale usa i browser di `/opt/pw-browsers` (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`, Chromium 1243
+  = `@playwright/test` 1.63.0). WebKit c'è solo in CI.
+
+## Comandi (dalla radice del repo)
+
+| Comando | Cosa fa | Quando |
+|---|---|---|
+| `npm run gym:valida` | rifà l'estrazione dalla 1.0 congelata: S1 e S2 identiche, FIG e GUIDA come sovrainsieme | CI, dopo aver toccato i dati |
+| `npm run typecheck` | `tsc -b gym` (app, test, node, sw) | sempre, CI |
+| `npm run lint` | `eslint gym` | sempre, CI |
+| `npm run test:gym` | Vitest, progetti `node` e `dom` (`*.dom.test.ts` in happy-dom) | sempre, CI |
+| `npx vitest run --config gym/vitest.config.ts <area>` | solo i test di un'area (es. `integrazione`) | durante il lavoro |
+| `npm run gym:oro` | rigenera gli oracoli dalla 1.0 congelata (Chromium locale) | a mano, solo se cambia un oracolo |
+| `npm run build:sito` | solo il sito di Barcellona | sempre disponibile |
+| `BASE_PATH=/barcellona-40/ npm run build` | sito + palestra (`dist/gym`) + `verifica-pubblicato` (nessun dato in chiaro) | prima degli E2E, CI |
+| `BASE_PATH=/barcellona-40/ npm run test:e2e` | Playwright su `dist/gym` (`vite preview`, porta 4174), progetti `iphone`, `pixel`, `sw` | prima di un push, CI (2 shard) |
+| `CI=1 npx playwright test -c gym/playwright.config.ts --project=webkit` | solo `e2e/integrazione/smoke.spec.ts` su WebKit | CI; in locale solo con WebKit installato |
+| `npm run test:rigori` | test del sito (rigori) | invariati |
+| `npm run dev:gym` / `npm run preview:gym` | server di sviluppo / anteprima della build | a mano |
+| `npm run pubblica:gym -- <backup.json>` | cifra lo storico per Stefano (`storico.enc.json`); la chiave arriva da `IRONHORSE_CHIAVE` (`read -rs IRONHORSE_CHIAVE && export IRONHORSE_CHIAVE`), mai come argomento | a mano |
+
+In locale gli E2E vanno lanciati con `--trace off` (`npm run test:e2e -- --trace off`). Il processo di Playwright
+gira in UTC e il browser in `Europe/Rome`: negli spec le ore si scrivono con lo scarto (`…T18:00:00+01:00`, in estate
+`+02:00`), oppure si lancia con `TZ=Europe/Rome`.
+
+## Aggiungere una scheda
+
+La Scheda 2 è finita il 22/11/2026: oggi l'app è in stato «Periodo concluso». Aggiungere la Scheda 3 non richiede
+codice:
+
+1. creare `gym/src/data/scheda-3.json` con la forma `SchedaDef` (`gym/src/types.ts`): `id: 3`, `inizio`/`fine`/
+   `settimane`, giorni ed esercizi con id **mai usati** nelle schede precedenti (lo storico li usa come chiave);
+2. se servono pittogrammi o guide nuove, aggiungere **chiavi nuove** a `figure.json`/`guida.json` (quelle della 1.0
+   non si cambiano: `gym:valida` lo controlla);
+3. aggiungere i contributi muscolari dei nuovi esercizi a `gym/src/data/contributi.json` (senza, la mappa li elenca fra
+   gli esclusi «senza mappa») e le righe «da verificare» in `DA_VERIFICARE.md`;
+4. `npm run test:gym` (`validaCatalogo`, unicità degli id, nome del file = id) e `npm run gym:valida`;
+5. commit `feat(gym): scheda 3` (per il changelog vale D-23, domanda 1 del contratto).
+
+`scheda-1.json` e `scheda-2.json` non si toccano mai: lo storico chiuso ne dipende.
+
+## Collaudo sul telefono
+
+Quello che gli E2E non possono provare (iOS vero, schermo, voce, condivisione, telefoni di fascia bassa). Da fare a
+ogni versione che tocca timer, schermo, condivisione o vista trainer; annotare versione del sistema e del browser.
+
+**PWA, timer, schermo, voce** (bp-2 §15.3)
+
+- [ ] M1 · iPhone iOS ≥ 18.4, app installata: Inizia, spunta, telefono fermo sulla panca per 3 min → schermo acceso,
+      VAI a fine recupero; dopo un cambio d'app e il ritorno lo schermo resta acceso senza toccare.
+- [ ] M2 · iPhone in risparmio energetico, come M1 → annotare se il lock viene rifiutato («Tocca lo schermo…»).
+- [ ] M3 · iPhone: voce con l'interruttore silenzioso acceso e spento, con musica in cuffia → si sente? La musica si
+      abbassa e riprende?
+- [ ] M4 · Android Chrome installata: tutte le vibrazioni e il galoppo sono riconoscibili.
+- [ ] M5 · iPhone 18.x e 26.x, solo se si valuta `APTICA_SWITCH_IOS`: tic al tocco sì o no per versione.
+- [ ] M6 · iPhone e Android in modalità aereo: l'app installata si apre; «Aggiorna» dal banner non resta bloccato.
+- [ ] M7 · entrambi: pubblicata una versione nuova → banner, «Aggiorna», «Versione app» cambiata in Dati.
+- [ ] M8 · entrambi: spunta, telefono bloccato, sblocco dopo la fine → nessuna voce in ritardo, banner con l'ora giusta.
+- [ ] M9 · telefono di Stefano: link `trainer.html#k=…` da WhatsApp, poi offline → vista trainer; offline la copia
+      salvata con l'avviso.
+
+**Uso in sala** (bp-3 §14.3)
+
+- [ ] Una mano sola e mani sudate: tastierino, «✓ Conferma & Recupera», Focus Bar.
+- [ ] Leggibilità sotto le luci della palestra.
+- [ ] iPhone con regione Italia: nessuna tastiera di sistema, la virgola giusta nei carichi (8,75).
+- [ ] VoiceOver e TalkBack sul cassetto: nomi dei tasti, valore letto («22,5 chili per lato»).
+- [ ] Schermo che resta acceso durante un recupero di 3′.
+
+**Privacy e condivisione** (bp-5 §9.9)
+
+- [ ] M-PQ-01 · tempo di decifratura a 600.000 iterazioni sul telefono di Stefano e su quello di Alessandro
+      (Diagnostica: «decifra: N ms»); sopra i 2 s se ne parla.
+- [ ] M-PQ-02 · link su WhatsApp: anteprima con `og-trainer.jpg`; apertura dal browser interno di WhatsApp (Android) e da
+      Safari (iOS): il `#k=` arriva.
+- [ ] M-PQ-03 · condivisione di `storico.enc.json` dall'app installata, su iOS e Android.
+- [ ] M-PQ-04 · import di un backup cifrato dall'app File di iOS e da Google Drive.
+- [ ] M-PQ-05 · incollare il link di Stefano copiato da WhatsApp nel campo del ripristino (spazi, a capo).
+- [ ] M-PQ-06 · il gestore password propone di salvare la passphrase del backup (Portachiavi, Google Password Manager).
+- [ ] M-PQ-07 · anteprima aperta da `http://<ip-locale>` → messaggio «Questo browser non può decifrare…» (atteso).
+
+**Della 2.0** (contratto §7.5)
+
+- [ ] M-IH-01 · «Pubblica per Stefano» e «Briefing» su Android: foglio di condivisione o Download, e nel secondo caso la
+      riga «Su Android il file finisce in Download: allegalo a mano su WhatsApp.»; stesso giro su iOS.
+- [ ] M-IH-02 · vista trainer da `trainer.html#k=…` su un Android di fascia bassa (WebView di WhatsApp) e su iOS 16.x.
+- [ ] M-IH-03 · recupero col telefono bloccato: nessun suono; al rientro il banner «Recupero finito alle …».
+- [ ] M-IH-04 · azzeramento su iOS con l'anteprima del file non salvata: la copia «pre-azzeramento» si ripristina da
+      Dati → Copie di sicurezza.
+
+## Dove sta cosa
+
+`src/types.ts` (tipi condivisi, non si modifica), `src/costanti.ts`, `src/catalogo/` e `src/data/` (le schede),
+`src/persistenza/` (Archivio, IndexedDB, mirror `gym_v1`), `src/dominio/` (puro), `src/crypto/` e `src/condivisione/`,
+`src/pwa/`, `src/sw/`, `src/timer/`, `src/schermo/`, `src/feedback/`, `src/ui/` (viste e stile), `src/app/` e
+`src/main.ts` (composizione: servizi, avvio, contesto vivo, vista trainer, tutorial). Test Vitest in `tests/<area>/`,
+E2E in `e2e/<area>/`.
