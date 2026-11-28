@@ -30,7 +30,7 @@ async function solaLettura(st: Stato): Promise<Archivio> {
 let s: ServiziApp;
 /** Spie sui metodi dell'istanza localStorage (sessionStorage per la guardia d'aggiornamento è ammesso). In happy-dom
  *  localStorage è un Proxy che lega i metodi all'istanza al primo accesso: una spia su Storage.prototype non le vede. */
-interface Spia { mock: { calls: unknown[] } }
+interface Spia { mock: { calls: unknown[] }; mockClear: () => void }
 let ls: { set: Spia; get: Spia; rem: Spia };
 const idbOpen = vi.fn();
 
@@ -120,10 +120,25 @@ describe('C-32: servizi nulli in vista trainer', () => {
     nienteStorage();
   });
 
-  it('controprova della guardia: una lettura diretta, o una scrittura poi annullata, fa fallire nienteStorage', () => {
+  // Controprova della guardia: ogni caso parte con la guardia verde e fa una sola operazione, che da sola deve farla
+  // fallire. Le scritture lasciano localStorage vuoto, quindi le vede solo la spia della loro operazione.
+  it('controprova della guardia: una lettura diretta fa fallire nienteStorage', () => {
+    expect(nienteStorage).not.toThrow();
     localStorage.getItem('gym_voce');
     expect(nienteStorage).toThrow();
+  });
+
+  it('controprova della guardia: una scrittura poi annullata fa fallire nienteStorage (spia di setItem)', () => {
+    expect(nienteStorage).not.toThrow();
     localStorage.setItem('gym_voce', 'media');
+    localStorage.removeItem('gym_voce');
+    ls.rem.mockClear();                                      // resta contata solo la scrittura
+    expect(localStorage.length).toBe(0);
+    expect(nienteStorage).toThrow();
+  });
+
+  it('controprova della guardia: una rimozione fa fallire nienteStorage (spia di removeItem)', () => {
+    expect(nienteStorage).not.toThrow();
     localStorage.removeItem('gym_voce');
     expect(localStorage.length).toBe(0);
     expect(nienteStorage).toThrow();
