@@ -36,8 +36,10 @@ body.cassetto-aperto .fx-nav{visibility:hidden}
 
 /* CTA in alto (SPEC §4.6): sticky in testa al cassetto che scorre. Lo z-index dai token serve perché i fratelli che
    vengono dopo e hanno transform o un'animazione (tasti premuti, cursore) si dipingono altrimenti sopra di lei; #cassetto
-   è fisso col suo z-index, quindi --z-header vale solo qui dentro. Il testo resta quello di testi.ts (niente text-transform). */
-.cs-conferma{position:sticky;top:0;z-index:var(--z-header);display:block;width:100%;min-height:60px;margin:2px 0 8px;padding:0 12px;
+   è fisso col suo z-index, quindi --z-header vale solo qui dentro. Il testo resta quello di testi.ts (niente text-transform).
+   Margine 8 px sopra (non 2 come in §4.6): la testata (48, 44 nel compatto e in orizzontale) è quasi tutta ✕ da 44, e con 2 px
+   il ✕ «Chiudi il tastierino» e la CTA si toccavano; 8 px tra controlli vicini (SPEC §8) in ogni variante. */
+.cs-conferma{position:sticky;top:0;z-index:var(--z-header);display:block;width:100%;min-height:60px;margin:8px 0;padding:0 12px;
   border-radius:18px;background:var(--grad-smeraldo);color:var(--inchiostro);font-size:16px;font-weight:var(--p-nero);
   letter-spacing:.02em;box-shadow:var(--glow-smeraldo);transition:transform var(--dur-tocco) var(--ease)}
 .cs-conferma:active{transform:scale(.98)}
@@ -112,9 +114,13 @@ body.cassetto-aperto .fx-nav{visibility:hidden}
 #focus-bar{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
   bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);z-index:var(--z-fb);max-width:520px;margin:0 auto}
 body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-index:calc(var(--z-focus) + 2)}
-/* -webkit- prima della forma senza prefisso: la minificazione tiene così tutte e due (D-P14-2) */
+/* -webkit- prima della forma senza prefisso: la minificazione tiene così tutte e due (D-P14-2).
+   Padding 1/8/21/12 (SPEC §4.7: 3/8/19/12): 1 + 52 + 21 + 2 di bordo = 76 come prima, ma i bottoni finiscono a 49 e la riga 2
+   (che tocca fb-vai) comincia a 57, così tra −15 · +15 · ✕ e «Prossima» ci sono 8 px (SPEC §8) invece di 3.
+   Vetro all'88 % come nel prototipo (P09 e contrasto.mjs: 78 %): dove il blur non arriva, il testo delle card dietro si legge
+   meno sotto «Prossima»; sopra L2 «VAI!» e il conto fanno 6,07 (6,23 al 78 %), --testo-2 5,09 (5,22), --testo 11,90. */
 .fb{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:8px;align-items:start;
-  min-height:var(--fb-h);padding:3px 8px 19px 12px;border-radius:24px;border:1px solid var(--linea-2);
+  min-height:var(--fb-h);padding:1px 8px 21px 12px;border-radius:24px;border:1px solid var(--linea-2);
   background:color-mix(in srgb,var(--e4) 88%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   box-shadow:inset 0 1px 0 var(--st-giu),var(--ombra-l3)}
@@ -138,11 +144,14 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
 .fb-titolo{font-size:13.5px;font-weight:var(--p-pieno);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb-sotto{font-size:11px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a 360 px la riga 1 lascia al corpo ≈ 138 px: il conto (o «VAI!») ci sta, i testi no → in recupero, plank e scaduto titolo e
-   sotto-titolo restano solo per i lettori di schermo (e nel DOM per i test, che leggono textContent) */
+   sotto-titolo restano solo per i lettori di schermo (e nel DOM per i test, che leggono textContent). Scaduto in più della
+   SPEC §4.7 (deroga dichiarata): dopo «VAI!» da 40 px al titolo restano 67 px a 360 e 97 a 390, e «Recupero · Hack squat»
+   (147 px) diventerebbe «Recupe…»; lo stato lo dicono già «VAI!» che lampeggia, il bordo ambra e il lampo */
 .fb--recupero .fb-titolo,.fb--recupero .fb-sotto,.fb--plank .fb-titolo,.fb--plank .fb-sotto,
 .fb--scaduto .fb-titolo,.fb--scaduto .fb-sotto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* riga 2: il nodo resta dentro il bottone (il tocco va sempre a fb-vai), posizionato rispetto a .fb */
-.fb-prossima{position:absolute;left:12px;right:12px;bottom:5px;line-height:15px;font-size:12px;font-weight:var(--p-semi);
+/* riga 2: il nodo resta dentro il bottone (il tocco va sempre a fb-vai), posizionato rispetto a .fb; da 57 a 71 (padding box),
+   a 8 px dal fondo dei bottoni e appoggiata sulla barra */
+.fb-prossima{position:absolute;left:12px;right:12px;bottom:3px;line-height:14px;font-size:12px;font-weight:var(--p-semi);
   color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .fb-sole{flex:none;align-self:flex-start;width:18px;height:18px;margin:2px 0 0 -4px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;background:var(--e4);font-size:11px;color:var(--warn)}
@@ -153,8 +162,10 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
 .fb-btn:active{transform:scale(var(--premuto));background:var(--tasto-giu)}
 .fb-btn:disabled{color:var(--testo-off);cursor:default}
 .fb-btn[data-a=fb-stop]{color:var(--corallo-chiaro);border-color:color-mix(in srgb,var(--corallo) 40%,transparent)}
-/* barra di avanzamento: transform scaleX con transizione lineare fino al prossimo tick (durata scritta da focus-bar.ts) */
-.fb-barra{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,white 8%,transparent);pointer-events:none}
+/* barra di avanzamento: transform scaleX con transizione lineare fino al prossimo tick (durata scritta da focus-bar.ts).
+   Rientrata di 16 px ai lati (SPEC §4.7: 0): il raggio interno di .fb è 23 px e con overflow:hidden gli angoli ne tagliavano
+   i primi e gli ultimi ≈ 15 px, così 1/27 in seduta o l'ultimo 4 % del recupero non si vedevano */
+.fb-barra{position:absolute;left:16px;right:16px;bottom:0;height:3px;background:color-mix(in srgb,white 8%,transparent);pointer-events:none}
 .fb-barra i{display:block;height:100%;background:var(--grad-ambra);transform-origin:left;transition-property:transform;transition-timing-function:linear}
 /* scaduto (bp-3 §8.4): niente sfondo tinto (SPEC §2.2), vetro + bordo e «VAI!» nell'identità piena; il lampo di 600 ms
    è un velo in opacità (l'unico segnale visivo su iPhone senza vibrazione, bp-2 §9); fermi con riduci movimento (base.css) */

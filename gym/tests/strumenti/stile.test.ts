@@ -76,9 +76,13 @@ describe('strumenti.css · Forge (SPEC §3, §4.6–§4.8, §5, §8; D-P14-2, D-
 
   it('Focus Bar a due righe: countdown 44, «Prossima» 12/600 in riga 2, barra di 3 px senza tocco, safe area ai lati', () => {
     expect(css).toMatch(/\.fb\{[^}]*column-gap:8px[^}]*min-height:var\(--fb-h\)/);
+    // vetro all'88 % come nel prototipo (dichiarato: contrasto.mjs lo calcolava al 78 %; «VAI!» 6,07, --testo-2 5,09 sopra L2)
+    expect(css).toMatch(/\.fb\{[^}]*background:color-mix\(in srgb,var\(--e4\) 88%,transparent\)/);
     expect(css).toMatch(/\.fb-tempo\{[^}]*font-size:var\(--t-timer\);font-weight:var\(--p-pieno\)/);
     expect(css).toMatch(/\.fb-prossima\{position:absolute;[^}]*font-size:12px;font-weight:var\(--p-semi\)/);
     expect(css).toMatch(/\.fb-barra\{position:absolute;[^}]*height:3px;[^}]*pointer-events:none\}/);
+    // la barra rientra dagli angoli (raggio interno 23 px, overflow:hidden): altrimenti i primi e gli ultimi ≈ 15 px sparivano
+    expect(css).toMatch(/\.fb-barra\{position:absolute;left:16px;right:16px;bottom:0;/);
     expect(css).toMatch(/\.fb-barra i\{[^}]*transform-origin:left;transition-property:transform;transition-timing-function:linear\}/);
     expect(css).toMatch(/#focus-bar\{[^}]*left:max\(12px,env\(safe-area-inset-left\)\);right:max\(12px,env\(safe-area-inset-right\)\)/);
     // il lampo è un velo in opacità senza tocco (N-01: il centro della barra resta suo)
@@ -91,6 +95,21 @@ describe('strumenti.css · Forge (SPEC §3, §4.6–§4.8, §5, §8; D-P14-2, D-
     expect(css).toMatch(/\.cs-rapidi\{[^}]*gap:8px/);
     expect(css).toMatch(/\.cs-tasti\{[^}]*gap:8px/);
     expect(css).toMatch(/\.fb\{[^}]*column-gap:8px/);
+  });
+
+  it('≥ 8 px anche in verticale: ✕ del cassetto → CTA, bottoni della Focus Bar → riga «Prossima» (che tocca fb-vai)', () => {
+    // la testata è alta 48 (44 nel compatto e in orizzontale) e il ✕ da 44 la riempie: la distanza la fa il margine della CTA
+    expect(css).toMatch(/\.cs-conferma\{[^}]*margin:8px 0;/);
+    // Focus Bar di 76 = 2 di bordo + 74 di padding box: bottoni da padding-top + margin-top + 44, riga 2 da 74 − bottom − line-height
+    const fb = /\.fb\{[^}]*padding:(\d+)px 8px (\d+)px 12px/.exec(css)!;
+    const btn = /\.fb-btn\{[^}]*margin-top:(\d+)px/.exec(css)!;
+    const riga2 = /\.fb-prossima\{[^}]*bottom:(\d+)px;line-height:(\d+)px/.exec(css)!;
+    expect(Number(fb[1]) + 52 + Number(fb[2]) + 2).toBe(76);
+    const fondoBottoni = Number(fb[1]) + Number(btn[1]) + 44;
+    const cimaRiga2 = 74 - Number(riga2[1]) - Number(riga2[2]);
+    expect(cimaRiga2 - fondoBottoni).toBeGreaterThanOrEqual(8);
+    // la riga 2 non scende sulla barra di 3 px
+    expect(Number(riga2[1])).toBeGreaterThanOrEqual(3);
   });
 
   it('vetro: -webkit-backdrop-filter prima di backdrop-filter, così la minificazione li tiene tutti e due (D-P14-2)', () => {
