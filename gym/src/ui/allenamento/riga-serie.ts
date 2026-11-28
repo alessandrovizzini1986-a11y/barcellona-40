@@ -42,7 +42,10 @@ function chili(ex: EsercizioPiatto, kg: number): string {
   return fmtNum(kg) + ' chili' + per + (ex.assist ? ' di zavorra' : '');
 }
 
-/** Il bottone del carico: valore assoluto con il prefisso piccolo «A» per l'assistenza, «+» per la zavorra (bp-3 §6.1). */
+/** Il bottone del carico: valore assoluto con il prefisso piccolo «A» per l'assistenza, «+» per la zavorra (bp-3 §6.1:
+ *  «A 35», con lo spazio dentro il prefisso). WCAG 2.5.3: axe unisce i nodi di testo senza spazi e cerca le parole
+ *  visibili, contigue, nel nome; il nome ripete quindi «A 35» come il tastierino («Ultima: A 35 chili di assistenza»).
+ *  Il «+» non è una parola e il nome resta «10 chili di zavorra». */
 function bottoneKg(m: ModelloRiga): string {
   const { ex, kg } = m, n = m.i + 1;
   const v = kg.valore;
@@ -52,8 +55,8 @@ function bottoneKg(m: ModelloRiga): string {
     aria = 'Serie ' + String(n) + ', carico in kg: vuoto';
   } else {
     const pre = ex.assist ? (v <= 0 ? 'A' : '+') : '';
-    corpo = (pre ? '<small class="pre">' + pre + '</small>' : '') + esc(fmtNum(ex.assist ? Math.abs(v) : v));
-    aria = 'Serie ' + String(n) + ', carico: ' + chili(ex, v) + (kg.origine === 'scritto' ? '' : ', proposto');
+    corpo = (pre ? '<small class="pre">' + pre + ' </small>' : '') + esc(fmtNum(ex.assist ? Math.abs(v) : v));
+    aria = 'Serie ' + String(n) + ', carico: ' + (pre === 'A' ? 'A ' : '') + chili(ex, v) + (kg.origine === 'scritto' ? '' : ', proposto');
   }
   return valore(m, 'kg', corpo, aria, kg.origine !== 'scritto');
 }

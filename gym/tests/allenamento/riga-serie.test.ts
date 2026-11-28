@@ -21,6 +21,25 @@ const riga = (e: EsercizioPiatto, extra: Partial<ModelloRiga> = {}): ModelloRiga
 });
 const AMB = { plankInCorso: null, schermoSupportato: true, fig: FIG };
 
+/** Token come li calcola axe-core 4.14.1 (label-content-name-mismatch, curateTokens): NFKD, via le parentesi, ogni
+ *  carattere che non è lettera o cifra diventa spazio, parole di Intl.Segmenter. */
+const tokenAxe = (s: string): string[] => {
+  let t = s.normalize('NFKD').toLowerCase();
+  for (let prima = ''; prima !== t;) { prima = t; t = t.replace(/\([^()]*\)/g, ''); }
+  t = t.replace(/[^\p{L}\p{N}]/gu, ' ');
+  return [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(t)].map((x) => x.segment.trim()).filter(Boolean);
+};
+/** isLabelContainedInName: i token del testo visibile stanno nel nome, contigui e nello stesso ordine. */
+const contenutoNelNome = (nome: string, visibile: string): boolean => {
+  const v = tokenAxe(visibile), n = tokenAxe(nome);
+  return v.length === 0 || n.some((_, k) => v.every((w, j) => w === n[k + j]));
+};
+/** Ogni bottone-valore di un pezzo di HTML: [nome accessibile, testo visibile]. Il testo visibile unisce i nodi di testo
+ *  senza spazi, come visibleVirtual di axe («<small>A</small>35» → «A35»). */
+const bottoniValore = (h: string): [string, string][] =>
+  [...h.matchAll(/<button class="val[^"]*"[^>]*aria-label="([^"]*)">(.*?)<\/button>/g)]
+    .map((r): [string, string] => [r[1] ?? '', (r[2] ?? '').replace(/<[^>]*>/g, '')]);
+
 describe('rigaSerie (bp-3 §6.1)', () => {
   it('bottoni-valore e ✓, mai un <input>; aria-label completi; valore proposto marcato', () => {
     const h = rigaSerie(riga(ex(b2, 'hack-squat'), { next: true }));
@@ -46,12 +65,14 @@ describe('rigaSerie (bp-3 §6.1)', () => {
     expect(h).toContain('aria-pressed="true"');
   });
 
-  it('assistiti: valore assoluto col prefisso «A», «35 chili di assistenza»; zavorra col «+»', () => {
+  it('assistiti: valore assoluto col prefisso «A 35», «A 35 chili di assistenza»; zavorra col «+» (bp-3 §6.1)', () => {
     const e = ex(bB, 'dip-assistiti');
     const h = rigaSerie(riga(e, { kg: { valore: -35, origine: 'scritto' } }));
-    expect(h).toContain('<b class="tnum"><small class="pre">A</small>35</b>');
-    expect(h).toContain('aria-label="Serie 2, carico: 35 chili di assistenza. Modifica"');
-    expect(rigaSerie(riga(e, { kg: { valore: 10, origine: 'scritto' } }))).toContain('<small class="pre">+</small>10');
+    expect(h).toContain('aria-label="Serie 2, carico: A 35 chili di assistenza. Modifica"><b class="tnum"><small class="pre">A </small>35</b>');
+    expect(rigaSerie(riga(e, { kg: { valore: -32.5, origine: 'target' } })))
+      .toContain('aria-label="Serie 2, carico: A 32,5 chili di assistenza, proposto. Modifica"><b class="tnum"><small class="pre">A </small>32,5</b>');
+    expect(rigaSerie(riga(e, { kg: { valore: 10, origine: 'scritto' } })))
+      .toContain('aria-label="Serie 2, carico: 10 chili di zavorra. Modifica"><b class="tnum"><small class="pre">+ </small>10</b>');
   });
 
   it('plank (tempo): niente colonna kg, «Secondi», «sec» se vuoto (INV-083)', () => {
@@ -84,6 +105,29 @@ describe('rigaSerie (bp-3 §6.1)', () => {
     const coppie = casi.flatMap((x) => [...x.matchAll(/aria-label="([^"]*)"><b class="tnum">([^<]*)<\/b>/g)].map((r): [string, string] => [r[1] ?? '', r[2] ?? '']));
     expect(coppie.map(([, testo]) => testo)).toEqual(['kg', 'rip', 'sec', '22,5', 'max (9)']);
     for (const [nome, testo] of coppie) expect(nome.toLowerCase()).toContain(testo.replace(/\s*\([^)]*\)/, '').toLowerCase());
+  });
+
+  it('WCAG 2.5.3 coi token di axe: ogni bottone-valore, anche con il prefisso «A»/«+», a tempo, MAX e vuoto', () => {
+    const hs = ex(b2, 'hack-squat'), dip = ex(bB, 'dip-assistiti'), plank = ex(b1, 'plank');
+    const vuoto = { valore: null, origine: 'vuoto' } as const;
+    const casi = [
+      rigaSerie(riga(dip, { kg: { valore: -35, origine: 'scritto' } })),
+      rigaSerie(riga(dip, { kg: { valore: -32.5, origine: 'target' } })),
+      rigaSerie(riga(dip, { kg: { valore: 0, origine: 'ultima' } })),
+      rigaSerie(riga(dip, { kg: { valore: 10, origine: 'scritto' } })),
+      rigaSerie(riga(dip, { kg: vuoto, reps: vuoto })),
+      rigaSerie(riga(dip, { i: 2, max: true, kg: { valore: -35, origine: 'target' }, reps: vuoto, ultimaReps: 7 })),
+      rigaSerie(riga(hs)),
+      rigaSerie(riga(hs, { kg: vuoto, reps: vuoto })),
+      rigaSerie(riga(hs, { i: 3, max: true, reps: vuoto, ultimaReps: 9 })),
+      rigaSerie(riga(hs, { i: 3, max: true, reps: vuoto })),
+      rigaSerie(riga(plank, { reps: { valore: 35, origine: 'target' } })),
+      rigaSerie(riga(plank, { reps: vuoto })),
+      rigaSerie({ ...riga(dip, { kg: { valore: -35, origine: 'scritto' } }), prefissoId: 'fx-' }),
+    ];
+    const coppie = casi.flatMap(bottoniValore);
+    expect(coppie).toHaveLength(24);
+    expect(coppie.filter(([nome, testo]) => !contenutoNelNome(nome, testo))).toEqual([]);
   });
 
   it('corpo libero / elastico: cella di sola lettura col testo del corpo, escapato', () => {
