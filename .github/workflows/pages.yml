@@ -156,6 +156,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # tests/shot.test.js apre un browser da CHROME_PATH (senza, un percorso che c'è solo in locale)
+      - name: Chromium per i test dei rigori
+        run: |
+          npx playwright install --with-deps chromium
+          echo "CHROME_PATH=$(node -p "require('playwright-core').chromium.executablePath()")" >> "$GITHUB_ENV"
       - run: npm run test:rigori
 
   deploy:
