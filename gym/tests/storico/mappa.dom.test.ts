@@ -73,7 +73,11 @@ describe('elenco, dettaglio, card', () => {
     expect(Array.from(el.querySelectorAll('.mgr .eyebrow')).map((e) => e.textContent)).toEqual(['Gambe', 'Dorso', 'Petto', 'Spalle', 'Braccia', 'Core']);
     const dors = righe.find((b) => b.dataset['m'] === 'dorsali')!;
     expect(dors.getAttribute('aria-pressed')).toBe('true');
-    expect(dors.getAttribute('aria-label')).toBe('Dorsali: 10 serie, fascia 10 e oltre');
+    // nome dal contenuto (WCAG 2.5.3): niente aria-label, le parole non visibili stanno negli span .parlato
+    expect(dors.hasAttribute('aria-label')).toBe(false);
+    expect(dors.textContent).toBe('Dorsali: 10 serie, fascia 10 e oltre');
+    expect(Array.from(dors.querySelectorAll('.mn, .ms, .mf')).map((x) => x.textContent)).toEqual(['Dorsali', '10', '10 e oltre']);
+    expect(Array.from(dors.querySelectorAll('.parlato')).map((x) => x.textContent)).toEqual([': ', ' serie, fascia ']);
     expect(dors.getAttribute('data-a')).toBe('mappa-muscolo');
     expect(righe.filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
   });

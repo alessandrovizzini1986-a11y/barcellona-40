@@ -37,6 +37,9 @@
   box-shadow:0 0 0 3px color-mix(in srgb,var(--exc,var(--acc)) 22%,transparent)}
 .sch b{font-size:15px;font-weight:900;letter-spacing:-.02em}
 .sch .scg{font-size:10.5px;color:var(--testo-3);font-weight:700;margin-top:2px;letter-spacing:.03em}
+/* «⏱ …» della scheda compilata (class="scg modo", come la 1.0 a r.2929): sulla pillola tinta di .modo --testo-3 scende
+   sotto 4,5:1 (vale solo fino a --e4), --testo-2 ci sta */
+.sch .scg.modo{color:var(--testo-2)}
 .sch .scn{flex:none;font-size:12px;font-weight:900;color:var(--testo-2);font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:99px;background:var(--e3)}
 .sch .scn.full{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .schead,.scr{display:grid;grid-template-columns:30px 1fr 1fr 74px;gap:6px;align-items:center;padding:7px 12px;font-variant-numeric:tabular-nums}
@@ -181,6 +184,8 @@ svg.mappa{width:100%;max-width:420px;height:auto;display:block;touch-action:mani
 .mriga.on{background:var(--e3);border-color:var(--linea-2)}
 .mriga .ms{font-weight:900;font-family:var(--num);color:var(--testo)}
 .mriga .mf{font-size:11px;font-weight:800;color:var(--testo-3);text-align:right}
+/* le parole del nome accessibile che non si vedono («: », « serie, fascia »): fuori dalla griglia, nascoste alla vista */
+.mriga .parlato{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mescl,.mnota{margin-top:8px;font-size:12px}
 
 /* ---------------- landmark RP (bp-4 §8.5): grigi neutri, niente rosso né verde ---------------- */
