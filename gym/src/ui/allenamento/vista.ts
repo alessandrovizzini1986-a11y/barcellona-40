@@ -4,7 +4,10 @@
      volta: i ridisegni rifanno i blocchi, così le note non perdono il fuoco (INV-107).
    - aggiorna(motivo): per le digitazioni e i piccoli interruttori riscrive solo testi, zone [data-z] e KPI senza
      innerHTML della lista (il cassetto resta sul suo bottone, §4.3); se la struttura è cambiata → false (ridisegno).
-   - Un solo delega per host (#view-workout e #focusHost); ogni azione che scrive passa da s.esegui (C-03). */
+   - Un solo delega per host e per tipo d'evento (#view-workout e #focusHost); ogni azione che scrive passa da s.esegui
+     (C-03). Gli interruttori del personal trainer passano da `change` (decisione 2 di P14).
+   - Presentazione «Tactical Dark Forge» (SPEC §4.1, §4.4): arco e percentuale dell'hero animati, medaglia NEW PR che
+     non rifà l'ingresso a ogni cifra. Solo aspetto: nessuna scrittura, testi e attributi letti dai test invariati. */
 import type { MotivoRidisegno, Rir, Servizi, Vista } from '../../types.ts';
 import { secondiRT, testoMSS } from '../../dominio/rt.ts';
 import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
@@ -58,9 +61,16 @@ function rattoppa(vecchio: Element, nuovo: Element): void {
       }
       if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
     }
+    // SPEC Forge §4.4: la medaglia «NEW PR» che resta uguale non rifà l'ingresso a ogni cifra (data-visto, solo visivo)
+    const prPrima = $('[data-testid="live-pr"]', v)?.textContent ?? null;
     $('.sotto', v)?.remove();
     const s = $('.sotto', n);
-    if (s) v.appendChild(s.cloneNode(true));
+    if (s) {
+      const copia = s.cloneNode(true) as Element;
+      const pr = $('[data-testid="live-pr"]', copia);
+      if (pr && pr.textContent === prPrima) pr.setAttribute('data-visto', '');
+      v.appendChild(copia);
+    }
   }
   const ra = $('[data-a="rtnum"]', vecchio), rb = $('[data-a="rtnum"]', nuovo);
   if (ra && rb) {
@@ -69,6 +79,11 @@ function rattoppa(vecchio: Element, nuovo: Element): void {
     ra.innerHTML = rb.innerHTML;
   }
 }
+
+/** SPEC Forge §4.1, §5: arco e conteggio dell'hero in 900 ms con easeOutCubic (la stessa curva per tutti e due). */
+const DURATA_ANELLO = 900;
+const ESCE = 'cubic-bezier(.33,1,.68,1)';
+const cubica = (t: number): number => 1 - (1 - t) ** 3;
 
 function daHtml(doc: Document, h: string): Element | null {
   const t = doc.createElement('template');
@@ -83,6 +98,49 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
   let tick: number | null = null;
 
   const pannelli = (): string => pannelloVoce(s.voce.disponibile(), s.voce.livello()) + pannelloSchermo(s.schermo.modalita());
+
+  /* Anello dell'hero (SPEC Forge §4.1). L'hero si riscrive con innerHTML a ogni tasto, quindi una transizione CSS non
+     partirebbe mai: l'arco lo anima la WAAPI (stroke-dashoffset, eccezione dichiarata di §5) e la percentuale la conta
+     uno span aria-hidden sovrapposto al <b data-testid=hero-pct>, che tiene SEMPRE il testo finale (lo leggono i test e
+     i lettori di schermo) e intanto sta a opacità 0. `visto` è ciò che si vede ora: null fino al primo anello, che
+     quindi parte da 0 (una volta sola); a metà conteggio è il punto raggiunto, così un nuovo disegno riparte da lì. */
+  let visto: { off: number; pct: number } | null = null;
+  let conta: { raf: number; span: HTMLElement; b: HTMLElement } | null = null;
+
+  function fermaConteggio(): void {
+    if (!conta) return;
+    win?.cancelAnimationFrame(conta.raf);
+    conta.span.remove();
+    conta.b.style.opacity = '';
+    conta = null;
+  }
+
+  function scriviHero(hero: HTMLElement, h: string): void {
+    fermaConteggio();
+    hero.innerHTML = h;
+    const fg = $<SVGCircleElement>('.ring .fg', hero), b = $('[data-testid="hero-pct"]', hero);
+    if (!fg || !b) return;
+    const a = { off: Number(fg.getAttribute('stroke-dashoffset')), pct: parseInt(b.textContent ?? '', 10) };
+    const da = visto ?? { off: Number(fg.getAttribute('stroke-dasharray')), pct: 0 };
+    visto = a;
+    if (!win || (da.off === a.off && da.pct === a.pct) || riduciMovimento(win) || typeof fg.animate !== 'function') return;
+    fg.animate([{ strokeDashoffset: String(da.off) }, { strokeDashoffset: String(a.off) }], { duration: DURATA_ANELLO, easing: ESCE });
+    const span = doc.createElement('span');
+    span.className = 'conta';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = String(da.pct) + '%';
+    b.after(span);
+    b.style.opacity = '0';
+    const t0 = win.performance.now();
+    const passo = (): void => {
+      const e = cubica(Math.min(1, Math.max(0, (win.performance.now() - t0) / DURATA_ANELLO)));
+      visto = { off: da.off + (a.off - da.off) * e, pct: Math.round(da.pct + (a.pct - da.pct) * e) };
+      span.textContent = String(visto.pct) + '%';
+      if (e < 1 && conta) conta.raf = win.requestAnimationFrame(passo);
+      else fermaConteggio();
+    };
+    conta = { raf: win.requestAnimationFrame(passo), span, b };
+  }
 
   /** INV-130: il cronometro RT avanza ogni secondo mentre corre (r.2620–2626), senza ridisegnare. */
   function cronometro(m: ModelloAllenamento): void {
@@ -140,7 +198,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     }
     const hero = $('#hero', host);
     if (hero) {
-      hero.innerHTML = heroHtml(m.hero, pannelli());
+      scriviHero(hero, heroHtml(m.hero, pannelli()));
       hero.hidden = m.hero === null;
     }
     const blocchi: [string, string][] = [
@@ -164,7 +222,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     if (motivo === 'nota-seduta') return true;
     const amb = ambienteDi(s);
     const hero = $('#hero', host);
-    if (hero) hero.innerHTML = heroHtml(m.hero, pannelli());
+    if (hero) scriviHero(hero, heroHtml(m.hero, pannelli()));
     const warm = $('#warmup', host), stretch = $('#stretch', host);
     if (warm) warm.innerHTML = riscaldamentoHtml(m.warm);
     if (stretch) stretch.innerHTML = stretchingHtml(m.stretch);
@@ -234,8 +292,6 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
         if (v === 0 || v === 1 || v === 2 || v === 3) s.esegui('rir', () => azioni.rir(s, exId, v satisfies Rir));
         break;
       }
-      case 'pt': s.esegui('pt', () => azioni.pt(s)); break;
-      case 'ptex': s.esegui('ptex', () => azioni.ptEx(s, exId)); break;
       case 'warm': s.esegui('warm', () => azioni.warm(s, Number(el.dataset['i']))); break;
       case 'warmgo': s.esegui('warmgo', () => azioni.warmGo(s, Number(el.dataset['i']))); break;
       case 'warmapri': s.esegui('warmapri', () => azioni.warmApri(s)); break;
@@ -283,14 +339,29 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     }
   }
 
+  /** Interruttori del personal trainer (decisione 2 di P14): <input type="checkbox" switch> dentro una <label>. Si
+   *  ascolta `change`, uno per ogni cambio di stato (tocco sull'input o sulla label, barra spaziatrice), non `click`:
+   *  il tocco sulla label genera due click (label e input) e un click annullato non cambia l'interruttore. */
+  function cambio(azione: string, el: HTMLElement): void {
+    if (azione === 'pt') s.esegui('pt', () => azioni.pt(s));
+    else if (azione === 'ptex') {
+      const exId = el.closest<HTMLElement>('[data-ex]')?.dataset['ex'] ?? '';
+      s.esegui('ptex', () => azioni.ptEx(s, exId));
+    }
+  }
+
   delega(host, 'click', clic);
+  delega(host, 'change', cambio);
   delega(host, 'input', (azione, el) => {
     if (azione !== 'nota' || !(el instanceof HTMLTextAreaElement)) return;
     const t = el.value;
     s.esegui('nota', () => azioni.nota(s, t));
   });
   const fh = doc.getElementById('focusHost');
-  if (fh) delega(fh, 'click', clic);
+  if (fh) {
+    delega(fh, 'click', clic);
+    delega(fh, 'change', cambio);
+  }
 
   return { id: 'allenamento', host, genDisegnata: -1, disegna, aggiorna };
 }

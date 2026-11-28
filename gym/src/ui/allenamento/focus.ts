@@ -1,7 +1,8 @@
 /* Modalità trainer a schermo pieno (INV-141…145, r.2628–2713; host #focusHost, §5.3): un esercizio alla volta, si
    cambia SOLO con le frecce, pagina dietro bloccata (body.locked). Stessa rigaSerie e stessa intestazione della lista
    (INV-144, default 2.0: «Kg a mano», secondi per il plank, bottone del plank anche qui). Aprire e sfogliare non
-   scrive nulla. Gli eventi li delega la vista (un solo ascoltatore per host). */
+   scrive nulla. Gli eventi li delega la vista (un ascoltatore per host e per tipo: `click`, e `change` per l'interruttore
+   «Eseguito col personal trainer», un <input type="checkbox" switch> dentro la label, decisione 2 di P14). */
 import type { Servizi } from '../../types.ts';
 import { esercizioFinito } from '../../dominio/giorno.ts';
 import { suggerimento, targetTxt } from '../../dominio/target.ts';
@@ -65,8 +66,8 @@ export function focusHtml(m: ModelloFocus, a: Ambiente): string {
     (e.modo ? '<div class="modo">⏱ ' + esc(e.modo) + '</div>' : '') +
     (e.regola ? '<div class="regola fx-regola"><b>📈 Regola del trainer</b> · ' + esc(e.regola) + '<span data-z="prog">' + c.progHtml + '</span></div>' : '') +
     come + (e.note ? '<p class="muted fx-att">' + esc(e.note) + '</p>' : '') + serie +
-    '<div data-z="ptex"><button class="fx-pt' + (c.pt ? ' on' : '') + '" data-a="ptex" aria-pressed="' + String(c.pt) + '">🧑‍🏫 ' +
-    '<span>Eseguito col personal trainer</span><span class="sw"></span></button></div>' +
+    '<div data-z="ptex"><label class="fx-pt' + (c.pt ? ' on' : '') + '">🧑‍🏫 <span>Eseguito col personal trainer</span>' +
+    '<input type="checkbox" switch data-a="ptex"' + (c.pt ? ' checked' : '') + '><span class="sw" aria-hidden="true"></span></label></div>' +
     '<div data-z="fx-done">' + (c.finito ? '<div class="fx-done">✔ Esercizio completato' + (ultimo ? '' : ' — vai al prossimo') + '</div>' : '') + '</div>' +
     '</div>' +
     '<div class="fx-nav">' +

@@ -1,7 +1,11 @@
 /* IronHorse 2.0 · vista Allenamento (P08, contratto §3.10, §5.1, §5.3; bp-3 §3.6, §6). Porting di r.142–278,
    r.473–546, r.718–745, r.853–866 della 1.0 con i token (bp-3 §3.8). Colori SOLO da var(--…) e color-mix(); livelli
-   solo da --z-*; ogni controllo ≥ 44 px (bp-3 §3.6); nessun testo informativo sotto 10,5 px (bp-3 §3.5).
-   I bagliori restano solo nell'hero e nel «Prossimo» (identità, bp-3 §3.8). */
+   solo da --z-*; ogni controllo ≥ 44 px (bp-3 §3.6), con ≥ 8 px tra controlli adiacenti (SPEC Forge §8); nessun testo
+   informativo sotto 10,5 px (bp-3 §3.5).
+   «Tactical Dark Forge» (P14, SPEC §3–§5, §8): superfici a elevazione, quattro accenti coi loro ruoli (ambra = brand,
+   attivo, record; smeraldo = fatto, progressione; ciano = riscaldamento, info, PT; corallo = assistito, allerta), numeri
+   tabellari, niente pesi sotto 500. Si animano solo transform e opacity (eccezione dichiarata: stroke-dashoffset dei due
+   anelli); ogni shorthand `animation` porta il nome del keyframe (la build lo azzererebbe, D-P14-3). */
 
 /* ---------------- testata «seduta in corso» (C-05) ---------------- */
 .testata-seduta{margin:14px 0 0;padding:8px 13px;border-radius:var(--r2);font-size:12px;font-weight:800;color:var(--ciano);
@@ -10,61 +14,85 @@
 /* ---------------- HERO (r.142–172) ---------------- */
 .hero{position:relative;overflow:hidden;padding:20px;margin:16px 0 14px;border-radius:26px;border:1px solid var(--linea-2);
   background:
-    radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--ciano) 12%,transparent),transparent 55%),
-    radial-gradient(100% 90% at 0% 100%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 58%),
-    linear-gradient(180deg,var(--e3),var(--e1));
-  box-shadow:inset 0 1px 0 var(--st-hover),0 10px 30px -18px color-mix(in srgb,black 80%,transparent)}
+    radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--ciano) 8%,transparent),transparent 55%),
+    radial-gradient(100% 90% at 0% 100%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 58%),
+    linear-gradient(180deg,var(--e2),var(--e1));
+  box-shadow:var(--ombra-l1)}   /* su --e3 con il ciano al 12 % --testo-2 cadeva a 4,38; così 5,33 (SPEC §2.2) */
 .hero .top{display:flex;align-items:center;gap:18px}
 .hero .dayname{font-size:25px;font-weight:900;letter-spacing:-.028em;line-height:1.05;
   background:linear-gradient(96deg,var(--testo),var(--acc) 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .sub{font-size:12px;color:var(--testo-2);margin-top:5px;line-height:1.4}
 .hero .kpis{display:flex;gap:9px;margin-top:16px}
 .hero .kpis div{flex:1;background:color-mix(in srgb,black 30%,transparent);border:1px solid var(--linea);border-radius:13px;padding:9px 11px}
-.hero .kpis b{display:block;font-size:19px;font-weight:900;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;font-family:var(--num)}
+.hero .kpis b{display:block;font-size:var(--t-kpi);font-weight:var(--p-pieno);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;font-family:var(--num)}
 .hero .kpis b .di{color:var(--testo-3);font-size:13px}
-.hero .kpis span{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--testo-3);
+.hero .kpis span{font-size:var(--t-micro);font-weight:var(--p-pieno);letter-spacing:.08em;text-transform:uppercase;color:var(--testo-3);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .hero .kpis b span{display:inline;text-transform:none;letter-spacing:0}
-.hero .kpis .v b{color:var(--c2)}
-.hero .kpis .t b{color:var(--c4)}
+.hero .kpis .v b{color:var(--ciano)}
+.hero .kpis .t b{color:var(--acc)}
 .sprog{margin-top:13px}
-.sprog .t{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--testo-2);margin-bottom:6px}
+.sprog .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--testo-2);margin-bottom:7px}
 .sprog .t b{color:var(--testo)}
+/* badge tattico dello stato della scheda («{scheda} · seduta N di M», testo di hero.ts) e striscia delle settimane piene */
+.sprog .t>span:first-child{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 3px;border-radius:99px;
+  border:1px solid var(--bordo-attivo-ui);background:color-mix(in srgb,var(--ambra) 8%,transparent);
+  font-size:11.5px;font-weight:var(--p-pieno);letter-spacing:.04em;color:var(--testo)}
+.sprog .t>span:last-child{color:var(--ok);font-weight:var(--p-forte)}
+/* maiuscoletto «tattico» solo su Safari iOS (SF Pro ha smcp e c2sc completi; i font coi maiuscoletti a metà, come Inter,
+   mescolano maiuscole piene e maiuscoletti, SPEC §3): font-variant-caps cambia il disegno, non innerText né textContent */
+@supports (-webkit-touch-callout:none){
+  .sprog .t>span:first-child{font-variant-caps:all-small-caps;letter-spacing:.06em;font-size:13px}
+}
 .sprog .bar{height:6px;border-radius:99px;background:var(--linea);overflow:hidden}
-.sprog .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c2),var(--acc));transition:width .8s var(--ease)}
+.sprog .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ambra),var(--smeraldo))}
 
-/* interruttore PT (hero e modalità trainer, r.509–518) */
-.fx-pt{display:flex;align-items:center;gap:11px;margin-top:16px;padding:13px 15px;border-radius:15px;min-height:var(--tocco-ok);
-  border:1px solid var(--linea-2);background:var(--e2);width:100%;font-size:14px;font-weight:700;text-align:left}
+/* interruttore PT (hero e modalità trainer, r.509–518). Decisione 2 di P14: <label class="fx-pt"> con dentro
+   <input type="checkbox" switch data-a="pt|ptex">. L'input è il bersaglio vero, trasparente sopra l'interruttore
+   disegnato (52×44): su iOS il tocco vibra da solo e gli E2E lo cliccano col suo data-a; il tocco sul resto della label
+   lo commuta lo stesso. Lo stato dell'interruttore viene da :checked (subito al tocco), la tinta della riga da .on. */
+.fx-pt{position:relative;display:flex;align-items:center;gap:11px;margin-top:16px;padding:13px 15px;border-radius:15px;
+  min-height:var(--tocco-ok);border:1px solid var(--linea-2);background:var(--e2);width:100%;font-size:14px;font-weight:var(--p-forte);
+  text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hero .fx-pt{margin-top:12px}
-.fx-pt .sw{margin-left:auto;flex:none;width:46px;height:27px;border-radius:99px;background:var(--tasto);position:relative;transition:background .25s}
-.fx-pt .sw::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
-  background:var(--testo);transition:transform .25s var(--ease)}
-.fx-pt.on{border-color:color-mix(in srgb,var(--c2) 50%,transparent);background:color-mix(in srgb,var(--c2) 9%,transparent);color:var(--c2)}
-.fx-pt.on .sw{background:var(--c2)}
-.fx-pt.on .sw::after{transform:translateX(19px);background:var(--inchiostro-n)}
+@media (max-width:374px){.hero{padding:20px 16px 16px}}
+.fx-pt input{position:absolute;right:12px;top:50%;width:52px;height:var(--tocco);margin:-22px 0 0;opacity:0;cursor:pointer}
+.fx-pt .sw{position:relative;margin-left:auto;flex:none;width:46px;height:27px;border-radius:99px;background:var(--tasto);pointer-events:none}
+.fx-pt .sw::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--grad-ciano);opacity:0;
+  transition:opacity var(--dur-rapida) var(--ease)}
+.fx-pt .sw::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--testo);
+  box-shadow:0 2px 6px color-mix(in srgb,black 45%,transparent);transition:transform var(--dur-media) var(--ease-molla)}
+.fx-pt input:checked ~ .sw::before{opacity:1}
+.fx-pt input:checked ~ .sw::after{transform:translateX(19px)}
+.fx-pt input:focus-visible ~ .sw{outline:2px solid var(--acc);outline-offset:2px}
+.fx-pt.on{border-color:color-mix(in srgb,var(--ciano) 50%,transparent);background:color-mix(in srgb,var(--ciano) 9%,transparent);color:var(--ciano)}
 
 /* pannelli voce e schermo (r.858–864; bottoni del segmentato 38 → 44, bp-3 §3.6) */
-.voce{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 15px;border-radius:15px;border:1px solid var(--linea-2);background:var(--e2)}
+/* 8 px tra i bottoni del segmentato (SPEC §8): perché «Voce» col ▶ stia anche a 360 px i bottoni si stringono fino a
+   44 px (mai sotto) e, sotto i 375 px, l'hero scende a 16 px di margine interno */
+.voce{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 8px 8px 13px;border-radius:15px;border:1px solid var(--linea-2);background:var(--e2)}
 .voce>span{flex:1;font-size:14px;font-weight:700}
-.voce .seg{display:flex;background:var(--e0);border:1px solid var(--linea);border-radius:12px;padding:3px;gap:2px}
-.voce .seg button{min-height:var(--tocco);min-width:52px;padding:0 9px;border-radius:9px;font-size:12.5px;font-weight:900;color:var(--testo-2)}
+.voce .seg{display:flex;flex:0 1 auto;min-width:0;background:var(--e0);border:1px solid var(--linea);border-radius:12px;padding:3px;gap:8px}
+.voce .seg button{flex:1 1 auto;min-height:var(--tocco);min-width:var(--tocco);padding:0 8px;border-radius:9px;font-size:12.5px;font-weight:900;
+  color:var(--testo-2);transition:transform var(--dur-tocco) var(--ease)}
+.voce .seg button:active,.voce .prova:active{transform:scale(var(--premuto))}
 .voce .seg button.on{background:var(--acc);color:var(--inchiostro)}
-.voce .prova{flex:none;width:var(--tocco);height:var(--tocco);border-radius:12px;border:1px solid var(--linea-2);background:var(--e3);color:var(--acc);font-size:14px}
+.voce .prova{flex:none;width:var(--tocco);height:var(--tocco);border-radius:12px;border:1px solid var(--linea-2);background:var(--e3);color:var(--acc);font-size:14px;
+  transition:transform var(--dur-tocco) var(--ease)}
 .schermo .limite{margin:6px 4px 0;font-size:11.5px;line-height:1.4;color:var(--testo-2)}
 
 /* ---------------- PROSSIMO ALLENAMENTO (r.587–608) ---------------- */
 .nxt{position:relative;overflow:hidden;padding:18px;margin:16px 0 14px;border-radius:26px;border:1px solid var(--linea-2);
-  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--ciano) 13%,transparent),transparent 58%),linear-gradient(180deg,var(--e3),var(--e1));
-  box-shadow:inset 0 1px 0 var(--st-hover),0 10px 30px -18px color-mix(in srgb,black 80%,transparent)}
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--ciano) 8%,transparent),transparent 58%),linear-gradient(180deg,var(--e2),var(--e1));
+  box-shadow:var(--ombra-l1)}   /* come l'hero (SPEC §2.2): su --e3 col ciano al 13 % --testo-2 scendeva sotto 4,5 */
 .nxt .r{display:flex;align-items:flex-start;gap:14px}
 .nxt .badge{flex:none;width:56px;height:56px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(160deg,var(--acc),var(--acc-2));color:var(--inchiostro);box-shadow:inset 0 1px 0 color-mix(in srgb,white 40%,transparent)}
+  background:var(--grad-ambra);color:var(--inchiostro);box-shadow:var(--glow-ambra)}
 .nxt .badge b{font-size:22px;font-weight:900;line-height:1}
 .nxt .badge span{font-size:10.5px;font-weight:900;letter-spacing:.1em;margin-top:2px}
 .nxt h3{font-size:21px;font-weight:900;letter-spacing:-.028em;line-height:1.1}
 .nxt .meta{font-size:11.5px;color:var(--testo-2);margin-top:4px}
-.nxt .meta b{color:var(--c2);font-weight:800}
+.nxt .meta b{color:var(--ciano);font-weight:800}
 .nxt ul{list-style:none;margin-top:14px;border-top:1px solid var(--linea);padding-top:4px}
 .nxt li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:13.5px}
 .nxt li:last-child{border-bottom:none}
@@ -72,18 +100,20 @@
 .nxt li .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxt li .nm .ss{color:var(--c5)}
 .nxt li .kg{font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;font-family:var(--num)}
-.nxt li .up{font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 7px;border-radius:6px;
-  background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+/* il carico che sale è una progressione: smeraldo (SPEC §1.4) */
+.nxt li .up{font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .nxt li .same{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--testo-3)}
 .nxt .go{margin-top:14px;width:100%}
 .nxt .go+.go{margin-top:9px}
 
 /* ---------------- ESERCIZI (r.194–278, r.718–745) ---------------- */
-.ex{position:relative;padding:0;overflow:hidden;transition:box-shadow .3s,border-color .3s,opacity .3s;
-  scroll-margin-top:calc(env(safe-area-inset-top) + 76px)}
-.ex::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--exc,var(--linea-2))}
-.ex.active{border-color:color-mix(in srgb,var(--exc,var(--acc)) 45%,transparent);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--exc,var(--acc)) 28%,transparent),0 18px 42px -26px var(--exc,var(--acc))}
+/* card attiva (SPEC §4.2): bordo ambra decorativo e bagliore; lo stato lo portano la barra laterale --exc, che si accende,
+   e il titolo colorato (il bordo .45 fa 2,62:1, quindi non è l'unico segnale) */
+.ex{position:relative;padding:0;overflow:hidden;scroll-margin-top:calc(env(safe-area-inset-top) + 76px)}
+.ex::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--exc,var(--linea-2))}
+.ex.active{border-color:var(--bordo-attivo);box-shadow:var(--glow-ambra)}
+.ex.active::before{box-shadow:0 0 12px color-mix(in srgb,var(--exc,var(--acc)) 60%,transparent)}
 .ex.exdone{opacity:.72}
 .ex.exdone::before{background:var(--ok)}
 .ex.exdone.chiuso{background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 7%,transparent),transparent 55%),var(--e1)}
@@ -94,7 +124,7 @@
 .ex .miniring{flex:none;width:42px;height:42px;position:relative}
 .ex.chiuso .miniring{width:36px;height:36px}
 .ex .miniring svg{transform:rotate(-90deg);width:100%;height:100%}
-.ex .miniring .bgc{fill:none;stroke:var(--linea);stroke-width:4}
+.ex .miniring .bgc{fill:none;stroke:color-mix(in srgb,black 40%,transparent);stroke-width:4}
 .ex .miniring .fg{fill:none;stroke:var(--exc,var(--acc));stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .55s var(--ease)}
 .ex.exdone .miniring .fg{stroke:var(--ok)}
 .ex .miniring i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -103,64 +133,85 @@
 .ex h3{font-size:17px;font-weight:900;letter-spacing:-.022em;line-height:1.18}
 .ex.chiuso h3{font-size:15.5px}
 .ex.active h3{color:var(--exc,var(--acc))}
-.ex .tgt{font-size:11px;color:var(--testo-3);font-weight:700;margin-top:3px;letter-spacing:.03em}
-.ex .att{font-size:11.5px;color:var(--testo-2);font-weight:700;margin-top:4px;line-height:1.35}
+.ex .tgt{font-size:var(--t-piccolo);color:var(--testo-2);font-weight:var(--p-semi);margin-top:3px;letter-spacing:.01em}
+.ex .att{font-size:12px;color:var(--testo-2);font-weight:var(--p-semi);margin-top:4px;line-height:1.35}
 .ex .sum{display:none;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--testo-2);letter-spacing:-.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex.chiuso .sum{display:block}
 .ex.exdone .sum{color:var(--ok)}
 .ex.chiuso .tgt,.ex.chiuso .att,.ex.chiuso .modo,.ex.chiuso .focusbtn,.ex.chiuso .figbtn,.ex.chiuso .howbtn{display:none}
 .ex .chev{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:var(--e3);border:1px solid var(--linea);position:relative}
+  background:var(--e2);border:1px solid var(--linea);position:relative}
 .ex .chev::before{content:'';width:7px;height:7px;border-right:2px solid var(--testo-2);border-bottom:2px solid var(--testo-2);
   transform:translateY(-2px) rotate(45deg)}
 .ex:not(.chiuso) .chev{display:none}
-.ex .howbtn,.focusbtn{flex:none;width:var(--tocco);height:var(--tocco);border-radius:12px;background:var(--e3);
-  border:1px solid var(--linea);font-size:15px;color:var(--testo-2)}
+.ex .howbtn,.focusbtn{flex:none;width:var(--tocco);height:var(--tocco);border-radius:12px;background:var(--e2);
+  border:1px solid var(--linea);font-size:15px;color:var(--testo-2);transition:transform var(--dur-tocco) var(--ease)}
+.ex .howbtn:active,.focusbtn:active{transform:scale(var(--premuto))}
 
-/* colonne e righe delle serie (bp-3 §6.1: 28px 1fr 1fr 56px, riga 52 px; a tempo niente colonna kg) */
+/* colonne e righe delle serie (bp-3 §6.1: 28px 1fr 1fr 56px, riga 52 px; a tempo niente colonna kg). Forge (SPEC §3,
+   §4.5): valori 24 px/700 su L2, numero della serie più grande, riga della volta scorsa 13 px/600 tutta in --testo-2 */
 .sethead{display:grid;grid-template-columns:28px 1fr 1fr 56px;gap:8px;padding:0 15px 6px 17px;
   font-size:10.5px;font-weight:900;letter-spacing:.12em;color:var(--testo-3);text-transform:uppercase}
 .sethead.tempo,.serie.tempo{grid-template-columns:28px 1fr 56px}
 .sethead span:nth-child(n+2){text-align:center}
 .serie{display:grid;grid-template-columns:28px 1fr 1fr 56px;gap:8px;align-items:center;min-height:52px;
-  padding:5px 15px 5px 17px;transition:background .25s;scroll-margin-bottom:524px}   /* cassetto (≈ 508 px, bp-3 §7.1) + 16 */
-.serie .n{font-size:13px;font-weight:900;color:var(--testo-3);text-align:center;font-variant-numeric:tabular-nums;font-family:var(--num)}
-.serie .n .mx{display:block;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.04em;color:var(--c4);margin-top:2px}
+  padding:5px 15px 5px 17px;scroll-margin-bottom:524px}   /* cassetto (≈ 508 px, bp-3 §7.1) + 16 */
+.serie .n{font-size:16px;font-weight:var(--p-pieno);color:var(--testo-2);text-align:center;font-variant-numeric:tabular-nums;font-family:var(--num)}
+.serie .n .mx{display:block;font-style:normal;font-size:var(--t-micro);font-weight:900;letter-spacing:.04em;color:var(--acc);margin-top:2px}
 .serie.next{background:linear-gradient(90deg,color-mix(in srgb,var(--exc,var(--acc)) 9%,transparent),transparent 70%)}
 .serie.next .n{color:var(--exc,var(--acc))}
 .serie .val{display:flex;align-items:center;justify-content:center;min-height:var(--tocco-ok);padding:0 6px;border-radius:var(--r2);
-  border:1px solid var(--linea-2);background:var(--e0);color:var(--testo);font-size:19px;font-weight:900;letter-spacing:-.02em;
-  transition:border-color .2s,background .2s}
-.serie .val b{font-weight:900;font-family:var(--num)}
-.serie .val .pre{font-size:11px;font-weight:900;color:var(--testo-2);vertical-align:2px}
+  border:1px solid var(--linea-2);background:var(--e2);color:var(--testo);font-size:var(--t-serie);font-weight:var(--p-forte);
+  letter-spacing:-.02em;font-family:var(--num);white-space:nowrap;transition:transform var(--dur-tocco) var(--ease)}
+.serie .val b{font-weight:inherit;font-family:var(--num)}
+.serie .val .pre{font-size:13px;font-weight:var(--p-pieno);color:var(--testo-2);vertical-align:3px}
+/* la «A» dell'assistito in corallo senza toccare il markup: l'aria-label di riga-serie.ts dice «… chili di assistenza» */
+.serie button.val[aria-label*="assistenza"] .pre{color:var(--corallo-chiaro)}
 .serie .val.proposto{color:var(--testo-2)}
-.serie .val.proposto b{font-weight:800;text-decoration:underline dashed;text-decoration-color:var(--linea-ui);text-underline-offset:4px}
-.serie .val:active{background:var(--tasto-giu)}
-.serie.next .val{border-color:color-mix(in srgb,var(--exc,var(--acc)) 40%,transparent)}
-.serie.fatta .val{border-color:color-mix(in srgb,var(--ok) 42%,transparent);background:color-mix(in srgb,var(--ok) 5%,transparent);color:var(--ok)}
-.serie.pr .val{border-color:var(--c4);background:color-mix(in srgb,var(--c4) 7%,transparent);color:var(--c4)}
-.serie.maxset .val[data-f=reps]{border-color:color-mix(in srgb,var(--c4) 45%,transparent)}
+.serie .val.proposto b{text-decoration:underline dashed;text-decoration-color:var(--linea-ui);text-underline-offset:4px}
+.serie .val:active{transform:scale(.97);background:var(--tasto-giu)}
+.serie.next .val{border-color:color-mix(in srgb,var(--exc,var(--acc)) 45%,transparent)}
+.serie.fatta .val{border-color:color-mix(in srgb,var(--ok) 42%,transparent);color:var(--ok)}
+.serie.pr .val{border-color:var(--bordo-attivo-ui);background:color-mix(in srgb,var(--acc) 7%,var(--e2));color:var(--acc)}
+.serie.maxset .val[data-f=reps]{border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+/* «max (9)» (serie MAX non ancora scritta) a 24 px non sta nei ≈ 79 px della colonna a 360 px: scende a 20 */
+.serie.maxset .val.proposto[data-f=reps]{font-size:var(--t-kpi)}
 .serie.in-modifica .val{box-shadow:0 0 0 2px var(--acc)}
 .serie .fld.ro{display:flex;align-items:center;justify-content:center;padding:0 6px;min-height:var(--tocco-ok);
   border-radius:var(--r2);background:var(--e2);border:1px dashed var(--linea-2)}
 .serie .fld.ro span{font-size:11px;font-weight:800;color:var(--testo-2);text-align:center;line-height:1.15}
-.serie .ck{min-height:var(--tocco-ok);border-radius:var(--r2);border:1.5px solid var(--linea-2);background:var(--e3);
-  font-size:20px;color:var(--testo-3);transition:all .18s var(--ease);display:flex;align-items:center;justify-content:center}
+/* ✓: la prossima serie da chiudere è ambra (energia, l'azione che viene), la serie fatta smeraldo pieno (7,62) */
+.serie .ck{min-height:var(--tocco-ok);border-radius:var(--r2);border:1.5px solid var(--linea-2);background:transparent;
+  font-size:20px;font-weight:var(--p-nero);color:var(--testo-2);transition:transform var(--dur-tocco) var(--ease);
+  display:flex;align-items:center;justify-content:center}
 .serie .ck:active{transform:scale(.88)}
-.serie.next .ck{border-color:var(--exc,var(--acc));color:var(--exc,var(--acc));position:relative}
+.serie.next .ck{border-color:var(--bordo-attivo-ui);color:var(--acc);position:relative}
 .serie.next .ck::after{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
-  border:2px solid var(--exc,var(--acc));opacity:.5;will-change:transform,opacity;animation:nextpulse 2.4s ease-out infinite}
+  border:2px solid var(--ambra);opacity:.5;will-change:transform,opacity;animation:nextpulse 2.4s ease-out infinite}
 @keyframes nextpulse{0%{transform:scale(1);opacity:.5}70%{transform:scale(1.35);opacity:0}100%{transform:scale(1.35);opacity:0}}
-.serie.fatta .ck{background:linear-gradient(165deg,var(--ok),color-mix(in srgb,var(--ok) 75%,black));border-color:transparent;
-  color:var(--inchiostro-n);box-shadow:0 8px 18px -10px color-mix(in srgb,var(--ok) 80%,transparent)}
-.serie .sotto{grid-column:2 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:-2px;
-  font-size:11px;font-weight:700;color:var(--testo-2);font-variant-numeric:tabular-nums}
+.serie.fatta .ck{background:var(--grad-smeraldo);border-color:transparent;color:var(--inchiostro);box-shadow:var(--glow-smeraldo)}
+/* la volta scorsa («prima …», record.ts): 13 px/600 tabellare, tutta in --testo-2; la freccia ▲ smeraldo è la progressione */
+.serie .sotto{grid-column:2 / -1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-top:-2px;
+  font-size:var(--t-piccolo);font-weight:var(--p-semi);color:var(--testo-2);font-variant-numeric:tabular-nums}
 .serie .prec i{font-style:normal;font-weight:900;margin-left:3px}
-.serie .prec.su i{color:var(--c2)}
+.serie .prec.su i{color:var(--ok)}
 .serie .prec.uguale i{color:var(--testo-3)}
 .serie .prec.giu i{color:var(--warn)}
-.serie .livepr{font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:3px 7px;border-radius:5px;background:var(--c4);color:var(--inchiostro-n)}
+/* Live PR «NEW PR» (SPEC §4.4): l'HTML resta <span class="livepr">PR</span> (test di riga-serie); «★ NEW» sta nel ::before
+   (fuori da textContent e innerText), l'ingresso a molla e il riflesso sono solo transform e opacity. vista.ts mette
+   data-visto sulla medaglia che resta uguale mentre si scrive, così non rientra a ogni cifra. */
+.serie .livepr{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:99px;
+  background:var(--grad-ambra);color:var(--inchiostro);font-size:11px;font-weight:var(--p-nero);letter-spacing:.06em;
+  box-shadow:var(--glow-ambra);animation:pr-entra 420ms var(--ease-molla) both}
+.serie .livepr::before{content:'★\00a0NEW'}
+.serie .livepr::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-120%);
+  background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,white 55%,transparent) 50%,transparent 65%);
+  animation:pr-luce 900ms 300ms var(--ease) both}
+.serie .livepr[data-visto],.serie .livepr[data-visto]::after{animation:none}
+.serie .livepr[data-visto]::after{display:none}
+@keyframes pr-entra{0%{opacity:0;transform:scale(.6) translateY(4px)}60%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+@keyframes pr-luce{to{transform:translateX(120%)}}
 /* la forma parlata di «prima …» (bp-4 §9.1): letta dai lettori di schermo, nascosta alla vista */
 .serie .parlato{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -168,43 +219,56 @@
 .plankrow{padding:12px 15px 0 17px}
 .plankrow .btn{width:100%;min-height:54px}
 .plankrow .muted{display:block;margin-top:7px;font-size:11px;line-height:1.4}
-.tgline{padding:8px 15px 0 17px;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--acc-2)}
+.tgline{padding:8px 15px 0 17px;font-size:12px;font-weight:var(--p-semi);letter-spacing:.01em;color:var(--acc-2);font-variant-numeric:tabular-nums}
 .lastrow{padding:4px 15px 13px 17px;font-size:10.5px;color:var(--testo-3);letter-spacing:.02em}
 .lastrow b{color:var(--testo-2);font-weight:800}
-.rirrow{display:flex;align-items:center;gap:6px;padding:0 14px 12px 17px}
+.rirrow{display:flex;align-items:center;gap:8px;padding:0 14px 12px 17px}
 .rirrow span{flex:1;font-size:11.5px;font-weight:800;color:var(--testo-2);line-height:1.2}
 .rirrow span i{display:block;font-style:normal;font-size:10.5px;color:var(--testo-3);font-weight:700}
-.rirrow button{flex:none;min-width:var(--tocco);min-height:var(--tocco);border-radius:13px;border:1px solid var(--linea-2);background:var(--e3);
-  font-weight:900;font-size:15px;font-family:var(--num);color:var(--testo-2)}
+.rirrow button{flex:none;min-width:var(--tocco);min-height:var(--tocco);border-radius:13px;border:1px solid var(--linea-2);background:var(--e2);
+  font-weight:900;font-size:15px;font-family:var(--num);color:var(--testo-2);transition:transform var(--dur-tocco) var(--ease)}
+.rirrow button:active{transform:scale(var(--premuto))}
 .rirrow button.on{background:var(--c5);border-color:transparent;color:var(--inchiostro-n)}
 
-/* superset (r.265–271): riquadro viola con «⇄ Superset · N giri» */
-.ssgroup{position:relative;margin:0 0 14px;padding:10px 8px 2px 12px;border-radius:26px;scroll-margin-top:calc(env(safe-area-inset-top) + 76px);
+/* superset (r.265–271): riquadro viola con «⇄ Superset · N giri»; Forge (SPEC §4.2): UNA barra laterale continua per il
+   gruppo (le card dentro perdono la loro), bordo ambra quando dentro c'è l'esercizio attivo (:has, Safari 15.4+) */
+.ssgroup{position:relative;margin:0 0 14px;padding:10px 8px 2px 14px;border-radius:26px;scroll-margin-top:calc(env(safe-area-inset-top) + 76px);
   border:1px solid color-mix(in srgb,var(--c5) 35%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--c5) 8%,transparent),transparent 60%)}
-.ssgroup::before{content:'';position:absolute;left:4px;top:44px;bottom:16px;width:3px;border-radius:3px;background:var(--c5)}
+.ssgroup:has(.ex.active){border-color:var(--bordo-attivo)}
+.ssgroup::before{content:'';position:absolute;left:5px;top:40px;bottom:12px;width:4px;border-radius:2px;background:var(--c5);
+  box-shadow:0 0 10px color-mix(in srgb,var(--c5) 45%,transparent)}
+.ssgroup .ex::before{display:none}
 .ssgroup .sshead{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 2px 10px;font-size:10.5px;font-weight:900;
   letter-spacing:.11em;text-transform:uppercase;color:var(--c5)}
 .ssgroup .sshead span{color:var(--testo-2);letter-spacing:.02em;text-transform:none;font-weight:700}
-.ssgroup .card.ex{margin-bottom:10px}
-.ssgroup .card.ex.chiuso{margin-bottom:8px}
+.ssgroup .card.ex{margin-bottom:6px}
 
-/* rampa di riscaldamento (bp-4 §7.5): proposta dell'app, badge «da verificare» */
-.rampa{margin:0 15px 10px 17px;padding:8px 10px 6px;border-radius:var(--r2);background:var(--e2);border:1px dashed var(--linea-2)}
+/* rampa di riscaldamento (bp-4 §7.5): proposta dell'app, badge «da verificare». Forge (SPEC §4.3): bordo ciano e la
+   pillola «W» ciano nel ::before del li (NON in .tx, che l'E2E legge: «5 kg × 6»); la seconda dichiarazione di content
+   dà il testo alternativo «riscaldamento» dove c'è (Safari 17.4+, Chrome), altrove si legge «W» */
+.rampa{margin:0 15px 10px 17px;padding:8px 10px 6px;border-radius:var(--r2);background:var(--e2);
+  border:1px dashed color-mix(in srgb,var(--ciano-el) 40%,transparent)}
 .rampa-testa{display:flex;align-items:center;gap:8px;width:100%;min-height:var(--tocco);text-align:left;font-size:13px}
 .rampa-testa b{font-weight:900}
 .rampa-testa .tot{margin-left:auto;font-size:11px;font-weight:800;color:var(--testo-3)}
-.badge-dv{font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:3px 7px;border-radius:5px;
+.badge-dv{font-size:var(--t-micro);font-weight:var(--p-pieno);letter-spacing:.04em;padding:3px 8px;border-radius:99px;
   color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
 .rampa .muted{font-size:11px;margin:0 0 4px}
 .rampa ol{list-style:none}
 .rampa li{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--linea)}
-.rampa li .tx{flex:1;font-size:14px;font-weight:800}
+.rampa li::before{content:'W';content:'W' / 'riscaldamento';flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;height:20px;padding:0 6px;border-radius:99px;background:var(--grad-ciano);color:var(--inchiostro);
+  font-size:11px;font-weight:var(--p-nero);letter-spacing:.04em}
+.rampa li .tx{flex:1;font-size:16px;font-weight:var(--p-forte)}
 .rampa li.ok .tx{color:var(--ok)}
-.rampa .tk{flex:none;width:var(--tocco);height:var(--tocco);border-radius:11px;border:1.5px solid var(--linea-2);background:var(--e3);color:var(--testo-3);font-size:15px}
-.rampa li.ok .tk{background:var(--ok);border-color:var(--ok);color:var(--inchiostro-n)}
+.rampa .tk{flex:none;width:var(--tocco);height:var(--tocco);border-radius:11px;border:1.5px solid var(--linea-2);background:var(--e3);
+  color:var(--testo-2);font-size:15px;font-weight:var(--p-nero);transition:transform var(--dur-tocco) var(--ease)}
+.rampa .tk:active,.warm li .tk:active{transform:scale(.88)}
+.rampa li.ok .tk{background:var(--grad-smeraldo);border-color:transparent;color:var(--inchiostro)}
 
 /* ---------------- RISCALDAMENTO · NOTE (r.525–546; tick 30 → 44, ▶ 40 → 44) ---------------- */
 .warm{margin-bottom:13px;padding:15px}
+.warm:not(.done){border-color:color-mix(in srgb,var(--ciano-el) 35%,transparent)}   /* riscaldamento = ciano (SPEC §1.4) */
 .warm .hd{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 .warm .hd b{font-size:15px;font-weight:900;letter-spacing:-.01em}
 .warm .hd .tot{margin-left:auto;font-size:11px;font-weight:800;color:var(--testo-3)}
@@ -214,14 +278,16 @@
 .warm ul{list-style:none;margin-top:10px}
 .warm li{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--linea)}
 .warm li .tk{flex:none;width:var(--tocco);height:var(--tocco);border-radius:11px;border:1.5px solid var(--linea-2);
-  background:var(--e3);color:var(--testo-3);display:flex;align-items:center;justify-content:center;font-size:15px}
-.warm li.ok .tk{background:var(--ok);border-color:var(--ok);color:var(--inchiostro-n)}
+  background:var(--e3);color:var(--testo-2);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:var(--p-nero);
+  transition:transform var(--dur-tocco) var(--ease)}
+.warm li.ok .tk{background:var(--grad-smeraldo);border-color:transparent;color:var(--inchiostro)}
 .warm li .tx{flex:1;min-width:0}
 .warm li .tx b{display:block;font-size:14px;font-weight:800}
 .warm li .tx span{font-size:11.5px;color:var(--testo-2);line-height:1.35;display:block;margin-top:1px}
 .warm li.ok .tx b{color:var(--ok)}
 .warm li .go{flex:none;min-height:var(--tocco);padding:0 13px;border-radius:11px;border:1px solid var(--linea-2);
-  background:var(--e2);font-weight:800;font-size:12.5px;color:var(--acc)}
+  background:var(--e2);font-weight:800;font-size:12.5px;color:var(--ciano);transition:transform var(--dur-tocco) var(--ease)}
+.warm li .go:active{transform:scale(var(--premuto))}
 .notebox{margin-top:12px}
 .notebox textarea{min-height:78px;font-size:14px;margin-top:8px}
 .chiusura{margin-top:14px}
@@ -230,13 +296,14 @@
 .rtbox{padding:15px 17px}
 .rtbox .head{padding:0;cursor:default}
 .rtbox .big{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px}
-.rtbox .big b{font-size:40px;font-weight:900;letter-spacing:-.04em;color:var(--acc);font-variant-numeric:tabular-nums;font-family:var(--num)}
+.rtbox .big b{font-size:40px;font-weight:var(--p-pieno);letter-spacing:-.04em;color:var(--acc);font-variant-numeric:tabular-nums;font-family:var(--num)}
 .rtbox .big span{font-size:12px;font-weight:800;color:var(--testo-3);letter-spacing:.1em;text-transform:uppercase}
-.rtbox .crono{font-size:34px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--testo);font-family:var(--num)}
-.rtbox .crono.run{color:var(--c2)}
+.rtbox .crono{font-size:40px;font-weight:var(--p-pieno);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--testo);font-family:var(--num)}
+.rtbox .crono.run{color:var(--ciano)}   /* serie a tempo = ciano (SPEC §1.4) */
 .rtbox .row{margin-top:12px}
 .rtbox .val.rtnum{flex:none;min-width:150px;min-height:var(--tocco-ok);border-radius:var(--r2);border:1px solid var(--linea-2);
-  background:var(--e0);font-size:19px;font-weight:900}
+  background:var(--e2);font-size:var(--t-serie);font-weight:var(--p-forte);font-family:var(--num);transition:transform var(--dur-tocco) var(--ease)}
+.rtbox .val.rtnum:active{transform:scale(.97)}
 .rtbox .val.rtnum.proposto{color:var(--testo-3);font-size:14px}
 .rtdone{margin-top:10px;padding:11px;border-radius:13px;text-align:center;font-weight:800;font-size:13px;
   background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 34%,transparent);color:var(--ok)}
@@ -250,12 +317,15 @@ body.locked{overflow:hidden;position:fixed;width:100%}
 .fx-top{flex:none;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--linea)}
 .fx-top .cnt{font-size:12px;font-weight:900;letter-spacing:.14em;color:var(--testo-2);text-transform:uppercase}
 .fx-dots{display:flex;gap:5px;justify-content:center;flex:1}
-.fx-dots i{width:7px;height:7px;border-radius:50%;background:var(--tasto);transition:all .3s var(--ease)}
+.fx-dots i{width:7px;height:7px;border-radius:50%;background:var(--tasto)}   /* niente transizione: cambia la larghezza (SPEC §5) */
 .fx-dots i.on{background:var(--acc);width:20px;border-radius:99px}
 .fx-dots i.ok{background:var(--ok)}
 .fx-dots i.on.ok{background:var(--ok);width:20px}
-.fx-x{flex:none;width:var(--tocco);height:var(--tocco);border-radius:13px;background:var(--e3);border:1px solid var(--linea);font-size:17px;color:var(--testo-2)}
-.fx-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 16px 26px}
+.fx-x{flex:none;width:var(--tocco);height:var(--tocco);border-radius:13px;background:var(--e3);border:1px solid var(--linea);font-size:17px;color:var(--testo-2);
+  transition:transform var(--dur-tocco) var(--ease)}
+.fx-x:active{transform:scale(var(--premuto))}
+/* in fondo il posto per la Focus Bar, che in modalità trainer sta sopra le frecce (SPEC §8) */
+.fx-body{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 16px calc(var(--fb-h) + 26px)}
 .fx-name{font-size:30px;font-weight:900;letter-spacing:-.035em;line-height:1.05;color:var(--exc,var(--testo));font-family:var(--num)}
 .fx-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .fx-meta .pill{border-color:color-mix(in srgb,var(--exc,var(--linea-2)) 40%,transparent);color:var(--exc,var(--testo-2))}
@@ -270,7 +340,7 @@ body.locked{overflow:hidden;position:fixed;width:100%}
 .fx-sets{margin-top:18px}
 .fx-sets .sethead{padding:0 0 8px}
 .fx-sets .serie{padding:6px 0}
-.fx-sets .serie .val{font-size:22px;min-height:60px}
+.fx-sets .serie .val{font-size:26px;font-weight:var(--p-forte);min-height:60px}
 .fx-sets .serie .ck{min-height:60px;font-size:22px}
 .fx-sets .rampa{margin:0 0 10px}
 .fx-sets .plankrow{padding:12px 0 0}
@@ -279,10 +349,10 @@ body.locked{overflow:hidden;position:fixed;width:100%}
 .fx-nav{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
   border-top:1px solid var(--linea);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--e0) 90%,transparent))}
 .fx-nav button{flex:1;min-height:58px;border-radius:16px;border:1px solid var(--linea-2);background:var(--e3);
-  font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+  font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--dur-tocco) var(--ease)}
 .fx-nav button:disabled{color:var(--testo-off);border-color:var(--linea)}
-.fx-nav button.avanti{background:linear-gradient(165deg,var(--acc),var(--acc-2));border-color:transparent;color:var(--inchiostro)}
-.fx-nav button.avanti:disabled{background:var(--e3);color:var(--testo-off)}
+.fx-nav button.avanti{background:var(--grad-ambra);border-color:transparent;color:var(--inchiostro);box-shadow:var(--glow-ambra)}
+.fx-nav button.avanti:disabled{background:var(--e3);color:var(--testo-off);box-shadow:none}
 .fx-nav button:active:not(:disabled){transform:scale(.97)}
 /* col cassetto aperto le frecce spariscono (bp-3 §7.2): il cassetto sta sopra la modalità trainer */
 body.cassetto-aperto .focus .fx-nav{display:none}

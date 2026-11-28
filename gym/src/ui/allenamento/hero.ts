@@ -1,5 +1,6 @@
 /* Hero della seduta (INV-068, r.2216–2244): anello col % FATTO, giorno, sottotitolo, tre KPI, barra della scheda,
-   interruttore del personal trainer; i pannelli voce e schermo li accoda la vista (pannello-voce.ts). Pura.
+   interruttore del personal trainer (decisione 2 di P14: <label> con <input type="checkbox" switch>, così su iOS il
+   tocco vibra da solo; la vista ascolta `change`); i pannelli voce e schermo li accoda la vista (pannello-voce.ts). Pura.
    Testi e numeri della 1.0 (volume con toLocaleString it-IT, INV-047). */
 import { esc } from '../dom.ts';
 import { fmtOra } from '../formato.ts';
@@ -21,6 +22,6 @@ export function heroHtml(h: ModelloHero | null, pannelli = ''): string {
     '<div class="sprog"><div class="t"><span>' + esc(h.schedaNome) + ' · seduta <b>' + String(Math.min(p.fatte + 1, p.previste)) + '</b> di ' +
     String(p.previste) + '</span><span>' + (p.streak ? '🔥 ' + String(p.streak) + ' sett. ' + (p.streak === 1 ? 'piena' : 'piene') : String(p.pct) + '%') +
     '</span></div><div class="bar"><i style="width:' + String(p.pct) + '%"></i></div></div>' +
-    '<button class="fx-pt' + (h.pt ? ' on' : '') + '" data-a="pt" aria-pressed="' + String(h.pt) + '">' +
-    '🧑‍🏫 <span>Oggi seguito dal personal trainer</span><span class="sw"></span></button>' + pannelli;
+    '<label class="fx-pt' + (h.pt ? ' on' : '') + '">🧑‍🏫 <span>Oggi seguito dal personal trainer</span>' +
+    '<input type="checkbox" switch data-a="pt"' + (h.pt ? ' checked' : '') + '><span class="sw" aria-hidden="true"></span></label>' + pannelli;
 }
