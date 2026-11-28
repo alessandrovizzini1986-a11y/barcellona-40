@@ -2,8 +2,9 @@
    r.627–637, r.743–744 e r.890 della 1.0 con i token di bp-3 §3.8). La stampa sta in stampa.css.
    Correzioni di bp-3 §3.5–3.6: nessun testo sotto 10,5 px; le tendine («Tutte le settimane», archivio) alte 44 px.
    Le regole condivise con l'Allenamento (.ssgrp) sono ristrette a #view-plan: il resto lo disegna P08.
-   «Tactical Dark Forge» (P14, SPEC §4.16): settimane fatte in smeraldo, quella in corso in ambra col bagliore, badge
-   «Settimana N» a gradiente ambra, KPI del report 20 px/800 e numeri tabellari in tutte le tabelle (§3). */
+   «Tactical Dark Forge» (P14, SPEC §4.16): settimane fatte in smeraldo, quella in corso in ambra piena (--glow-ambra come
+   da SPEC: su una tacca alta 8 px resta solo l'anello di 1 px, niente alone), badge «Settimana N» a gradiente ambra,
+   KPI del report 20 px/800 e numeri tabellari in tutte le tabelle (§3). */
 
 /* ---------------- SCHEDA: testata e settimane (r.555–558) ---------------- */
 .wkbar{display:flex;gap:6px;margin:10px 0 4px}
@@ -58,7 +59,8 @@
 #view-report .rex{page-break-inside:avoid;break-inside:avoid}
 #view-report .chartwrap{margin-top:12px}
 #view-report table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
-#view-report th,#view-report td{padding:7px 6px;border-bottom:1px solid var(--linea);text-align:left}
+/* 4 px ai lati (erano 6): a 360 px le celle senza punti di a capo («12.5+12.5×10» in grassetto) non escono dalla card */
+#view-report th,#view-report td{padding:7px 4px;border-bottom:1px solid var(--linea);text-align:left}
 #view-report td{font-variant-numeric:tabular-nums}
 #view-report th{color:var(--testo-3);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
 #view-report .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
@@ -66,4 +68,4 @@
   border-radius:12px;padding:9px 11px;font-size:10.5px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--testo-3)}
 #view-report .kpi b{display:block;color:var(--acc);font-size:var(--t-kpi);font-weight:var(--p-pieno);letter-spacing:-.03em;
-  text-transform:none;margin-bottom:3px;font-variant-numeric:tabular-nums;font-family:var(--num)}
+  line-height:1.1;text-transform:none;margin-bottom:3px;font-variant-numeric:tabular-nums;font-family:var(--num)}
