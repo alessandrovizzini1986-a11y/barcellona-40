@@ -133,7 +133,7 @@
   border:1px solid var(--linea-2);background:var(--e0);color:var(--testo);font-size:19px;font-weight:900;letter-spacing:-.02em;
   transition:border-color .2s,background .2s}
 .serie .val b{font-weight:900;font-family:var(--num)}
-.serie .val .pre{font-size:11px;font-weight:900;color:var(--testo-2);margin-right:3px;vertical-align:2px}
+.serie .val .pre{font-size:11px;font-weight:900;color:var(--testo-2);vertical-align:2px}
 .serie .val.proposto{color:var(--testo-2)}
 .serie .val.proposto b{font-weight:800;text-decoration:underline dashed;text-decoration-color:var(--linea-ui);text-underline-offset:4px}
 .serie .val:active{background:var(--tasto-giu)}
