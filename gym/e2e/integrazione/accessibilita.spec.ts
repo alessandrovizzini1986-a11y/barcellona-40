@@ -105,6 +105,22 @@ test('bp-3 §12: Focus Bar in recupero e modalità trainer: niente violazioni gr
   expect(problemi).toEqual([]);
 });
 
+test('D-T9: Spotlight Tour aperto (atleta), passi 1, 3 e 8: niente violazioni gravi di axe, tocchi da 44 px', async ({ page }) => {
+  await apri(page, { ora: ORA, tutorialVisto: false, idb: { stato: dati() } });
+  await page.clock.runFor(1400);
+  const problemi: string[] = [];
+  for (let n = 1; n <= 8; n++) {
+    await expect.poll(async () => {
+      const t = await page.evaluate(() => (document.querySelector('#tutHost .tut.pronto') ? document.querySelector('#tutHost .tut-n')?.textContent ?? '' : ''));
+      if (t !== String(n) + ' / 8') await page.clock.runFor(100);
+      return t;
+    }, { timeout: 10_000 }).toBe(String(n) + ' / 8');
+    if (n === 1 || n === 3 || n === 8) problemi.push(...await gravi(page, 'Tour · passo ' + String(n)), ...await piccoli(page, 'Tour · passo ' + String(n)));
+    if (n < 8) await page.locator('#tutHost [data-a="tut-avanti"]').click();
+  }
+  expect(problemi).toEqual([]);
+});
+
 test('bp-3 §12, §11: vista trainer senza violazioni gravi', async ({ page, context }) => {
   await serviArchivio(context, await bustaDiProva({ formato: 'ironhorse-archivio', v: 4, aggiornato: '2026-11-15T19:00:00.000Z', luoghi: [],
     sessioni: (dati() as { sessioni: object[] }).sessioni }));

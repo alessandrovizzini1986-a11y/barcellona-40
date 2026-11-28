@@ -88,6 +88,8 @@
   --ease-esce:cubic-bezier(.4,0,1,1);
   --ease-molla:cubic-bezier(.34,1.56,.64,1);
   --premuto:.95;        /* scale() dei tasti premuti */
+  /* Spotlight Tour (D-T7): il velo scuro sopra l'app */
+  --velo-tour:rgba(6,8,12,.82);
 }
 @media (prefers-contrast:more){ /* testi secondari e linee più forti, ricalcolati su --e0…--e4 */
   :root{ --testo-2:#CBD5E1; --testo-3:#B6C2D2; --linea:rgba(255,255,255,.18); --linea-2:rgba(255,255,255,.28); --bordo-attivo:rgba(245,158,11,.70); }

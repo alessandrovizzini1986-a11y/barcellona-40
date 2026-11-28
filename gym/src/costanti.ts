@@ -6,6 +6,8 @@ export const CHIAVI_LS = {
   dati: 'gym_v1', bak: 'gym_v1_bak', timer: 'gym_timer_v1', noAuto: 'gym_noauto', voce: 'gym_voce',
   tutorial: 'gym_tut_v1', bozzaV1: 'palestra_dati_v1',
   schermo: 'gym_schermo_v1',            // 2.0: modalità schermo acceso (bp-2 §7.1)
+  tourAtleta: 'tour_athlete_v2_done',   // 2.0: Spotlight Tour atleta visto (D-T2)
+  tourTrainer: 'tour_trainer_v2_done',  // 2.0: tour del trainer visto; l'unica scrittura locale della vista trainer (D-T3)
 } as const;
 
 /** IndexedDB (bp-1 §8.1): nome unico perché l'origine *.github.io è condivisa con altre app. */

@@ -14,7 +14,7 @@ export const TESTI: Readonly<Record<string, string>> = {
   'intestazione.trainer': 'Allenamenti di Ale',
   'intestazione.inCorso': '{min}′ in corso',
   'intestazione.settimana': 'Ultimi 7 giorni',
-  'intestazione.aiuto': "Come si usa l'app",
+  'intestazione.aiuto': 'Tour guidato',                          // D-T5b: il «?» apre lo Spotlight Tour
   'saluto.notte': 'Notturno 🌙',
   'saluto.mattina': 'Buongiorno ☀️',
   'saluto.pomeriggio': 'Buon pomeriggio 💪',

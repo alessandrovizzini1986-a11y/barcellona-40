@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import type { Meta, Stato } from '../../src/types.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 
@@ -27,8 +27,8 @@ async function apriStorico(page: Page): Promise<{ conferme: string[]; errori: Er
   page.on('dialog', (d) => { conferme.push(d.message()); void d.accept(); });
   page.on('pageerror', (e) => { errori.push(e); });
   await piattaformaFinta(page);                                // niente share: il backup si scarica
-  // utente che ha già visto il tutorial: senza gym_tut_v1 il dialog di primo avvio (900 ms, INV-228) coprirebbe i tasti
-  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tutorial);
+  // utente che ha già visto il tour: senza le sue chiavi il tour di primo avvio (900 ms, D-T4) coprirebbe i tasti
+  await page.addInitScript((ks) => { for (const k of ks) localStorage.setItem(k, '1'); }, CHIAVI_TOUR);
   await seminaIDB(page, iniziale());
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

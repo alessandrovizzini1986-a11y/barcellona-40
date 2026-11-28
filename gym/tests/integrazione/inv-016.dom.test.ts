@@ -55,6 +55,7 @@ describe('INV-016 (a): import di un file rotto → rifiuto senza perdite', () =>
       seduta({ id: '2026-11-12-a', data: '2026-11-12', scheda: 2, settimana: 5, giorno: 'B', esercizi: { 'dip-assistiti': [S(-35, 6)] } }),
     ])));
     localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
     localStorage.setItem(CHIAVI_LS.noAuto, '1');
     await avviaProprietario();
     (document.querySelector('nav.tabs button[data-v="history"]') as HTMLElement).click();

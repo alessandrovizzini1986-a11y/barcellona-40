@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { CHIAVI_LS, IDB } from '../../src/costanti.ts';
 import type { Meta, Stato } from '../../src/types.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaMirror } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaMirror } from '../aiuti/dati.ts';
 import { S, seduta, statoV3 } from '../aiuti/fixture.ts';
 
 const ORA = '2026-11-20T18:00:00';
@@ -78,8 +78,8 @@ test('alla prima azione che scrive gym_v1 diventa il mirror v4 compatibile con l
   const v3 = fixture1_0();
   const testo = JSON.stringify(v3);
   await seminaMirror(page, v3);
-  // utente che ha già visto il tutorial: senza gym_tut_v1 il dialog di primo avvio (900 ms, INV-228) coprirebbe i tasti
-  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tutorial);
+  // utente che ha già visto il tour: senza le sue chiavi il tour di primo avvio (900 ms, D-T4) coprirebbe i tasti
+  await page.addInitScript((ks) => { for (const k of ks) localStorage.setItem(k, '1'); }, CHIAVI_TOUR);
   await page.goto('./');
   await avviata(page);
   await page.locator('button.ck[data-a=ck]').first().click();

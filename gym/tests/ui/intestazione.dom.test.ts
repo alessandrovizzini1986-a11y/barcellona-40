@@ -91,7 +91,7 @@ describe('creaIntestazione', () => {
     expect(host.querySelector('#placeName')?.textContent).toBe('Rileva');
     const aiuto = host.querySelector<HTMLElement>('#btnHelp')!;
     expect(aiuto.classList.contains('noshare')).toBe(true);
-    expect(aiuto.getAttribute('aria-label')).toBe('Come si usa l\'app');
+    expect(aiuto.getAttribute('aria-label')).toBe('Tour guidato');              // D-T5b: il «?» apre lo Spotlight Tour
     expect(host.querySelector('img.avatar')?.getAttribute('src')).toBe('ale.jpg');
   });
 

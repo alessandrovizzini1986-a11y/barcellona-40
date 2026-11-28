@@ -368,7 +368,7 @@ describe('conSuono (SPEC §6.1, §6.4, decisione 7)', () => {
       step: 'tasto', serie: 'serie', esercizio: 'serie', pr: 'record', volume: 'record', obiettivo: 'record',
       sessione: 'fine-seduta', recupero: 'fine-recupero', galoppo: 'fine-recupero',
     });
-    expect(ZONE_ALLENAMENTO).toBe('#view-workout, #focusHost, #cassetto, #focus-bar');
+    expect(ZONE_ALLENAMENTO).toBe('#view-workout, #focusHost, #cassetto, #focus-bar, #tutHost');   // D-T10: anche il tour
   });
 
   it('vibra come prima e restituisce lo stesso booleano; tipo invariato', () => {
@@ -397,8 +397,8 @@ describe('conSuono (SPEC §6.1, §6.4, decisione 7)', () => {
     }
   });
 
-  it('dai tocchi solo l\'allenamento (vista, modalità trainer, tastierino, Focus Bar); la sezione Dati resta solo aptica', () => {
-    for (const zona of ['#view-workout', '#focusHost', '#cassetto', '#focus-bar']) {
+  it('dai tocchi solo l\'allenamento (vista, modalità trainer, tastierino, Focus Bar) e il tour (D-T10); la sezione Dati resta solo aptica', () => {
+    for (const zona of ['#view-workout', '#focusHost', '#cassetto', '#focus-bar', '#tutHost']) {
       const { m, suonati } = motoreFinto(zona);
       const s = conSuono(apticaFinta(true).a, m);
       for (const f of ['serie', 'esercizio', 'pr', 'volume', 'obiettivo', 'sessione'] as const) s.vibra(f, 'tocco');

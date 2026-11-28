@@ -42,8 +42,8 @@ export const FINESTRA_MS = 400;
 export const RAFFICA_TASTO_MS = 30;
 export const ATTESA_RIPRESA_MS = 150;
 export const GESTO_MS = 1000;
-/** Dove nasce un gesto dell'allenamento (vista, modalità trainer, tastierino, Focus Bar): decisione 7. */
-export const ZONE_ALLENAMENTO = '#view-workout, #focusHost, #cassetto, #focus-bar';
+/** Dove nasce un gesto dell'allenamento (vista, modalità trainer, tastierino, Focus Bar) e del tour (D-T10): decisione 7. */
+export const ZONE_ALLENAMENTO = '#view-workout, #focusHost, #cassetto, #focus-bar, #tutHost';
 /** Firme che arrivano dal timer senza tocco (fine recupero, cavallo, plank finito). */
 const DAL_TIMER: readonly FirmaAptica[] = ['recupero', 'galoppo', 'esercizio'];
 

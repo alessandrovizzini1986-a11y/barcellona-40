@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
-import { chiaviCache } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, chiaviCache } from '../aiuti/dati.ts';
 
 const PORTA = 4176;
 const BASE = (process.env.BASE_PATH ?? '/barcellona-40/').replace(/\/?$/, '/');
@@ -31,9 +31,9 @@ test.beforeEach(async ({ context }) => {
   await fetch(ORIGINE + '/__ih/azzera');
   await serviArchivio(context, { status: 404 });
   await context.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
 });
 
 async function controllata(page: Page, url = GYM): Promise<void> {

@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 
 const archivio = (): object => ({
@@ -22,8 +22,10 @@ async function controllata(page: Page, url: string): Promise<void> {
 
 test('E-PQ-01: offline l\'app si apre su Allenamento e una spunta va in IndexedDB', async ({ page, context }) => {
   await serviArchivio(context, { status: 404 });
-  await page.addInitScript(([tut, noAuto]) => { localStorage.setItem(tut, '1'); localStorage.setItem(noAuto, '1'); },
-    [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  await page.addInitScript(([tut, noAuto]) => {
+    for (const k of tut) localStorage.setItem(k, '1');
+    localStorage.setItem(noAuto, '1');
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   await seminaIDB(page, stato([seduta({ id: '2026-11-03-o0', data: '2026-11-03', settimana: 4, giorno: 'A', scheda: 2, esercizi: { 'hack-squat': [S(17.5, 6)] } })]));
   await controllata(page, './');
   await context.setOffline(true);

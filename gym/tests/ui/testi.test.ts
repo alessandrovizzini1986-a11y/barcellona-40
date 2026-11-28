@@ -69,6 +69,8 @@ describe('testi.ts', () => {
       'errore.globale', 'errore.azione', 'errore.vistaTitolo', 'errore.vista', 'errore.riprova', 'errore.dettagli', 'errore.ricaricaApp',
       'errore.avvioTitolo', 'errore.datiGrezzi', 'errore.copiaDettagli', 'diagnostica.offlineOff', 'sentinella.titolo',
       'sentinella.ricarica', 'sentinella.scarica',
+      // D-T5b: «Tour guidato», il nome del «?» che apre lo Spotlight Tour
+      'intestazione.aiuto',
     ]);
     // I pezzi tra i segnaposto, nell'ordine e vicini; nella 1.0 possono stare in stringhe JS (\' e \n scritti così).
     // Agli estremi il testo deve toccare un apice o un tag (uno spazio iniziale è tollerato): un testo accorciato,

@@ -5,7 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import type { Serie, Stato } from '../../src/types.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaMirror } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaMirror } from '../aiuti/dati.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 
 // ore con lo scarto di Roma: il processo di Playwright può girare in UTC, il browser è in Europe/Rome
@@ -19,9 +19,9 @@ export async function apri(page: Page, ora: string = ORA_S2, stato?: object): Pr
   await piattaformaFinta(page);
   await page.clock.install({ time: new Date(ora) });
   await page.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   if (stato) await seminaMirror(page, stato);
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

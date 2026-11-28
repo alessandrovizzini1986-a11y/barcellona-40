@@ -5,7 +5,7 @@ import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { seminaMirror } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, seminaMirror } from '../aiuti/dati.ts';
 import { piattaformaFinta, type OpzioniPiattaforma } from '../aiuti/piattaforma.ts';
 
 /** Lunedì della settimana 6 della Scheda 2 (giorno A: hack squat 3×10+10×6 + max, recupero 150 s). */
@@ -24,9 +24,9 @@ export async function apri(page: Page, o: { ora: string; stato?: object; piattaf
   if (o.fermo) await page.clock.setFixedTime(new Date(o.ora));
   else await page.clock.install({ time: new Date(o.ora) });
   await page.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   if (o.stato) await seminaMirror(page, o.stato);
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

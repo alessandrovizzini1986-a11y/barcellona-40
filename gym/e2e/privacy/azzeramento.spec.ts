@@ -3,9 +3,9 @@
    e da «Copie di sicurezza» si ripristina: le sedute tornano. serviArchivio sempre attivo (C-11). Dati solo sintetici.
    Si esegue per la prima volta in P12. */
 import { expect, test, type Page } from '@playwright/test';
-import { CHIAVI_LS, IDB } from '../../src/costanti.ts';
+import { IDB } from '../../src/costanti.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 
@@ -21,7 +21,7 @@ async function apri(page: Page): Promise<string[]> {
   page.on('dialog', (d) => { dialoghi.push(d.message()); void d.accept(); });
   await piattaformaFinta(page);
   await page.clock.install({ time: new Date(ORA) });
-  await page.addInitScript(([tut]) => { localStorage.setItem(tut, '1'); }, [CHIAVI_LS.tutorial] as const);
+  await page.addInitScript((ks) => { for (const k of ks) localStorage.setItem(k, '1'); }, CHIAVI_TOUR);
   await seminaIDB(page, iniziale());
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

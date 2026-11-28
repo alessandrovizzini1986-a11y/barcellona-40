@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import type { Meta, Stato } from '../../src/types.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaMirror } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaMirror } from '../aiuti/dati.ts';
 import { S, scenarioA, seduta, statoV3 } from '../aiuti/fixture.ts';
 import { piattaformaFinta, registroPiattaforma } from '../aiuti/piattaforma.ts';
 import { DOPO_ULTIMA, ULTIMA } from './ultima-scheda.ts';
@@ -20,9 +20,9 @@ async function apri(page: Page, ora: string, stato?: object): Promise<void> {
   await piattaformaFinta(page);
   await page.clock.install({ time: new Date(ora) });
   await page.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   if (stato) await seminaMirror(page, stato);
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

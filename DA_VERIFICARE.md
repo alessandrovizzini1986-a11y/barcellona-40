@@ -245,5 +245,19 @@ perché. Le schede del trainer (`gym/src/data/scheda-*.json`) sono estratte dall
 - **Protocolli della rampa di riscaldamento** (`PROTOCOLLI` in `gym/src/dominio/rampa.ts`): pesante 50 %×8, 70 %×4,
   85 %×2; medio 50 %×8, 75 %×3; leggero 50 %×6; 60 s fra un passo e l'altro. Sono la sintesi di fonti divulgative
   (bp-4 §7), non una prescrizione del trainer: la rampa ha sempre il badge e si può chiudere.
-- **Testo del passo 7 del tutorial** («Backup»): riscritto per il backup cifrato dalla 2.0 (il contratto lo chiedeva
-  senza dare il testo). Da rileggere.
+- **Testi dello Spotlight Tour** (`gym/src/app/tour/percorsi.ts`, D-T6): dove la missione descrive una funzione diversa
+  da quella vera, il testo dice quella vera. Differenze del tour dell'atleta: (2) il bottone si chiama «▶ Inizia
+  l'allenamento» e la seduta nasce anche al primo valore scritto o alla prima spunta; (3) «+1,25 / +2,5» sono i rapidi
+  col passo 2,5 (asta EZ −1,25 · +1,25 · +2,5, manubri −2 · +2 · +4) e «± Assistito» è il tasto «± Assist.» col
+  segmentato Assistito | Zavorra, solo sugli esercizi assistiti; (4) dei colori «IPF» solo 25/20/15 kg sono IPF, e
+  🧮 Dischi c'è solo sugli attrezzi a dischi, bilanciere o asta; (5) lo schermo resta acceso secondo ☀ Schermo (con
+  «Off» mai) e solo se il telefono ha il Wake Lock; senza recupero né seduta in corso la Focus Bar non c'è e la card
+  resta al centro, senza buco (D-T8); (6) la festa c'è per il record di carico (e di ripetizioni sulla serie MAX), non
+  per l'1RM stimato, che dà solo il badge; (7) a zero dati toccare un muscolo non mostra nulla: il testo dice «un
+  muscolo colorato»; (8) «export cifrato da condividere col trainer» sono due cose: il backup cifrato con la
+  passphrase e «📤 Pubblica per Stefano»; il briefing non è cifrato perché anonimo. Il Report non è più un passo
+  dell'atleta: lo racconta il tour del trainer. Righe misurate su Chromium coi font del container (3 a 360 px): da
+  rileggere su un iPhone vero (collaudo M).
+- **Chiavi del tour** (`tour_athlete_v2_done`, `tour_trainer_v2_done`, D-T2): i nomi li impone la missione e non hanno
+  il prefisso `gym_` delle altre chiavi, su un'origine `*.github.io` condivisa con altre app; salvagente e sentinella
+  non le copiano (sono solo «guida già vista»).

@@ -9,7 +9,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import type { BustaCifrataV1 } from '../../src/types.ts';
 import { apriBusta, serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB, seminaIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato, statoV3 } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 import { scaricato } from '../aiuti/scaricato.ts';
@@ -27,8 +27,10 @@ async function apri(page: Page, semina: object | null): Promise<string[]> {
   page.on('dialog', (d) => { dialoghi.push(d.message()); void d.accept(); });
   await piattaformaFinta(page);
   await page.clock.install({ time: new Date(ORA) });
-  await page.addInitScript(([tut, noAuto]) => { localStorage.setItem(tut, '1'); localStorage.setItem(noAuto, '1'); },
-    [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  await page.addInitScript(([tut, noAuto]) => {
+    for (const k of tut) localStorage.setItem(k, '1');
+    localStorage.setItem(noAuto, '1');
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   if (semina) await seminaIDB(page, semina);
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

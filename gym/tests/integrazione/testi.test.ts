@@ -10,7 +10,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { TESTI } from '../../src/ui/testi.ts';
 import { messaggioCifratura } from '../../src/crypto/messaggi.ts';
-import { PASSI_TUTORIAL } from '../../src/app/tutorial.ts';
+import { PERCORSO_ATLETA } from '../../src/app/tour/percorsi.ts';
 
 const GYM = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -158,7 +158,7 @@ const CATALOGO: readonly (readonly [riga: string, testo: string])[] = [
   ['3481', 'Storico di Alessandro'],
   ['3490', 'IronHorse · vista trainer'],
   ['3497', 'Allenamenti di Ale'],
-  // tutorial (INV-227): titoli e testi dei passi 1, 2, 5, 8 invariati
+  // tutorial (INV-227): sostituito dallo Spotlight Tour (D-T1), vedi ECCEZIONI
   ['3365', 'La tua scheda'],
   ['3366', 'Giorni A e B, sei settimane. La settimana in corso si calcola dalla data: la barra accesa è quella di oggi.'],
   ['3367', 'Si comincia'],
@@ -178,6 +178,9 @@ const CATALOGO: readonly (readonly [riga: string, testo: string])[] = [
   ['3418', 'Salta'], ['3419', 'Indietro'], ['3420', 'Avanti'], ['3420', 'Fine'],
 ];
 
+const A = PERCORSO_ATLETA.passi;
+const D_T1 = 'D-T1: lo Spotlight Tour sostituisce il tutorial (INV-227…229)';
+
 /** Cambi voluti (§5.5, D-23: nel riepilogo del PR), con il testo che prende il posto del vecchio ({trainer} =
  *  NOME_TRAINER, concatenato nei sorgenti). */
 const ECCEZIONI: Readonly<Record<string, { motivo: string; ora: string }>> = {
@@ -195,21 +198,38 @@ const ECCEZIONI: Readonly<Record<string, { motivo: string; ora: string }>> = {
   },
   '📤 Esporta per il trainer': { motivo: '«Pubblica per Stefano» sostituisce l\'export in chiaro (§5.3, bp-5 §6.1)', ora: '📤 Pubblica per {trainer}' },
   '🔗 Link per il trainer': { motivo: 'nome del trainer (bp-5 §6.2)', ora: '🔗 Link per {trainer}' },
+  // D-T1: lo Spotlight Tour sostituisce il tutorial; i testi nuovi si leggono dal percorso (spazi indivisibili compresi)
+  'La tua scheda': { motivo: D_T1 + ' (passo 1)', ora: A[0]!.titolo },
+  'Giorni A e B, sei settimane. La settimana in corso si calcola dalla data: la barra accesa è quella di oggi.': {
+    motivo: D_T1 + ' (passo 1)', ora: A[0]!.testo,
+  },
+  'Si comincia': { motivo: D_T1 + ' (passo 2)', ora: A[1]!.titolo },
+  'Scegli il giorno, poi spunta il riscaldamento: 8\' di aerobico e 7\' di mobilità, col timer già pronto.': {
+    motivo: D_T1 + ' (passo 2)', ora: A[1]!.testo,
+  },
+  'Le serie': { motivo: D_T1 + ' (passo 3)', ora: A[2]!.titolo },
   'Carico e ripetizioni sono già compilati col target della settimana. Cambiali coi tasti + e −: si salva da solo.': {
-    motivo: 'passo 3 del tutorial: tastierino al posto degli stepper (bp-3 §13.3)',
-    ora: 'Carico e ripetizioni sono già compilati col target della settimana. Toccali per cambiarli col tastierino: «Conferma & Recupera» salva, spunta la serie e fa partire il recupero.',
+    motivo: D_T1 + ' (passo 3)', ora: A[2]!.testo,
   },
+  'Esercizi speciali': { motivo: D_T1 + ' (passo 4)', ora: A[3]!.titolo },
+  'Serie a MAX: scrivi le ripetizioni fatte, decidono i carichi della settimana dopo. Superset ⇄: i due esercizi di fila, il recupero parte dopo il secondo.': {
+    motivo: D_T1 + ' (passo 4)', ora: A[3]!.testo,
+  },
+  'Il recupero': { motivo: D_T1 + ' (passo 5)', ora: A[4]!.titolo },
   'Spunta la serie e il timer parte da solo. La ✕ sulla barra lo chiude se vuoi ripartire subito.': {
-    motivo: 'passo 4 del tutorial: Focus Bar (bp-3 §13.3)',
-    ora: 'Spunta la serie e il recupero parte da solo: lo vedi nella barra in basso, con la prossima serie. La ✕ lo chiude se vuoi ripartire subito.',
+    motivo: D_T1 + ' (passo 5)', ora: A[4]!.testo,
   },
+  'Storico e grafici': { motivo: D_T1 + ' (passo 7)', ora: A[6]!.titolo },
   'Volume, costanza, progressione per esercizio e radar dei gruppi muscolari. Tutto si aggiorna da solo.': {
-    motivo: 'passo 6 del tutorial: mappa dei muscoli (bp-3 §13.3)',
-    ora: 'Volume, costanza, progressione per esercizio e mappa dei muscoli allenati. Tutto si aggiorna da solo.',
+    motivo: D_T1 + ' (passo 7)', ora: A[6]!.testo,
   },
   'Il browser può cancellare i dati del sito: esporta il JSON ogni tanto e li rimetti a posto con Importa.': {
-    motivo: 'passo 7 del tutorial: backup cifrato (§5.5, bp-5 §7.1)',
-    ora: 'Il browser può cancellare i dati del sito: esporta ogni tanto un backup, meglio cifrato con la tua passphrase, e lo rimetti a posto con Importa.',
+    motivo: D_T1 + ' (passo 8)', ora: A[7]!.testo,
+  },
+  // il Report esce dal tour dell'atleta (l'ultimo passo è il backup): lo racconta il tour del trainer, passo 5
+  'Report per il trainer': { motivo: D_T1 + ': il Report passa al tour del trainer', ora: A[7]!.titolo },
+  'Scegli il periodo o un singolo allenamento, poi Salva PDF e mandaglielo. Il resoconto lo scrivi nella tab Scheda.': {
+    motivo: D_T1 + ': il Report passa al tour del trainer', ora: A[7]!.testo,
   },
 };
 
@@ -262,8 +282,9 @@ describe('C-22, C-39: testi copiati e testi con una sola fonte', () => {
     }
   });
 
-  it('il tutorial ha 8 passi con i titoli della 1.0 (INV-227)', () => {
-    expect(PASSI_TUTORIAL.map((p) => p.titolo)).toEqual(['La tua scheda', 'Si comincia', 'Le serie', 'Il recupero',
-      'Esercizi speciali', 'Storico e grafici', 'Backup', 'Report per il trainer']);
+  it('lo Spotlight Tour dell\'atleta ha 8 passi coi titoli di D-T6 (D-T1: sostituisce INV-227)', () => {
+    expect(PERCORSO_ATLETA.passi.map((p) => p.titolo)).toEqual(['Benvenuto in IronHorse 2.0', 'Avvio seduta, zero fantasmi',
+      'Il tastierino da sala', 'Rampa e dischi', 'Focus Bar e schermo acceso', 'Live PR e la volta scorsa',
+      'Storico e mappa dei muscoli', 'Backup blindato e Briefing AI']);
   });
 });

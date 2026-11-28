@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { seminaMirror } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, seminaMirror } from '../aiuti/dati.ts';
 import { S, seduta, statoV3 } from '../aiuti/fixture.ts';
 import { impostaVisibilita, piattaformaFinta, registroPiattaforma } from '../aiuti/piattaforma.ts';
 
@@ -21,9 +21,9 @@ async function apri(page: Page, o: { ora?: Date; stato?: object } = {}): Promise
   await piattaformaFinta(page);
   await page.clock.install({ time: o.ora ?? ORA_S2 });
   await page.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   if (o.stato) await seminaMirror(page, o.stato);
   await page.goto('./');
   await expect(page.locator('#workoutList')).toBeVisible();

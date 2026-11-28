@@ -44,6 +44,7 @@ const TOKEN_FORGE = [
   'ombra-l1', 'ombra-l3', 'bordo-attivo', 'bordo-attivo-ui', 'canvas-testata', 'font', 't-micro', 't-piccolo', 't-corpo',
   't-titolo', 't-sezione', 't-kpi', 't-serie', 't-display', 't-timer', 'p-medio', 'p-semi', 'p-forte', 'p-pieno', 'p-nero',
   'dur-tocco', 'dur-rapida', 'dur-media', 'dur-foglio', 'dur-anello', 'ease-esce', 'ease-molla', 'premuto',
+  'velo-tour',   // D-T7, Spotlight Tour
 ];
 
 describe('token.css (nomi di bp-3 §3.2 + C-27 + token nuovi di Forge, valori Forge)', () => {

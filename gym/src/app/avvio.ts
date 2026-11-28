@@ -1,7 +1,7 @@
 /* Avvio del proprietario (contratto §4.2, adatta INV-013; INV-014, INV-205, INV-215, INV-228, INV-242; C-29, C-35).
    L'ordine è quello di §4.2: archivio (migrazione, bonifica, mirror di bp-1 §11) → diagnostica e segreti → Servizi
    (dominio, Contesto vivo, viste) → ascolto degli eventi → intestazione e SOLO la vista Allenamento → toast d'avvio →
-   ripristino automatico dal sito → contesto vivo, ciclo di vita, timer, GPS silenzioso, tutorial, service worker.
+   ripristino automatico dal sito → contesto vivo, ciclo di vita, timer, GPS silenzioso, Spotlight Tour, service worker.
    L'avvio non scrive nulla oltre a ciò che fa apriArchivio: il GPS silenzioso non scrive (C-35), il disegno nemmeno
    (C-30). data-ih-avvio = 'ok' lo mette avviaProtetto (main.ts) quando questa promessa si risolve. */
 import type { VoceDiagnostica } from '../types.ts';
@@ -19,7 +19,9 @@ import { delega } from '../ui/dom.ts';
 import { confermaPiano } from '../ui/dati/fogli.ts';
 import { testo } from '../ui/testi.ts';
 import { VERSIONE, VERSIONE_APP, creaServizi, perId, type ServiziApp } from './servizi.ts';
-import { creaTutorial } from './tutorial.ts';
+import { creaTour } from './tour/motore.ts';
+import { puoPartireAtleta, tourDaVedere } from './tour/partenza.ts';
+import { PERCORSO_ATLETA } from './tour/percorsi.ts';
 
 /** bp-1 §11.1: toast dopo una riconciliazione col mirror riscritto dalla 1.0 (il catalogo di ui/testi.ts non l'ha). */
 export const TESTO_RICONCILIATE = 'Recuperate {n} sedute dalla versione precedente dell\'app';
@@ -94,12 +96,17 @@ export async function avviaProprietario(): Promise<void> {
   registraCicloVita(s.cicloVita, doc, win, Date.now);
   s.motore.riconcilia();                                           // INV-120; un timer di oltre 12 h si scarta (C-13)
   if (s.archivio.stato.pref.geo === true) s.luogo.rileva(false);   // INV-215, senza scritture (C-35)
+  // Spotlight Tour (D-T1…D-T5): «?» lo apre sempre; da solo una volta, dopo 900 ms, solo se valgono le condizioni di D-T4
+  // (rilette allo scadere, tutte in sola lettura) e se l'avvio non ha un toast d'avviso da far leggere (copia di
+  // sicurezza, sedute riconciliate: il velo lo coprirebbe; CRITICA M3): ci riprova al prossimo avvio.
   // chiudi() svuota l'host: mai un ripiego su body, che cancellerebbe l'app (#tutHost è in index.html, §5.3)
-  const tutorial = creaTutorial(s, perId(doc, 'tutHost'), storage);
+  const tour = creaTour(s, perId(doc, 'tutHost'), { storage });
   const testata = doc.getElementById('testata');
-  if (testata) delega(testata, 'click', (a) => { if (a === 'aiuto') tutorial.apri(); });
-  if ((tenta('avvio', () => storage?.getItem(CHIAVI_LS.tutorial) ?? null) ?? null) === null) {
-    win.setTimeout(() => { tutorial.apri(); }, COSTANTI.tutorial.avvioMs);                 // INV-228
+  if (testata) delega(testata, 'click', (a) => { if (a === 'aiuto') tour.apri(PERCORSO_ATLETA, 'aiuto'); });
+  if (tourDaVedere(storage, CHIAVI_LS.tourAtleta) && !rapporto.daCopiaDiSicurezza && rapporto.riconciliate === 0) {
+    win.setTimeout(() => {
+      if (tourDaVedere(storage, CHIAVI_LS.tourAtleta) && puoPartireAtleta(s, doc)) tour.apri(PERCORSO_ATLETA, 'auto');
+    }, COSTANTI.tutorial.avvioMs);                                                       // D-T4 (era INV-228)
   }
   const base = import.meta.env.BASE_URL;
   const reg = registraSW({ base, firmaPagina: firmaDocumento(doc, base), aggiornamento: s.aggiornamento });   // INV-242

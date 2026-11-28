@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
+import { CHIAVI_TOUR } from '../aiuti/dati.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
 import { impostaVisibilita, piattaformaFinta, registroPiattaforma } from '../aiuti/piattaforma.ts';
 
@@ -24,10 +25,10 @@ async function apri(page: Page, o: { url?: string; modalita?: 'seduta' | 'timer'
   });
   await page.clock.install({ time: ORA });
   await page.addInitScript(([tut, noAuto, schermo, m]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
     if (m) localStorage.setItem(schermo, m);
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto, CHIAVI_LS.schermo, o.modalita ?? ''] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto, CHIAVI_LS.schermo, o.modalita ?? ''] as const);
   await page.goto(o.url ?? './');
 }
 const wl = async (page: Page) => (await registroPiattaforma(page)).wakeLock;

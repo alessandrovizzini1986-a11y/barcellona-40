@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import type { BustaCifrataV1, Sessione } from '../../src/types.ts';
 import { CHIAVE_PROVA, apriBusta, serviArchivio } from '../aiuti/busta-node.ts';
-import { seminaIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta, registroPiattaforma } from '../aiuti/piattaforma.ts';
 import { scaricato } from '../aiuti/scaricato.ts';
@@ -27,8 +27,10 @@ function datiSeminati(): object {
 async function apri(page: Page, segreti: object | undefined, o: { share?: boolean } = {}): Promise<void> {
   await piattaformaFinta(page, o);
   await page.clock.install({ time: new Date(ORA) });
-  await page.addInitScript(([tut, noAuto]) => { localStorage.setItem(tut, '1'); localStorage.setItem(noAuto, '1'); },
-    [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  await page.addInitScript(([tut, noAuto]) => {
+    for (const k of tut) localStorage.setItem(k, '1');
+    localStorage.setItem(noAuto, '1');
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   await seminaIDB(page, datiSeminati(), undefined, segreti);
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

@@ -7,7 +7,7 @@ import type { Locator, Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import type { BustaCifrataV1, Meta, SchedaDef } from '../../src/types.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
-import { seminaIDB, seminaMirror } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, seminaIDB, seminaMirror } from '../aiuti/dati.ts';
 import { piattaformaFinta, type OpzioniPiattaforma } from '../aiuti/piattaforma.ts';
 
 const DATI = new URL('../../src/data/', import.meta.url);
@@ -33,7 +33,7 @@ export interface OpzioniApri {
   idb?: { stato: object; meta?: Partial<Meta>; segreti?: object };
   /** Ciò che risponde storico.enc.json (predefinito 404). */
   archivio?: BustaCifrataV1 | { status: number } | 'offline';
-  /** false = primo avvio: gym_tut_v1 non c'è e il tutorial parte da solo. */
+  /** false = primo avvio: nessuna chiave del tour (CHIAVI_TOUR, nemmeno gym_tut_v1) e il tour parte da solo. */
   tutorialVisto?: boolean;
   /** false = il ripristino automatico dal sito è ammesso (gym_noauto assente). */
   noAuto?: boolean;
@@ -48,9 +48,9 @@ export async function apri(page: Page, o: OpzioniApri = {}): Promise<void> {
   await piattaformaFinta(page, o.piattaforma);
   if (!o.senzaOrologio) await page.clock.install({ time: new Date(o.ora ?? '2026-11-16T18:00:00+01:00') });
   await page.addInitScript(([tut, noAuto, vistoTut, conNoAuto]) => {
-    if (vistoTut) localStorage.setItem(tut, '1');
+    if (vistoTut) for (const k of tut) localStorage.setItem(k, '1');
     if (conNoAuto) localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto, o.tutorialVisto !== false, o.noAuto !== false] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto, o.tutorialVisto !== false, o.noAuto !== false] as const);
   if (o.idb) await seminaIDB(page, o.idb.stato, o.idb.meta, o.idb.segreti);
   if (o.mirror) await seminaMirror(page, o.mirror);
   await page.goto(o.dopo ?? './');

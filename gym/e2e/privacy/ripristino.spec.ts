@@ -7,9 +7,8 @@
    fixture (qui il dominio non gira: il catalogo passa da import.meta.glob di Vite). */
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
-import { leggiIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, leggiIDB } from '../aiuti/dati.ts';
 import { S, seduta } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 
@@ -35,7 +34,7 @@ function archivio(): object {
 async function apriVuoto(page: Page): Promise<void> {
   await piattaformaFinta(page);
   await page.clock.install({ time: new Date(ORA) });
-  await page.addInitScript(([tut]) => { localStorage.setItem(tut, '1'); }, [CHIAVI_LS.tutorial] as const);
+  await page.addInitScript((ks) => { for (const k of ks) localStorage.setItem(k, '1'); }, CHIAVI_TOUR);
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.evaluate(() => { (window as unknown as { __senzaReload: boolean }).__senzaReload = true; });

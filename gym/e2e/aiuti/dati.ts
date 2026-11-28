@@ -3,6 +3,10 @@ import type { Page } from '@playwright/test';
 import { CHIAVI_LS, IDB } from '../../src/costanti.ts';
 import type { Meta } from '../../src/types.ts';
 
+/** Le chiavi di «guida già vista» (D-T1, D-T2): gym_tut_v1 della 1.0 e quelle dello Spotlight Tour, atleta e trainer.
+ *  Scritte a '1' prima di aprire l'app, il tour non parte da solo negli E2E che non lo riguardano. */
+export const CHIAVI_TOUR = [CHIAVI_LS.tutorial, CHIAVI_LS.tourAtleta, CHIAVI_LS.tourTrainer] as const;
+
 const GUARDIA = 'ih-e2e-mirror-seminato';
 
 /** Prima navigazione: scrive gym_v1 (formato 1.0) una sola volta per scheda del browser (guardia in sessionStorage),

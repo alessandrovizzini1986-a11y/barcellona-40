@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
+import { CHIAVI_TOUR } from '../aiuti/dati.ts';
 import { serviArchivio } from '../aiuti/busta-node.ts';
 
 const PORTA = 4177;
@@ -33,9 +34,9 @@ test.beforeEach(async ({ context }) => {
   await fetch(ORIGINE + '/__ih/azzera');
   await serviArchivio(context, { status: 404 });
   await context.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
 });
 
 const variante = async (v: 'A' | 'B' | 'T' | 'V1'): Promise<void> => { await fetch(ORIGINE + '/__ih/variante?v=' + v); };

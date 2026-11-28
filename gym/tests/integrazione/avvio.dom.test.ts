@@ -1,7 +1,7 @@
 // Avvio del proprietario (contratto §4.2; INV-013, INV-014, INV-215, INV-228; C-30, C-35): con IndexedDB finto
 // (fake-indexeddb, nuovo per test) e il mirror della 1.0 seminato. Si disegna solo la vista Allenamento; giorno del
-// boot; toast di ripresa dopo 700 ms; nessuna scrittura dopo apriArchivio (nemmeno col GPS silenzioso); tutorial dopo
-// 900 ms al primo avvio e con «?»; data-ih-avvio = 'ok'; la versione del SW in diagnostica. Più toastAvvio e
+// boot; toast di ripresa dopo 700 ms; nessuna scrittura dopo apriArchivio (nemmeno col GPS silenzioso); tour dopo
+// 900 ms al primo avvio (D-T4) e con «?»; data-ih-avvio = 'ok'; la versione del SW in diagnostica. Più toastAvvio e
 // ripristinoAutomatico su servizi finti.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -52,6 +52,7 @@ describe('§4.2: avvio del proprietario', () => {
   it('solo la vista Allenamento, il giorno della seduta di oggi, il toast di ripresa dopo 700 ms (INV-014)', async () => {
     localStorage.setItem(CHIAVI_LS.dati, mirror());
     localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
     await avviaProprietario();
     expect(document.querySelector('#workoutList article.ex')).not.toBeNull();
     expect(document.querySelector('#planList')).toBeNull();               // §4.6: le altre al primo mostra
@@ -68,6 +69,7 @@ describe('§4.2: avvio del proprietario', () => {
       pref: { geo: true }, luoghi: [{ id: 'l1', nome: 'Palestra Prova 1', lat: 45.07, lng: 7.68 }],
     }));
     localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
     await avviaProprietario();
     const dopoAvvio = localStorage.getItem(CHIAVI_LS.dati);
     expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);              // INV-215
@@ -79,21 +81,55 @@ describe('§4.2: avvio del proprietario', () => {
     expect(mir.sessioni.every((x) => x.luogoId === undefined)).toBe(true);           // il silenzioso non scrive
   });
 
-  it('primo avvio: il tutorial parte da solo dopo 900 ms (INV-228); «?» lo riapre', async () => {
+  it('primo avvio: il tour atleta parte da solo dopo 900 ms (D-T4); Salta segna tour_athlete_v2_done e gym_tut_v1 (D-T2); «?» lo riapre', async () => {
     await avviaProprietario();
     expect(document.querySelector('#tutHost .tut')).toBeNull();
-    await vi.waitFor(() => { expect(document.querySelector('#tutHost .tut')).not.toBeNull(); }, { timeout: 2500 });
-    expect(document.querySelector('#tutHost .tut .n')?.textContent).toBe('1 / 8');
+    await vi.waitFor(() => { expect(document.querySelector('#tutHost .tut.pronto')).not.toBeNull(); }, { timeout: 3000 });
+    expect(document.querySelector('#tutHost .tut-n')?.textContent).toBe('1 / 8');
     (document.querySelector('[data-a="tut-salta"]') as HTMLElement).click();
+    expect(localStorage.getItem(CHIAVI_LS.tourAtleta)).toBe('1');
     expect(localStorage.getItem(CHIAVI_LS.tutorial)).toBe('1');
-    expect(document.querySelector('#tutHost .tut')).toBeNull();
+    expect(document.querySelector('#tutHost')?.childElementCount).toBe(0);
     (document.querySelector('#btnHelp') as HTMLElement).click();
-    await vi.waitFor(() => { expect(document.querySelector('#tutHost .tut')).not.toBeNull(); }, { timeout: 1500 });
+    await vi.waitFor(() => { expect(document.querySelector('#tutHost .tut.pronto')).not.toBeNull(); }, { timeout: 3000 });
+    (document.querySelector('[data-a="tut-salta"]') as HTMLElement).click();
+    expect(document.querySelector('#tutHost')?.childElementCount).toBe(0);
+  });
+
+  it('D-T2: gym_tut_v1 della 1.0 da solo non decide più niente, il tour parte lo stesso; tour_athlete_v2_done sì', async () => {
+    localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    await avviaProprietario();
+    await vi.waitFor(() => { expect(document.querySelector('#tutHost .tut.pronto')).not.toBeNull(); }, { timeout: 3000 });
+    (document.querySelector('[data-a="tut-salta"]') as HTMLElement).click();
+    montaGuscio();
+    await avviaProprietario();
+    await new Promise((ok) => { setTimeout(ok, 1500); });
+    expect(document.querySelector('#tutHost .tut')).toBeNull();
+  });
+
+  it('D-T4: con una seduta in corso con serie spuntate il tour non parte da solo', async () => {
+    localStorage.setItem(CHIAVI_LS.dati, mirror());
+    await avviaProprietario();
+    await new Promise((ok) => { setTimeout(ok, 1500); });
+    expect(document.querySelector('#tutHost .tut')).toBeNull();
+    expect(localStorage.getItem(CHIAVI_LS.tourAtleta)).toBeNull();
+  });
+
+  it('CRITICA M3: col toast «copia di sicurezza» il tour non parte da solo (il velo lo coprirebbe): riprova al prossimo avvio', async () => {
+    localStorage.setItem(CHIAVI_LS.dati, '{rotto');
+    localStorage.setItem(CHIAVI_LS.bak, JSON.stringify(statoV3([seduta({ id: '2026-11-12-a', data: '2026-11-12', scheda: 2,
+      settimana: 5, giorno: 'B', esercizi: { 'dip-assistiti': [S(-35, 6)] } })])));
+    await avviaProprietario();
+    await vi.waitFor(() => { expect(toastMostrati()).toContain(testo('avvio.copiaSicurezza')); }, { timeout: 2000 });
+    await new Promise((ok) => { setTimeout(ok, 600); });
+    expect(document.querySelector('#tutHost .tut')).toBeNull();
+    expect(localStorage.getItem(CHIAVI_LS.tourAtleta)).toBeNull();
   });
 
   it('diagnostica: dopo la registrazione del SW la riga è «IronHorse 2.0 · <versione SW>», col nome una volta sola', async () => {
     vi.mocked(versioneSW).mockResolvedValueOnce('ab12cd34');
     localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
     await avviaProprietario();
     await vi.waitFor(() => {
       expect(testoDiagnostica({ ua: 'prova', standalone: false, modalita: 'idb' }).split('\n')[0]).toBe('IronHorse 2.0 · ab12cd34');
@@ -102,6 +138,7 @@ describe('§4.2: avvio del proprietario', () => {
 
   it('con avviaProtetto (main.ts): data-ih-avvio = ok; un errore prima del disegno → «errore» e schermata', async () => {
     localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
     await avviaProtetto(avviaProprietario, { schermataErrore: () => undefined });
     expect(document.documentElement.dataset['ihAvvio']).toBe('ok');
     document.getElementById('testata')?.remove();                          // un host che manca: l'avvio si ferma
@@ -150,6 +187,7 @@ describe('bp-5 §8.3: «Copia dettagli» della schermata «IronHorse non è part
   async function copiaDettagli(writeText: ((t: string) => Promise<void>) | null): Promise<HTMLElement> {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: writeText ? { writeText } : undefined });
     localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
     document.getElementById('testata')?.remove();
     vi.resetModules();
     await import('../../src/main.ts');

@@ -1,41 +1,59 @@
-/* IronHorse 2.0 · tutorial e host di index.html senza un altro proprietario (contratto §5.3, C-19; P12).
-   Porting di r.439–459 e r.462–467 della 1.0 coi token (bp-3 §3.8): niente colori scritti a mano, livelli dai token.
-   - .tut (#tutHost): velo bucato, anello pulsante, riquadro coi bottoni (≥ 44 px, D-25 voce 239).
+/* IronHorse 2.0 · Spotlight Tour e host di index.html senza un altro proprietario (contratto §5.3, C-19; P12; D-T1, D-T7).
+   - .tut (#tutHost): la radice è lo scudo trasparente a tutto schermo che ferma ogni tocco, anche nel buco (D-T8); sopra,
+     il velo --velo-tour bucato dal motore con clip-path: path(evenodd, …), l'anello ambra col bagliore e la card di vetro
+     Forge coi bottoni da 44 px. Si animano solo opacity e transform (SPEC Forge §5); «riduci movimento» spegne tutto
+     (base.css). -webkit-backdrop-filter prima di backdrop-filter (D-P14-2), animation sempre col nome (D-P14-3).
+     In orizzontale (altezza ≤ 500 px) la card si fa larga e bassa, coi bottoni a destra: così anche i bersagli piccoli
+     restano scoperti (CRITICA G3).
    - #annunci: regione aria-live per i lettori di schermo, nascosta alla vista (non con [hidden], che la zittirebbe).
    - .tbanner (#tbanner, vista trainer, INV-189) e la schermata d'errore dell'avvio (.avvio-errore, bp-5 §8.3). */
 
-.tut{position:fixed;inset:0;z-index:var(--z-tut);pointer-events:none}
-.tut .veil{position:absolute;inset:0;pointer-events:auto;background:color-mix(in srgb,var(--e0) 86%,transparent);
-  transition:clip-path .45s var(--ease)}
-.tut .ringlight{position:absolute;border-radius:16px;border:2px solid var(--acc);pointer-events:none;
-  box-shadow:0 0 30px color-mix(in srgb,var(--acc) 35%,transparent);
-  transition:all .45s var(--ease)}
-/* l'alone che pulsa (P14, SPEC §5: solo opacità). Prima lo spread di box-shadow passava da 4 a 14 px svanendo, con un
-   ridisegno a ogni fotogramma; una scala non va bene, perché sui riquadri larghi e bassi allargherebbe solo i lati.
-   Ora due anelli fermi, concentrici e uguali su tutti i lati: quello interno (0–4 px fuori dal bordo, lo stato di
-   partenza di prima) svanisce, quello esterno (4–14 px, la fascia che lo spread spazzava) si accende e si spegne
-   subito dopo, così l'alone si allarga e svanisce come prima. Con «riduci movimento» resta fermo l'anello interno. */
-.tut .ringlight::before,.tut .ringlight::after{content:'';position:absolute;
-  border:solid color-mix(in srgb,var(--acc) 18%,transparent)}
-.tut .ringlight::after{inset:-6px;border-width:4px;border-radius:20px;animation:tutpulse 2.2s ease-out infinite}
-.tut .ringlight::before{inset:-16px;border-width:10px;border-radius:30px;opacity:0;
-  animation:tutpulse2 2.2s ease-out infinite}
-@keyframes tutpulse{0%{opacity:1}70%,100%{opacity:0}}
-@keyframes tutpulse2{0%{opacity:0}25%{opacity:.4}70%,100%{opacity:0}}
-.tut .box{position:absolute;left:14px;right:14px;max-width:632px;margin:0 auto;pointer-events:auto;
-  background:var(--e4);border:1px solid var(--linea-2);border-radius:20px;padding:17px 18px;
-  box-shadow:0 18px 40px -18px color-mix(in srgb,black 80%,transparent);
-  transition:top .45s var(--ease),bottom .45s var(--ease)}
-.tut .box .n{font-size:10.5px;font-weight:900;letter-spacing:.18em;color:var(--acc);text-transform:uppercase}
-.tut .box h4{font-size:18px;font-weight:900;letter-spacing:-.02em;margin-top:5px;color:var(--testo)}
-.tut .box p{font-size:13.5px;color:var(--testo-2);margin-top:6px;line-height:1.5}
-.tut .nav{display:flex;gap:9px;margin-top:15px;align-items:center}
-.tut .nav .skip{min-height:var(--tocco);min-width:var(--tocco);font-size:12px;font-weight:800;color:var(--testo-3);
-  padding:0 6px;margin-right:auto}
-.tut .nav button.b{min-height:var(--tocco);padding:0 17px;border-radius:13px;border:1px solid var(--linea-2);
-  background:var(--tasto);font-weight:900;font-size:14px;color:var(--testo)}
-.tut .nav button.b.pri{background:var(--acc);border-color:transparent;color:var(--inchiostro)}
-.tut .nav button.b:disabled{color:var(--testo-off);background:var(--e2)}
+.tut{position:fixed;inset:0;z-index:var(--z-tut);touch-action:none;-webkit-tap-highlight-color:transparent;
+  animation:tut-appare var(--dur-media) var(--ease) both}
+.tut-zona{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);
+  visibility:hidden;pointer-events:none}
+.tut-velo{position:absolute;inset:0;background:var(--velo-tour);pointer-events:none}
+.tut-anello{position:absolute;left:0;top:0;border:2px solid var(--ambra);border-radius:var(--r2);box-shadow:var(--glow-ambra);
+  pointer-events:none;opacity:0;transition:opacity var(--dur-media) var(--ease)}
+.tut-anello::after{content:'';position:absolute;inset:-7px;border:4px solid color-mix(in srgb,var(--ambra) 24%,transparent);
+  border-radius:calc(var(--r2) + 7px);opacity:0;animation:tut-alone 2.2s var(--ease) 1s infinite}
+.tut.pronto .tut-anello{opacity:1}
+.tut-posto{position:absolute;top:0;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+  pointer-events:none}
+.tut-card{max-width:440px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 14px 12px;
+  border-radius:var(--r);border:1px solid var(--bordo-attivo);background:color-mix(in srgb,var(--e4) 88%,transparent);
+  box-shadow:var(--ombra-l3);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
+  opacity:0;pointer-events:none;transition:opacity var(--dur-rapida) var(--ease-esce)}
+.tut-card:focus{outline:none}
+.tut.pronto .tut-card{opacity:1;pointer-events:auto;animation:tut-entra var(--dur-media) var(--ease) both}
+.tut-testa{display:flex;align-items:center;gap:10px;min-height:28px}
+.tut-icona{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r3);font-size:16px;line-height:1;
+  background:color-mix(in srgb,var(--ambra) 14%,transparent);border:1px solid var(--bordo-attivo)}
+.tut-n{font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.18em;color:var(--acc);font-variant-numeric:tabular-nums}
+.tut-salta{margin:-8px -8px -8px auto;min-width:var(--tocco);min-height:var(--tocco);padding:0 10px;border-radius:var(--r3);
+  font-size:13px;font-weight:var(--p-pieno);color:var(--testo-2)}
+.tut-titolo{margin-top:6px;font-size:var(--t-titolo);font-weight:var(--p-pieno);letter-spacing:-.01em;line-height:1.25;color:var(--testo)}
+.tut-testo{margin-top:4px;font-size:13.5px;line-height:1.45;color:var(--testo-2)}
+.tut-nav{display:flex;gap:8px;margin-top:10px}
+.tut-b{min-height:var(--tocco);padding:0 16px;border-radius:var(--r2);white-space:nowrap;font-size:var(--t-corpo);font-weight:var(--p-pieno);
+  border:1px solid var(--linea-2);background:var(--tasto);color:var(--testo)}
+.tut-b.pri{flex:1;border-color:transparent;background:var(--grad-ambra);color:var(--inchiostro);box-shadow:var(--glow-ambra)}
+.tut-b:disabled{background:var(--e2);color:var(--testo-off);box-shadow:none}
+.tut-b:active,.tut-salta:active{transform:scale(var(--premuto));transition:transform var(--dur-tocco) var(--ease)}
+/* l'annuncio del passo sta DENTRO il dialog (con aria-modal quello che sta fuori può essere ignorato), fuori dalla vista */
+.tut-annuncio{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);
+  white-space:nowrap;border:0}
+@media (max-width:340px){.tut-b{padding:0 12px;font-size:14px}}
+@media (max-height:500px){
+  .tut-card{max-width:720px;padding:8px 14px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
+  .tut-testa,.tut-titolo,.tut-testo{grid-column:1}
+  .tut-titolo{margin-top:4px;font-size:16px}
+  .tut-nav{grid-column:2;grid-row:1 / span 3;flex-direction:column;margin-top:0}
+}
+@media (prefers-reduced-transparency:reduce){.tut .tut-card{background:var(--e4)}}
+@keyframes tut-appare{from{opacity:0}}
+@keyframes tut-entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes tut-alone{0%{opacity:.9}70%,100%{opacity:0}}
 
 /* regione degli annunci (bp-3 §12 punto 6): fuori dalla vista, ma letta */
 #annunci{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);

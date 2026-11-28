@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, serviArchivio } from '../aiuti/busta-node.ts';
-import { seminaIDB } from '../aiuti/dati.ts';
+import { CHIAVI_TOUR, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 
@@ -20,12 +20,12 @@ test('E-PQ-11: nessuna violazione della CSP, nessuna richiesta fuori origine', a
   await piattaformaFinta(page);
   await page.clock.install({ time: new Date('2026-11-16T18:00:00') });
   await page.addInitScript(([tut, noAuto]) => {
-    localStorage.setItem(tut, '1');
+    for (const k of tut) localStorage.setItem(k, '1');
     localStorage.setItem(noAuto, '1');
     const w = window as unknown as { __csp: string[] };
     w.__csp = [];
     document.addEventListener('securitypolicyviolation', (e) => { w.__csp.push(e.violatedDirective + ' ' + e.blockedURI); });
-  }, [CHIAVI_LS.tutorial, CHIAVI_LS.noAuto] as const);
+  }, [CHIAVI_TOUR, CHIAVI_LS.noAuto] as const);
   await seminaIDB(page, stato([
     seduta({ id: '2026-11-03-c1', data: '2026-11-03', settimana: 4, giorno: 'A', scheda: 2, esercizi: { 'hack-squat': [S(17.5, 6)] } }),
   ]), undefined, { chiaveTrainer: CHIAVE_PROVA });

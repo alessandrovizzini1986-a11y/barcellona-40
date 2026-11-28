@@ -106,5 +106,5 @@ ogni versione che tocca timer, schermo, condivisione o vista trainer; annotare v
 `src/types.ts` (tipi condivisi, non si modifica), `src/costanti.ts`, `src/catalogo/` e `src/data/` (le schede),
 `src/persistenza/` (Archivio, IndexedDB, mirror `gym_v1`), `src/dominio/` (puro), `src/crypto/` e `src/condivisione/`,
 `src/pwa/`, `src/sw/`, `src/timer/`, `src/schermo/`, `src/feedback/`, `src/ui/` (viste e stile), `src/app/` e
-`src/main.ts` (composizione: servizi, avvio, contesto vivo, vista trainer, tutorial). Test Vitest in `tests/<area>/`,
+`src/main.ts` (composizione: servizi, avvio, contesto vivo, vista trainer, tour guidato in `src/app/tour/`). Test Vitest in `tests/<area>/`,
 E2E in `e2e/<area>/`.
