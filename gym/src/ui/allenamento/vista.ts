@@ -4,13 +4,16 @@
      volta: i ridisegni rifanno i blocchi, così le note non perdono il fuoco (INV-107).
    - aggiorna(motivo): per le digitazioni e i piccoli interruttori riscrive solo testi, zone [data-z] e KPI senza
      innerHTML della lista (il cassetto resta sul suo bottone, §4.3); se la struttura è cambiata → false (ridisegno).
-   - Un solo delega per host (#view-workout e #focusHost); ogni azione che scrive passa da s.esegui (C-03). */
+   - Un solo delega per host e per tipo d'evento (#view-workout e #focusHost); ogni azione che scrive passa da s.esegui
+     (C-03). Gli interruttori del personal trainer passano da `change` (decisione 2 di P14).
+   - Presentazione «Tactical Dark Forge» (SPEC §4.1, §4.4): arco e percentuale dell'hero animati, medaglia NEW PR che
+     non rifà l'ingresso a ogni cifra. Solo aspetto: nessuna scrittura, testi e attributi letti dai test invariati. */
 import type { MotivoRidisegno, Rir, Servizi, Vista } from '../../types.ts';
 import { secondiRT, testoMSS } from '../../dominio/rt.ts';
 import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
 import { azioni, spuntaSerie } from './azioni.ts';
-import { ambienteDi, cardEsercizio, listaHtml } from './card.ts';
+import { ambienteDi, cardEsercizio, listaHtml, type Ambiente } from './card.ts';
 import { apriFocus, chiudiFocus, disegnaFocus, focusHtml, focusVai, modelloFocus } from './focus.ts';
 import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
@@ -37,11 +40,48 @@ export function chipHtml(chip: readonly ModelloChip[]): string {
     '" aria-pressed="' + String(c.on) + '">' + esc(c.id) + '<small>' + esc(c.nome) + '</small></button>').join('');
 }
 
+/** Gli elementi da `nodo` in su fino a `radice` esclusa, dal più esterno; [] se `nodo` manca. */
+function catena(nodo: Element | null, radice: Node): Element[] {
+  const c: Element[] = [];
+  for (let x = nodo; x && x !== radice; x = x.parentElement) c.unshift(x);
+  return c;
+}
+
+/** Scrive `h` in `el` come innerHTML, ma la <label class="fx-pt">, se c'è prima e dopo allo stesso posto con lo stesso
+ *  data-a, resta lo stesso nodo, e con lei i suoi antenati dentro `el`: a ogni livello si copiano gli attributi nuovi e
+ *  i fratelli si riscrivono attorno; dell'input cambia solo checked. Così lo .sw è quello di prima e il pallino scorre
+ *  con la sua transizione (SPEC §7), e il fuoco della tastiera resta sull'input (decisione 2). */
+function scriviTenendoInterruttore(el: Element, h: string): void {
+  const t = el.ownerDocument.createElement('template');
+  t.innerHTML = h;
+  const vecchia = $('label.fx-pt', el), nuova = $('label.fx-pt', t.content);
+  const vi = vecchia ? $<HTMLInputElement>('input[data-a]', vecchia) : null;
+  const ni = nuova ? $<HTMLInputElement>('input[data-a]', nuova) : null;
+  const cv = catena(vecchia, el), cn = catena(nuova, t.content);
+  if (!vi || !ni || vi.dataset['a'] !== ni.dataset['a'] || cv.length !== cn.length || cv.some((x, k) => x.tagName !== cn[k]?.tagName)) {
+    el.innerHTML = h;
+    return;
+  }
+  cv.forEach((v, k) => {
+    const n = cn[k];
+    if (!n) return;
+    for (const a of [...v.attributes]) if (!n.hasAttribute(a.name)) v.removeAttribute(a.name);
+    for (const a of [...n.attributes]) if (v.getAttribute(a.name) !== a.value) v.setAttribute(a.name, a.value);
+    while (v.previousSibling) v.previousSibling.remove();
+    while (v.nextSibling) v.nextSibling.remove();
+    const nodi = [...(n.parentNode?.childNodes ?? [])], i = nodi.indexOf(n);
+    v.before(...nodi.slice(0, i));
+    v.after(...nodi.slice(i + 1));
+  });
+  vi.defaultChecked = ni.defaultChecked;
+  vi.checked = ni.checked;
+}
+
 /** Riscrive in `vecchio` ciò che è cambiato in `nuovo` senza sostituire i bottoni-valore (il cassetto li tiene). */
 function rattoppa(vecchio: Element, nuovo: Element): void {
   for (const z of $$('[data-z]', nuovo)) {
     const v = $(`[data-z="${z.dataset['z'] ?? ''}"]`, vecchio);
-    if (v && v.innerHTML !== z.innerHTML) v.innerHTML = z.innerHTML;
+    if (v && v.innerHTML !== z.innerHTML) scriviTenendoInterruttore(v, z.innerHTML);
   }
   const vecchie = new Map($$('.serie[data-i]', vecchio).map((r) => [r.dataset['i'], r]));
   for (const n of $$('.serie[data-i]', nuovo)) {
@@ -58,9 +98,16 @@ function rattoppa(vecchio: Element, nuovo: Element): void {
       }
       if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
     }
+    // SPEC Forge §4.4: la medaglia «NEW PR» che resta uguale non rifà l'ingresso a ogni cifra (data-visto, solo visivo)
+    const prPrima = $('[data-testid="live-pr"]', v)?.textContent ?? null;
     $('.sotto', v)?.remove();
     const s = $('.sotto', n);
-    if (s) v.appendChild(s.cloneNode(true));
+    if (s) {
+      const copia = s.cloneNode(true) as Element;
+      const pr = $('[data-testid="live-pr"]', copia);
+      if (pr && pr.textContent === prPrima) pr.setAttribute('data-visto', '');
+      v.appendChild(copia);
+    }
   }
   const ra = $('[data-a="rtnum"]', vecchio), rb = $('[data-a="rtnum"]', nuovo);
   if (ra && rb) {
@@ -69,6 +116,11 @@ function rattoppa(vecchio: Element, nuovo: Element): void {
     ra.innerHTML = rb.innerHTML;
   }
 }
+
+/** SPEC Forge §4.1, §5: arco e conteggio dell'hero in 900 ms con easeOutCubic (la stessa curva per tutti e due). */
+const DURATA_ANELLO = 900;
+const ESCE = 'cubic-bezier(.33,1,.68,1)';
+const cubica = (t: number): number => 1 - (1 - t) ** 3;
 
 function daHtml(doc: Document, h: string): Element | null {
   const t = doc.createElement('template');
@@ -83,6 +135,49 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
   let tick: number | null = null;
 
   const pannelli = (): string => pannelloVoce(s.voce.disponibile(), s.voce.livello()) + pannelloSchermo(s.schermo.modalita());
+
+  /* Anello dell'hero (SPEC Forge §4.1). L'hero si riscrive con innerHTML a ogni tasto, quindi una transizione CSS non
+     partirebbe mai: l'arco lo anima la WAAPI (stroke-dashoffset, eccezione dichiarata di §5) e la percentuale la conta
+     uno span aria-hidden sovrapposto al <b data-testid=hero-pct>, che tiene SEMPRE il testo finale (lo leggono i test e
+     i lettori di schermo) e intanto sta a opacità 0. `visto` è ciò che si vede ora: null fino al primo anello, che
+     quindi parte da 0 (una volta sola); a metà conteggio è il punto raggiunto, così un nuovo disegno riparte da lì. */
+  let visto: { off: number; pct: number } | null = null;
+  let conta: { raf: number; span: HTMLElement; b: HTMLElement } | null = null;
+
+  function fermaConteggio(): void {
+    if (!conta) return;
+    win?.cancelAnimationFrame(conta.raf);
+    conta.span.remove();
+    conta.b.style.opacity = '';
+    conta = null;
+  }
+
+  function scriviHero(hero: HTMLElement, h: string): void {
+    fermaConteggio();
+    scriviTenendoInterruttore(hero, h);
+    const fg = $<SVGCircleElement>('.ring .fg', hero), b = $('[data-testid="hero-pct"]', hero);
+    if (!fg || !b) return;
+    const a = { off: Number(fg.getAttribute('stroke-dashoffset')), pct: parseInt(b.textContent ?? '', 10) };
+    const da = visto ?? { off: Number(fg.getAttribute('stroke-dasharray')), pct: 0 };
+    visto = a;
+    if (!win || (da.off === a.off && da.pct === a.pct) || riduciMovimento(win) || typeof fg.animate !== 'function') return;
+    fg.animate([{ strokeDashoffset: String(da.off) }, { strokeDashoffset: String(a.off) }], { duration: DURATA_ANELLO, easing: ESCE });
+    const span = doc.createElement('span');
+    span.className = 'conta';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = String(da.pct) + '%';
+    b.after(span);
+    b.style.opacity = '0';
+    const t0 = win.performance.now();
+    const passo = (): void => {
+      const e = cubica(Math.min(1, Math.max(0, (win.performance.now() - t0) / DURATA_ANELLO)));
+      visto = { off: da.off + (a.off - da.off) * e, pct: Math.round(da.pct + (a.pct - da.pct) * e) };
+      span.textContent = String(visto.pct) + '%';
+      if (e < 1 && conta) conta.raf = win.requestAnimationFrame(passo);
+      else fermaConteggio();
+    };
+    conta = { raf: win.requestAnimationFrame(passo), span, b };
+  }
 
   /** INV-130: il cronometro RT avanza ogni secondo mentre corre (r.2620–2626), senza ridisegnare. */
   function cronometro(m: ModelloAllenamento): void {
@@ -140,7 +235,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     }
     const hero = $('#hero', host);
     if (hero) {
-      hero.innerHTML = heroHtml(m.hero, pannelli());
+      scriviHero(hero, heroHtml(m.hero, pannelli()));
       hero.hidden = m.hero === null;
     }
     const blocchi: [string, string][] = [
@@ -154,7 +249,23 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     const note = $<HTMLTextAreaElement>('#noteSeduta', host);
     if (note && doc.activeElement !== note) note.value = m.note;
     dopo(m);
-    disegnaFocus(s);
+    ridisegnaFocus(amb);
+  }
+
+  /** Ridisegno completo della modalità trainer. Sullo stesso esercizio si riscrive tenendo l'interruttore «Eseguito col
+   *  personal trainer» (come nell'hero) e lo scorrimento interno; altrimenti (altro esercizio, nulla da mostrare) disegnaFocus. */
+  function ridisegnaFocus(amb: Ambiente): void {
+    const fh = s.ui.focus.aperto ? $('#focusHost', doc) : null;
+    const fm = fh ? modelloFocus(s) : null;
+    const corpo = fh ? $<HTMLElement>('.fx-body', fh) : null;
+    if (!fh || !fm || !corpo || $<HTMLElement>('.focus', fh)?.dataset['ex'] !== fm.card.ex.id) {
+      disegnaFocus(s);
+      return;
+    }
+    const top = corpo.scrollTop;
+    scriviTenendoInterruttore(fh, focusHtml(fm, amb));
+    const c = $<HTMLElement>('.fx-body', fh);
+    if (c) c.scrollTop = top;
   }
 
   function aggiorna(motivo: MotivoRidisegno): boolean {
@@ -164,7 +275,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     if (motivo === 'nota-seduta') return true;
     const amb = ambienteDi(s);
     const hero = $('#hero', host);
-    if (hero) hero.innerHTML = heroHtml(m.hero, pannelli());
+    if (hero) scriviHero(hero, heroHtml(m.hero, pannelli()));
     const warm = $('#warmup', host), stretch = $('#stretch', host);
     if (warm) warm.innerHTML = riscaldamentoHtml(m.warm);
     if (stretch) stretch.innerHTML = stretchingHtml(m.stretch);
@@ -234,8 +345,6 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
         if (v === 0 || v === 1 || v === 2 || v === 3) s.esegui('rir', () => azioni.rir(s, exId, v satisfies Rir));
         break;
       }
-      case 'pt': s.esegui('pt', () => azioni.pt(s)); break;
-      case 'ptex': s.esegui('ptex', () => azioni.ptEx(s, exId)); break;
       case 'warm': s.esegui('warm', () => azioni.warm(s, Number(el.dataset['i']))); break;
       case 'warmgo': s.esegui('warmgo', () => azioni.warmGo(s, Number(el.dataset['i']))); break;
       case 'warmapri': s.esegui('warmapri', () => azioni.warmApri(s)); break;
@@ -283,14 +392,29 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     }
   }
 
+  /** Interruttori del personal trainer (decisione 2 di P14): <input type="checkbox" switch> dentro una <label>. Si
+   *  ascolta `change`, uno per ogni cambio di stato (tocco sull'input o sulla label, barra spaziatrice), non `click`:
+   *  il tocco sulla label genera due click (label e input) e un click annullato non cambia l'interruttore. */
+  function cambio(azione: string, el: HTMLElement): void {
+    if (azione === 'pt') s.esegui('pt', () => azioni.pt(s));
+    else if (azione === 'ptex') {
+      const exId = el.closest<HTMLElement>('[data-ex]')?.dataset['ex'] ?? '';
+      s.esegui('ptex', () => azioni.ptEx(s, exId));
+    }
+  }
+
   delega(host, 'click', clic);
+  delega(host, 'change', cambio);
   delega(host, 'input', (azione, el) => {
     if (azione !== 'nota' || !(el instanceof HTMLTextAreaElement)) return;
     const t = el.value;
     s.esegui('nota', () => azioni.nota(s, t));
   });
   const fh = doc.getElementById('focusHost');
-  if (fh) delega(fh, 'click', clic);
+  if (fh) {
+    delega(fh, 'click', clic);
+    delega(fh, 'change', cambio);
+  }
 
   return { id: 'allenamento', host, genDisegnata: -1, disegna, aggiorna };
 }
