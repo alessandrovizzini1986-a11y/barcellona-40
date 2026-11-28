@@ -5,10 +5,11 @@
 import './ui/stile/indice.css';
 import { modoDaUrl } from './condivisione/trainer.ts';
 import { avviaProtetto } from './errori/confine.ts';
-import { impostaVersione, ripulisci, tenta, tentaAsync, testoDiagnostica } from './errori/diagnostica.ts';
+import { annota, impostaVersione, ripulisci, tenta, tentaAsync, testoDiagnostica } from './errori/diagnostica.ts';
 import { installaGestoreGlobale } from './errori/globale.ts';
 import { raccogliSalvagente, scaricaSalvagente } from './errori/salvagente.ts';
 import { creaToast } from './ui/componenti/toast.ts';
+import { T } from './ui/dati/fogli.ts';
 import { esc } from './ui/dom.ts';
 import { testo } from './ui/testi.ts';
 import { avviaProprietario } from './app/avvio.ts';
@@ -41,15 +42,21 @@ function schermataErrore(e: unknown): void {
       void tentaAsync('avvio.salvagente', raccogliSalvagente('avvio non riuscito', idb, ls).then((x) => { scaricaSalvagente(x); }), 'errore');
     } else if (a === 'avvio-copia') {
       const dettagli = messaggio + '\n\n' + testoDiagnostica({ ua: navigator.userAgent, standalone: false, modalita: 'avvio' });
-      // senza Clipboard API (contesto non sicuro, WebView vecchie): i dettagli nel <pre>, aperto e selezionato
-      if ('clipboard' in navigator) void tentaAsync('avvio.copia', navigator.clipboard.writeText(dettagli), 'avviso');
-      else tenta('avvio.copia', () => {
-        const det = el.querySelector('details'), pre = el.querySelector('pre');
-        if (!det || !pre) return;
-        pre.textContent = dettagli;
-        det.open = true;
-        getSelection()?.selectAllChildren(pre);
-      }, 'avviso');
+      // come copia() della sezione Dati: senza Clipboard API (contesto non sicuro, WebView vecchie) o con writeText
+      // rifiutato (NotAllowedError, WebView di WhatsApp) i dettagli nel <pre>, aperto e selezionato, e il toast
+      const aMano = (): void => {
+        tenta('avvio.copia', () => {
+          const det = el.querySelector('details'), pre = el.querySelector('pre');
+          if (!det || !pre) return;
+          pre.textContent = dettagli;
+          det.open = true;
+          getSelection()?.selectAllChildren(pre);
+        }, 'avviso');
+        avvisa(T.copiaNo, 'warn');
+      };
+      const appunti = navigator.clipboard as Clipboard | undefined;
+      if (!appunti) aMano();
+      else appunti.writeText(dettagli).then(() => { avvisa(T.copiato, 'good'); }, (e: unknown) => { annota('avviso', 'avvio.copia', e); aMano(); });
     }
   });
   document.body.prepend(el);
