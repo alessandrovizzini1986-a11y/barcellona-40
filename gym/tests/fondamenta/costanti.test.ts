@@ -127,7 +127,7 @@ describe('fotografia completa (INV-251): un valore cambiato deve essere una scel
     });
   });
   it('COLORI_META (D-32, C-27)', () => {
-    expect(COLORI_META).toEqual({ tema: '#121212', limeIdentita: '#D6FF3E', accento: '#CDEF65', testo: '#E0E0E0' });
+    expect(COLORI_META).toEqual({ tema: '#0B0E13', limeIdentita: '#F59E0B', accento: '#F59E0B', testo: '#F1F5F9' });
     expect(V1).toContain('#D6FF3E');
     for (const c of Object.values(COLORI_META)) expect(c).toMatch(/^#[0-9A-F]{6}$/);
   });

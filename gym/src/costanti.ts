@@ -65,10 +65,11 @@ export const COSTANTI = {
 } as const;
 
 /** 2.0 (D-32, C-27): colori fuori dal CSS (meta theme-color, manifest, trainer.html). Una sola fonte per i test
- *  (P05 manifest, P12 meta.spec): se l'utente cambia idea (§10, domanda 8) si cambia qui e in token.css. */
+ *  (P05 manifest, P12 meta.spec): se l'utente cambia idea (§10, domanda 8) si cambia qui e in token.css.
+ *  Valori «Tactical Dark Forge» (P14, SPEC §4.15); chiavi invariate, i nomi restano quelli storici della 1.0. */
 export const COLORI_META = {
-  tema: '#121212',          // theme-color e background_color: segue la superficie --e0 (la 1.0 aveva #08090B)
-  limeIdentita: '#D6FF3E',  // lime pieno della 1.0: anello, «VAI CAVALLO», «✓ Conferma & Recupera», titolo
-  accento: '#CDEF65',       // lime desaturato del 20 %: testo e accenti piccoli (bp-3 §3.2)
-  testo: '#E0E0E0',
+  tema: '#0B0E13',          // theme-color e background_color: segue il canvas --e0 (la 1.0 aveva #08090B)
+  limeIdentita: '#F59E0B',  // identità piena = --lime-id, ambra: inizio dell'anello (#rg), «VAI!», cavallo
+  accento: '#F59E0B',       // --acc, ambra del marchio: testo e accenti piccoli
+  testo: '#F1F5F9',         // --testo
 } as const;

@@ -25,7 +25,7 @@ test('INV-233: meta della 1.0, theme-color dai COLORI_META (D-32)', async ({ pag
   expect(await contenuto(page, 'meta[property="og:type"]')).toBe('website');
   expect(await contenuto(page, 'meta[property="og:url"]')).toBe(URL_SITO);
   expect(await contenuto(page, 'meta[property="og:site_name"]')).toBe('IronHorse · Allenamenti di Ale');
-  expect(await contenuto(page, 'meta[property="og:image"]')).toBe(URL_SITO + 'og-palestra.jpg?v=6');
+  expect(await contenuto(page, 'meta[property="og:image"]')).toBe(URL_SITO + 'og-palestra.jpg?v=7');
   expect(await contenuto(page, 'meta[property="og:image:width"]')).toBe('1200');
   expect(await contenuto(page, 'meta[property="og:image:height"]')).toBe('630');
   expect(await contenuto(page, 'meta[property="og:image:alt"]')).not.toBe('');
@@ -65,8 +65,8 @@ test('bp-5 §8.7, §8.4: CSP e referrer dalla build; sentinella classica nel <he
   expect(await page.evaluate(() => document.documentElement.dataset.ihAvvio)).toBe('ok');
 });
 
-test('C-27: l\'anello usa il gradiente #rg col lime e il ciano pieni della 1.0', async ({ page }) => {
+test('C-27: l\'anello usa il gradiente #rg con l\'ambra e lo smeraldo pieni dei token d\'identità', async ({ page }) => {
   await apri(page);
   const stop = await page.locator('svg defs #rg stop').evaluateAll((ss) => ss.map((s) => getComputedStyle(s).stopColor));
-  expect(stop).toEqual([rgb(COLORI_META.limeIdentita), rgb('#33D6FF')]);
+  expect(stop).toEqual([rgb(COLORI_META.limeIdentita), rgb('#10B981')]);
 });
