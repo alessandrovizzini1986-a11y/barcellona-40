@@ -1,0 +1,127 @@
+/* Ciò che il motore del timer, la Focus Bar, la politica dello schermo e la voce chiedono all'allenamento
+   (AllenamentoPerTimer, contratto §2, §3.10). La seduta in corso è UNA definizione (sessioneInCorso, C-16); la
+   prossima serie e i suoi testi vengono dal dominio (C-14, D-09: quello che senti è quello che vedi). segnaPlank
+   segna la serie del plank finito passando da esitoSpunta (INV-128/129) e non scrive mai senza una seduta valida
+   (C-13, N-11). */
+import type { AllenamentoPerTimer, EffettoSpunta, EpochMs, EsitoPlank, ProssimaSerie, Servizi, Sessione } from '../../types.ts';
+import { COSTANTI } from '../../costanti.ts';
+import { annota, tentaAsync } from '../../errori/diagnostica.ts';
+import { sessioneInCorso } from '../../persistenza/bonifica.ts';
+import { fraseProssima, prossimaSerie, testoProssima } from '../../dominio/prossima.ts';
+import { esitoSpunta } from '../../dominio/spunta.ts';
+import { riduciMovimento } from '../dom.ts';
+import { testo } from '../testi.ts';
+import { applicaEffetti } from './effetti.ts';
+import { disegnaFocus } from './focus.ts';
+import { corrente } from './modello.ts';
+
+/** Il giorno piatto della seduta stessa (scheda e settimana della seduta, non del calendario). */
+function giornoDi(s: Servizi, ses: Sessione) {
+  const sc = s.cat.schedaPerId(ses.scheda);
+  return sc ? s.dominio.schedaSettimana(ses.settimana, sc).giorni.find((g) => g.id === ses.giorno) ?? null : null;
+}
+
+export function creaAllenamentoPerTimer(s: () => Servizi,
+  doc: Document | null = typeof document === 'undefined' ? null : document): AllenamentoPerTimer {
+  const prossima = (): ProssimaSerie | null => {
+    const sv = s(), c = corrente(sv);
+    return c.giorno ? prossimaSerie(sv.dominio, c.ctx, c.giorno, c.sessione) : null;
+  };
+
+  function segnaPlank(exId: string, idx: number, secondi: number, fine: EpochMs, viva: boolean, sessId: string | null): EsitoPlank {
+    const sv = s(), adesso = sv.adesso();
+    const no: EsitoPlank = { segnata: false, restano: 0, recSec: 0, nome: sv.cat.defById(exId)?.n ?? '', ultimo: false };
+    if (sessId === null || adesso - fine > COSTANTI.finestraRipresaMs) return no;
+    const ses = sv.archivio.stato.sessioni.find((x) => x.id === sessId);
+    if (!ses || ses.chiusa) return no;
+    const g = giornoDi(sv, ses), ex = g?.esercizi.find((e) => e.id === exId);
+    if (!g || !ex || !ses.esercizi[exId]?.[idx] || ses.esercizi[exId][idx].fatta) return no;
+    const inizioEraVuoto = ses.inizio == null;
+    const ref: { x: Sessione | null } = { x: null };
+    let p: Promise<void>;
+    try {
+      // INV-128: reps = secondi, kg = 0, fatta; l'inizio (se vuoto) è la fine del plank
+      p = sv.archivio.modifica('serie-fatta', (st) => {
+        const x = st.sessioni.find((y) => y.id === sessId), r = x?.esercizi[exId]?.[idx];
+        if (!x || !r || x.chiusa || r.fatta) return;
+        r.kg = 0;
+        r.reps = secondi;
+        r.fatta = true;
+        if (x.inizio == null) x.inizio = fine;
+        ref.x = x;
+      });
+    } catch (e) {
+      annota('errore', 'allenamento:plank', e);
+      return no;
+    }
+    void tentaAsync('allenamento:plank', p);
+    const x = ref.x;
+    if (!x) return no;
+    const restano = (x.esercizi[exId] ?? []).filter((r) => !r.fatta).length + Math.max(0, ex.serie - (x.esercizi[exId]?.length ?? 0));
+    if (viva) {
+      sv.toast(testo('plank.completato', { sec: secondi }) + (restano ? testo('plank.restano', { n: restano }) : testo('plank.finito')), 'good');
+      // INV-129: stesso esitoSpunta della spunta manuale (record, allenamento completato); il motore ha già vibrato
+      // «esercizio» e gestisce recupero e cavallo, quindi qui niente vibrazioni (una sola per spunta, INV-095).
+      // «✔ {nome} completato» ripeterebbe il toast qui sopra («· esercizio finito»): la 1.0 ne dava uno (r.2832)
+      const effetti = esitoSpunta(sv.dominio, sv.contesto(), {
+        giorno: g, ex, i: idx, sessione: x, kg: 0, reps: secondi, inizioEraVuoto,
+        geoConsenso: sv.archivio.stato.pref.geo === true, luogoNoto: !!x.luogoNome, focusAperto: sv.ui.focus.aperto,
+        origine: 'plank', adesso,
+      });
+      const doppio = '✔ ' + ex.nome + ' completato';
+      applicaEffetti(sv, effetti.flatMap((e): EffettoSpunta[] => (e.tipo === 'vibra' || (e.tipo === 'toast' && e.testo === doppio) ? []
+        : e.tipo === 'festa' ? [{ ...e, firma: null }] : [e])));
+    }
+    return { segnata: true, restano, recSec: ex.rec, nome: ex.nome, ultimo: restano === 0 };
+  }
+
+  return {
+    /** C-16: = sessioneInCorso dello stato; inizio = inizio ?? ancora (?? adesso per una seduta con soli valori o note). */
+    sedutaInCorso() {
+      const sv = s(), adesso = sv.adesso();
+      const x = sessioneInCorso(sv.archivio.stato, adesso);
+      return x ? { id: x.id, inizio: x.inizio ?? x.ancora ?? adesso } : null;
+    },
+    prossimaSerie: prossima,
+    fraseProssima: () => fraseProssima(prossima()),
+    testoProssima: () => {
+      const p = prossima();
+      return p ? testoProssima(p) : null;
+    },
+    segnaPlank,
+    rtInCorsa() {
+      const sv = s();
+      const x = sessioneInCorso(sv.archivio.stato, sv.adesso());
+      return !!x && Object.values(x.rt ?? {}).some((d) => d.start != null);
+    },
+    /** Tab Allenamento, scorrimento alla card attiva (o pagina del focus), cassetto sulla prossima serie. */
+    vaiAllaSerie() {
+      const sv = s();
+      if (sv.modo !== 'proprietario') return;
+      sv.router.mostra('allenamento', { transizione: false });
+      const p = prossima();
+      if (!p) return;
+      const g = corrente(sv).giorno;
+      if (sv.ui.focus.aperto) {
+        const k = g?.esercizi.findIndex((e) => e.id === p.exId) ?? -1;
+        if (k >= 0 && k !== sv.ui.focus.idx) {
+          sv.ui.focus.idx = k;
+          disegnaFocus(sv);
+        }
+      } else if (doc) {
+        const card = Array.from(doc.querySelectorAll<HTMLElement>('#workoutList article.ex')).find((el) => el.dataset['ex'] === p.exId);
+        if (card?.classList.contains('chiuso')) {
+          // chiusa a mano: si riapre, così il cassetto ha la sua riga sotto gli occhi
+          sv.ui.chiusi.delete(p.exId);
+          sv.ui.aperti.add(p.exId);
+          sv.router.invalida('ui');
+        }
+        const win = doc.defaultView;
+        (card?.closest('.ssgroup') ?? card)?.scrollIntoView({ behavior: win && riduciMovimento(win) ? 'auto' : 'smooth', block: 'start' });
+      }
+      const ex = g?.esercizi.find((e) => e.id === p.exId);
+      sv.cassetto.apri({ exId: p.exId, i: p.idx, campo: ex && (ex.corpo || ex.tipo === 'tempo') ? 'reps' : 'kg' });
+    },
+    focusAperto: () => s().ui.focus.aperto,
+  };
+}
