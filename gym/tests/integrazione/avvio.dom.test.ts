@@ -10,6 +10,7 @@ import { avviaProtetto } from '../../src/errori/confine.ts';
 import { testoDiagnostica } from '../../src/errori/diagnostica.ts';
 import { versioneSW } from '../../src/pwa/registra.ts';
 import type * as Registra from '../../src/pwa/registra.ts';
+import { T } from '../../src/ui/dati/fogli.ts';
 import { testo } from '../../src/ui/testi.ts';
 import { TESTO_RICONCILIATE, avviaProprietario, ripristinoAutomatico, toastAvvio } from '../../src/app/avvio.ts';
 import { creaServizi } from '../../src/app/servizi.ts';
@@ -139,5 +140,44 @@ describe('§4.2 punti 9 e 10 su servizi con archivio finto', () => {
     expect(String((f.mock.calls[0] as unknown[])[0])).toMatch(/storico\.enc\.json\?t=\d+$/);
     expect(toastMostrati()).toEqual([]);                                   // in automatico un 404 tace
     vi.unstubAllGlobals();
+  });
+});
+
+describe('bp-5 §8.3: «Copia dettagli» della schermata «IronHorse non è partito» (main.ts)', () => {
+  afterEach(() => { Reflect.deleteProperty(navigator, 'clipboard'); });
+
+  /** main.ts gira all'import: moduli nuovi, Clipboard API finta, un host che manca (l'avvio si ferma), poi il tocco. */
+  async function copiaDettagli(writeText: ((t: string) => Promise<void>) | null): Promise<HTMLElement> {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: writeText ? { writeText } : undefined });
+    localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    document.getElementById('testata')?.remove();
+    vi.resetModules();
+    await import('../../src/main.ts');
+    await vi.waitFor(() => { expect(document.documentElement.dataset['ihAvvio']).toBe('errore'); });
+    const el = document.querySelector<HTMLElement>('.avvio-errore');
+    if (!el) throw new Error('schermata d\'errore assente');
+    el.querySelector<HTMLElement>('[data-a="avvio-copia"]')?.click();
+    return el;
+  }
+
+  it.each([
+    ['writeText rifiutato (NotAllowedError, WebView)', () => Promise.reject(new DOMException('negato', 'NotAllowedError'))],
+    ['senza Clipboard API (contesto non sicuro)', null],
+  ] as const)('%s: dettagli nel <pre> aperto e selezionato, con il toast di copia a mano', async (_caso, writeText) => {
+    const el = await copiaDettagli(writeText);
+    await vi.waitFor(() => { expect(toastMostrati()).toEqual([T.copiaNo]); });
+    expect(el.querySelector('details')?.open).toBe(true);
+    const pre = el.querySelector('pre')?.textContent ?? '';
+    expect(pre).toContain('IronHorse 2.0');                                // la riga di testoDiagnostica
+    expect(document.getSelection()?.toString()).toBe(pre);
+  });
+
+  it('copia riuscita: i dettagli negli appunti e il toast di conferma', async () => {
+    const scritto = vi.fn<(t: string) => Promise<void>>(() => Promise.resolve());
+    const el = await copiaDettagli(scritto);
+    await vi.waitFor(() => { expect(toastMostrati()).toEqual([T.copiato]); });
+    expect(scritto).toHaveBeenCalledTimes(1);
+    expect(scritto.mock.calls[0]?.[0]).toContain('IronHorse 2.0');
+    expect(el.querySelector('details')?.open).toBe(false);
   });
 });

@@ -28,19 +28,17 @@ async function solaLettura(st: Stato): Promise<Archivio> {
 }
 
 let s: ServiziApp;
-/** Spie sui metodi di Storage: qui conta solo su quale oggetto sono state chiamate. */
-interface Spia { mock: { contexts: unknown[] } }
+/** Spie sui metodi dell'istanza localStorage (sessionStorage per la guardia d'aggiornamento è ammesso). In happy-dom
+ *  localStorage è un Proxy che lega i metodi all'istanza al primo accesso: una spia su Storage.prototype non le vede. */
+interface Spia { mock: { calls: unknown[] } }
 let ls: { set: Spia; get: Spia; rem: Spia };
 const idbOpen = vi.fn();
 
-/** Le chiamate a Storage.prototype fatte su localStorage (sessionStorage per la guardia d'aggiornamento è ammesso). */
-const suLocale = (spia: Spia): number => spia.mock.contexts.filter((c) => c === localStorage).length;
-
 /** §3.14: dopo le chiamate del caso, nessuna lettura o scrittura di localStorage e nessuna apertura di IndexedDB. */
 function nienteStorage(): void {
-  expect(suLocale(ls.set)).toBe(0);
-  expect(suLocale(ls.get)).toBe(0);
-  expect(suLocale(ls.rem)).toBe(0);
+  expect(ls.set.mock.calls.length).toBe(0);
+  expect(ls.get.mock.calls.length).toBe(0);
+  expect(ls.rem.mock.calls.length).toBe(0);
   expect(localStorage.length).toBe(0);                     // niente gym_voce, gym_timer, chiavi del trainer
   expect(idbOpen).not.toHaveBeenCalled();
 }
@@ -55,8 +53,8 @@ beforeEach(async () => {
   Object.defineProperty(window, 'indexedDB', { configurable: true, value: { open: idbOpen, deleteDatabase: idbOpen } });
   idbOpen.mockClear();
   ls = {
-    set: vi.spyOn(Storage.prototype, 'setItem'), get: vi.spyOn(Storage.prototype, 'getItem'),
-    rem: vi.spyOn(Storage.prototype, 'removeItem'),
+    set: vi.spyOn(localStorage, 'setItem'), get: vi.spyOn(localStorage, 'getItem'),
+    rem: vi.spyOn(localStorage, 'removeItem'),
   };
   s = creaServizi({ modo: 'trainer', archivio: await solaLettura(pubblicato(3)), rapporto: null, doc: document, win: window,
     bannerTrainer: (h) => { disegnaBannerTrainer(h, { tipo: 'ok', stato: s.archivio.stato, aggiornato: '2026-11-20T19:00:00.000Z', daCache: false, msDecifra: 1 }, '2026-11-20T19:00:00.000Z'); } });
@@ -120,6 +118,15 @@ describe('C-32: servizi nulli in vista trainer', () => {
     s.cicloVita.uscita?.();
     s.aggiornaBarre();
     nienteStorage();
+  });
+
+  it('controprova della guardia: una lettura diretta, o una scrittura poi annullata, fa fallire nienteStorage', () => {
+    localStorage.getItem('gym_voce');
+    expect(nienteStorage).toThrow();
+    localStorage.setItem('gym_voce', 'media');
+    localStorage.removeItem('gym_voce');
+    expect(localStorage.length).toBe(0);
+    expect(nienteStorage).toThrow();
   });
 });
 

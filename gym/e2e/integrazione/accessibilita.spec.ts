@@ -72,6 +72,26 @@ test('bp-3 §12: ogni vista, cassetto, dischi: niente violazioni gravi di axe e 
   expect(problemi).toEqual([]);
 });
 
+// bp-3 §6.1: il carico degli assistiti col prefisso «A» (dip del giorno B della Scheda 2) e la riga a tempo (la Scheda 2
+// non ne ha: il giorno A della Scheda 1, settimana 2, ha pull up assistiti e plank), con le card aperte e le righe visibili.
+for (const c of [
+  { nome: 'Scheda 2 · giorno B', ora: ORA, giorno: 'B', stato: dati(), assistiti: ['dip-assistiti'], aTempo: [] },
+  { nome: 'Scheda 1 · giorno A', ora: '2026-09-07T18:00:00+02:00', giorno: 'A', stato: stato([]), assistiti: ['pull-up-ass'], aTempo: ['plank'] },
+] as const) {
+  test(`bp-3 §12, §6.1: ${c.nome}, esercizi assistiti e a tempo a card aperta: niente violazioni gravi, tocchi da 44 px`, async ({ page }) => {
+    await apri(page, { ora: c.ora, idb: { stato: c.stato } });
+    await giorno(page, c.giorno);
+    for (const ex of [...c.assistiti, ...c.aTempo]) {
+      const k = card(page, ex);
+      if (await k.evaluate((el) => el.classList.contains('chiuso'))) await k.locator('.head .grow').click();
+      await expect(riga(page, ex, 0)).toBeVisible();
+    }
+    for (const ex of c.assistiti) await expect(riga(page, ex, 0).locator('[data-a="num"][data-f="kg"]')).toHaveText(/^A\d/);
+    for (const ex of c.aTempo) await expect(riga(page, ex, 0).locator('[data-a="num"][data-f="reps"]')).toBeVisible();
+    expect([...await gravi(page, c.nome), ...await piccoli(page, c.nome)]).toEqual([]);
+  });
+}
+
 test('bp-3 §12: Focus Bar in recupero e modalità trainer: niente violazioni gravi, tocchi da 44 px', async ({ page }) => {
   await apri(page, { ora: ORA, idb: { stato: dati() } });
   await giorno(page, 'A');
