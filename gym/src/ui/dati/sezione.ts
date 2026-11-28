@@ -531,7 +531,9 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     });
     delega(h, 'change', (azione, el) => {
       if (azione !== 'file-import') return;
-      const f = (el as HTMLInputElement).files?.[0];
+      const input = el as HTMLInputElement;
+      const f = input.files?.[0];
+      input.value = '';                     // r.1830: il campo si azzera subito, lo stesso file si può reimportare
       if (f) s.esegui('importa', () => importaFile(f));
     });
   };

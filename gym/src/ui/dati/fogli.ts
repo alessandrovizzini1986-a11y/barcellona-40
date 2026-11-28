@@ -253,6 +253,7 @@ export interface Consegna {
 export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: string; esegui: Esegui; android: boolean }): Consegna {
   let consegna: (() => Promise<Esito>) | null = null;
   let dopo: (e: Esito) => void = () => undefined;
+  let riepilogo = '';
   let inVolo = false;
   let chiuso = false;
   const f = apriFoglio(host, {
@@ -270,7 +271,8 @@ export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: str
       inVolo = false;
       if (e === 'annullato') { if (bottone) bottone.hidden = false; return; }
       if (bottone) bottone.hidden = true;
-      if (stato) stato.textContent = T.consegnaFatto;
+      // il riepilogo resta (bp-5 §6.1 punto 3): con l'attivazione valida la consegna parte subito, altrimenti non si vedrebbe mai
+      if (stato) stato.textContent = T.consegnaFatto + ' · ' + riepilogo;
       if (android) android.hidden = !(e === 'scaricato' && o.android);
       dopo(e);
     }, (e: unknown) => { inVolo = false; if (bottone) bottone.hidden = false; throw e; });
@@ -281,6 +283,7 @@ export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: str
       if (chiuso) return;                            // foglio chiuso durante la cifratura: niente consegna da sola
       consegna = p.consegna;
       dopo = p.dopo;
+      riepilogo = p.riepilogo;
       if (stato) stato.textContent = p.riepilogo;
       if (bottone) { bottone.textContent = p.etichetta; bottone.hidden = p.subito; }
       if (p.subito) o.esegui('consegna', () => consegnaOra());

@@ -149,6 +149,9 @@ describe('«Pubblica per Stefano» (C-45, C-34)', () => {
     tocca('#btnPubblica');
     await vi.waitFor(() => { expect(b.salvaFile).toHaveBeenCalledTimes(1); }, { timeout: 5000 });
     await vi.waitFor(() => { expect(document.querySelector<HTMLElement>('#sheetHost [data-parte="android"]')?.hidden).toBe(false); });
+    // consegnato subito: il riepilogo non è passato invisibile, resta accanto a «✔ Fatto» (bp-5 §6.1 punto 3)
+    expect(document.querySelector('#sheetHost [data-parte="stato"]')?.textContent)
+      .toBe('✔ Fatto · 3 sedute dal 03/11/26 al 10/11/26 · 2 palestre, senza coordinate · cifrato per il link di Stefano');
     expect(document.querySelector('#sheetHost [data-parte="android"]')?.textContent).toBe('Su Android il file finisce in Download: allegalo a mano su WhatsApp.');
   }, 20_000);
 
