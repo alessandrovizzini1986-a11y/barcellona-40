@@ -49,7 +49,7 @@ function bottoneKg(m: ModelloRiga): string {
   let corpo: string, aria: string;
   if (v === null) {
     corpo = 'kg';
-    aria = 'Serie ' + String(n) + ', carico: vuoto';
+    aria = 'Serie ' + String(n) + ', carico in kg: vuoto';
   } else {
     const pre = ex.assist ? (v <= 0 ? 'A' : '+') : '';
     corpo = (pre ? '<small class="pre">' + pre + '</small>' : '') + esc(fmtNum(ex.assist ? Math.abs(v) : v));
@@ -58,14 +58,18 @@ function bottoneKg(m: ModelloRiga): string {
   return valore(m, 'kg', corpo, aria, kg.origine !== 'scritto');
 }
 
-/** Il bottone delle ripetizioni (o dei secondi): «max (9)» sulla serie MAX vuota con l'ultima volta (r.2316). */
+/** Il bottone delle ripetizioni (o dei secondi): «max (9)» sulla serie MAX vuota con l'ultima volta (r.2316).
+ *  WCAG 2.5.3: col valore vuoto il nome accessibile contiene la parola visibile («max», «rip», «sec», come le etichette
+ *  «rip serie 2» della 1.0, r.2316), così il comando vocale «tocca max» trova il bottone. */
 function bottoneReps(m: ModelloRiga): string {
   const { ex, reps } = m, n = m.i + 1, tempo = ex.tipo === 'tempo';
   const nome = tempo ? 'secondi' : 'ripetizioni';
   let corpo: string, aria: string;
   if (reps.valore === null) {
     corpo = m.max ? (m.ultimaReps !== null ? 'max (' + fmtNum(m.ultimaReps) + ')' : 'max') : tempo ? 'sec' : 'rip';
-    aria = 'Serie ' + String(n) + ', ' + nome + ': ' + (m.max ? 'al massimo' : 'vuoto');
+    aria = 'Serie ' + String(n) + ', ' + (m.max
+      ? nome + ': max' + (m.ultimaReps !== null ? ', la volta scorsa ' + fmtNum(m.ultimaReps) : '')
+      : corpo + ': vuoto');
   } else {
     corpo = esc(fmtNum(reps.valore));
     aria = 'Serie ' + String(n) + ', ' + nome + ': ' + fmtNum(reps.valore) + (reps.origine === 'scritto' ? '' : ', proposto');

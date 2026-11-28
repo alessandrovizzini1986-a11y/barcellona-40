@@ -1,12 +1,12 @@
 /* E2E della modalità trainer (P08; INV-072, INV-141…145; bp-3 §6.2: stessa riga della lista). */
 import { expect, test } from '@playwright/test';
-import { ORA_S2, apri, card, sedute } from './aiuti.ts';
+import { ORA_S2, apri, apriCard, card, sedute } from './aiuti.ts';
 
 const focus = '#focusHost .focus';
 
 test.describe('modalità trainer', () => {
   test('«🔍 Inizia in modalità trainer»: inizio, primo esercizio, pagina bloccata, niente toast (INV-072, INV-141)', async ({ page }) => {
-    await apri(page, { ora: ORA_S2 });
+    await apri(page, { ora: ORA_S2, fermo: true });                                     // inizio = ORA_S2 al millisecondo
     await page.locator('#prossimo [data-a="inizia-focus"]').click();
     await expect(page.locator(focus)).toHaveAttribute('data-ex', 'hack-squat');
     await expect(page.locator('body')).toHaveClass(/locked/);
@@ -38,6 +38,7 @@ test.describe('modalità trainer', () => {
 
   test('superset: la spunta della pos. 1 sposta la pagina sul partner (INV-096, INV-145)', async ({ page }) => {
     await apri(page, { ora: ORA_S2 });
+    await apriCard(page, 'australian-pull-up');               // il 🔍 di una card chiusa è nascosto, come nella 1.0 (r.735)
     await card(page, 'australian-pull-up').locator('[data-a="focus"]').click();
     const f = page.locator(focus);
     await expect(f).toHaveAttribute('data-ex', 'australian-pull-up');

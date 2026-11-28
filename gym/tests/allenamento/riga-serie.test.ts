@@ -59,7 +59,7 @@ describe('rigaSerie (bp-3 §6.1)', () => {
     const h = rigaSerie(riga(e, { kg: { valore: 0, origine: 'target' }, reps: { valore: null, origine: 'vuoto' } }));
     expect(h).not.toContain('data-f="kg"');
     expect(h).toContain('class="serie tempo"');
-    expect(h).toContain('aria-label="Serie 2, secondi: vuoto. Modifica"><b class="tnum">sec</b>');
+    expect(h).toContain('aria-label="Serie 2, sec: vuoto. Modifica"><b class="tnum">sec</b>');
     expect(intestazioneColonne(e)).toBe('<div class="sethead tempo"><span>#</span><span>Secondi</span><span>Fatta</span></div>');
   });
 
@@ -69,8 +69,21 @@ describe('rigaSerie (bp-3 §6.1)', () => {
     const h = rigaSerie(riga(e, { i: 3, max: true, reps: vuoto, ultimaReps: 9 }));
     expect(h).toContain('class="serie maxset"');
     expect(h).toContain('4<i class="mx">MAX</i>');
-    expect(h).toContain('aria-label="Serie 4, ripetizioni: al massimo. Modifica"><b class="tnum">max (9)</b>');
-    expect(rigaSerie(riga(e, { i: 3, max: true, reps: vuoto }))).toContain('<b class="tnum">max</b>');
+    expect(h).toContain('aria-label="Serie 4, ripetizioni: max, la volta scorsa 9. Modifica"><b class="tnum">max (9)</b>');
+    expect(rigaSerie(riga(e, { i: 3, max: true, reps: vuoto }))).toContain('aria-label="Serie 4, ripetizioni: max. Modifica"><b class="tnum">max</b>');
+  });
+
+  it('WCAG 2.5.3: col valore vuoto il nome accessibile contiene la parola visibile (kg, rip, sec, max)', () => {
+    const e = ex(b2, 'hack-squat');
+    const vuoto = { valore: null, origine: 'vuoto' } as const;
+    const h = rigaSerie(riga(e, { kg: vuoto, reps: vuoto }));
+    expect(h).toContain('aria-label="Serie 2, carico in kg: vuoto. Modifica"><b class="tnum">kg</b>');
+    expect(h).toContain('aria-label="Serie 2, rip: vuoto. Modifica"><b class="tnum">rip</b>');
+    // ogni bottone-valore vuoto: le parole visibili (senza la parte fra parentesi) stanno nel nome, come le cerca axe
+    const casi = [h, rigaSerie(riga(ex(b1, 'plank'), { reps: vuoto })), rigaSerie(riga(e, { i: 3, max: true, reps: vuoto, ultimaReps: 9 }))];
+    const coppie = casi.flatMap((x) => [...x.matchAll(/aria-label="([^"]*)"><b class="tnum">([^<]*)<\/b>/g)].map((r): [string, string] => [r[1] ?? '', r[2] ?? '']));
+    expect(coppie.map(([, testo]) => testo)).toEqual(['kg', 'rip', 'sec', '22,5', 'max (9)']);
+    for (const [nome, testo] of coppie) expect(nome.toLowerCase()).toContain(testo.replace(/\s*\([^)]*\)/, '').toLowerCase());
   });
 
   it('corpo libero / elastico: cella di sola lettura col testo del corpo, escapato', () => {
