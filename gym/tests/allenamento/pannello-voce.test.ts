@@ -15,9 +15,11 @@ describe('pannelloVoce', () => {
     expect(h).toContain('<button class="prova" data-a="voceprova" aria-label="Prova la voce">▶︎</button>');
   });
 
-  it('senza speechSynthesis il pannello resta, si chiama «Suoni» e non ha la prova della voce', () => {
+  it('senza speechSynthesis il pannello resta, si chiama «Suoni» (titolo e gruppo) e non ha la prova della voce', () => {
     const h = pannelloVoce(false, 'off');
     expect(h.startsWith('<div class="voce"><span>🔊 Suoni</span>')).toBe(true);
+    expect(h).toContain('<div class="seg" role="group" aria-label="Volume dei suoni">');
+    expect(h).not.toContain('Volume della voce');
     expect(livelli(h)).toEqual(['off on true Off', 'bassa  false Bassa', 'media  false Media']);
     expect(h).not.toContain('voceprova');
     expect(h.endsWith('</div></div>')).toBe(true);

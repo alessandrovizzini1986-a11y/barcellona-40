@@ -1,8 +1,9 @@
 /* Pannello voce (INV-139, r.2787–2793) e pannello «☀ Schermo» (bp-2 §7.1, C-28) nell'hero: puri. Sotto le tre modalità
    dello schermo c'è sempre la riga schermo.limite (§5.5). «Tactical Dark Forge», decisione 7: il livello della voce regola
    anche i suoni (feedback/suono.ts), quindi il pannello c'è sempre, anche senza speechSynthesis, così i suoni si possono
-   spegnere; senza sintesi vocale si chiama «Suoni» e non ha il bottone di prova della voce. Con la voce il titolo resta
-   «🔊 Voce» (testo e righe di oggi: «Voce e suoni» a 360 px andrebbe a capo parola per parola). */
+   spegnere; senza sintesi vocale si chiama «Suoni» (titolo e nome del gruppo) e non ha il bottone di prova della voce. Con
+   la voce il markup resta quello di oggi, titolo «🔊 Voce» compreso («Voce e suoni» a 360 px andrebbe a capo parola per
+   parola). */
 import type { LivelloVoce, ModalitaSchermo } from '../../types.ts';
 import { esc } from '../dom.ts';
 import { testo } from '../testi.ts';
@@ -12,7 +13,7 @@ const MODALITA: readonly [ModalitaSchermo, string][] = [['seduta', 'Seduta'], ['
 
 export function pannelloVoce(disponibile: boolean, livello: LivelloVoce): string {
   return '<div class="voce"><span>' + (disponibile ? '🔊 Voce' : '🔊 Suoni') +
-    '</span><div class="seg" role="group" aria-label="Volume della voce">' +
+    '</span><div class="seg" role="group" aria-label="' + (disponibile ? 'Volume della voce' : 'Volume dei suoni') + '">' +
     LIVELLI.map(([l, t]) => '<button data-a="voce" data-v="' + l + '" class="' + (l === livello ? 'on' : '') + '" aria-pressed="' +
       String(l === livello) + '">' + t + '</button>').join('') +
     '</div>' + (disponibile ? '<button class="prova" data-a="voceprova" aria-label="Prova la voce">▶︎</button>' : '') + '</div>';
