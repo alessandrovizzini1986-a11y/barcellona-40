@@ -1,0 +1,171 @@
+/* IronHorse 2.0 · strumenti da sala (contratto §3.11, §5.1, §5.3; bp-3 §7.1, §8.4, §10.4–§10.5): cassetto del
+   tastierino (#cassetto), Focus Bar (#focus-bar), foglio dei dischi (.dischi dentro .sheet.alto).
+   Colori SOLO da var(--…) e color-mix(); livelli solo dai token; tocchi ≥ 44 px (--tocco), tasti 56 (--tasto-h).
+   Identità piena (--lime-id, C-27/D-32) solo su «✓ Conferma & Recupera» e, a recupero scaduto, su anello e
+   «VAI!»/«VAI CAVALLO»; tutto il resto con gli accenti desaturati. */
+
+/* ---------------- cassetto: non modale, la pagina dietro resta visibile e scorrevole (bp-3 §7.2) ---------------- */
+#cassetto{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-cassetto);max-width:660px;margin:0 auto;
+  background:var(--e3);border:1px solid var(--linea-2);border-bottom:none;border-radius:30px 30px 0 0;
+  padding:4px 14px calc(12px + env(safe-area-inset-bottom));max-height:100svh;overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 22px 50px -22px color-mix(in srgb,black 85%,transparent)}
+#cassetto:not(.aperto){display:none}
+#cassetto.aperto{animation:cs-su .28s var(--ease)}
+@keyframes cs-su{from{transform:translateY(100%)}to{transform:none}}
+/* la riga modificata resta sopra il cassetto (scrollIntoView nearest + margine) ed è evidenziata */
+body.cassetto-aperto{padding-bottom:calc(var(--cassetto-h,520px) + 24px)}
+body.cassetto-aperto .serie{scroll-margin-bottom:calc(var(--cassetto-h,520px) + 16px)}
+.serie.in-modifica{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
+/* col cassetto aperto il conto sta nella sua testata: Focus Bar e navigazione della modalità trainer nascoste */
+body.cassetto-aperto #focus-bar{display:none}
+body.cassetto-aperto .fx-nav{visibility:hidden}
+
+.cs-maniglia{width:42px;height:4px;border-radius:99px;background:var(--linea-2);margin:6px auto 4px}
+.cs-testa{display:flex;align-items:center;gap:10px;min-height:48px}
+.cs-tit{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.cs-tit b{font-size:15px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-target{font-size:12px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-timer{flex:none;font-size:15px;font-weight:900;color:var(--acc)}
+.cs-x{flex:none;width:var(--tocco);height:var(--tocco);border-radius:50%;background:var(--e2);border:1px solid var(--linea-2);
+  font-size:17px;font-weight:900;color:var(--testo-2)}
+.cs-msg{margin:2px 0 6px;padding:8px 11px;border-radius:12px;font-size:13px;font-weight:700;color:var(--warn);
+  background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+
+.cs-campi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}
+.cs-campi.uno{grid-template-columns:1fr}
+.cs-campo{display:flex;flex-direction:column;gap:4px;min-width:0;padding:6px 10px 8px;border-radius:16px;
+  border:1px solid var(--linea);background:var(--e1)}
+.cs-campo.attivo{border-color:var(--acc)}
+.cs-etichetta{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-3)}
+.cs-display{display:flex;align-items:center;min-height:var(--tocco);padding:0 6px;border-radius:10px;cursor:pointer;
+  font-size:30px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:var(--num);color:var(--testo-2)}
+.cs-display.attivo{color:var(--testo)}
+.cs-display.fresco{background:var(--st-fuoco)}
+.cs-display.attivo::after{content:'';width:2px;height:28px;margin-left:3px;background:var(--acc);animation:cs-cursore 1s steps(1) infinite}
+@keyframes cs-cursore{50%{opacity:0}}
+.cs-pref{font-style:normal;font-size:15px;font-weight:800;color:var(--testo-2);margin-right:2px;white-space:pre}
+.cs-segnaposto{font-size:17px;font-weight:700;color:var(--testo-3)}
+.cs-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--e0);border:1px solid var(--linea)}
+.cs-seg button{flex:1;min-height:var(--tocco);border-radius:9px;font-size:13px;font-weight:800;color:var(--testo-2)}
+.cs-seg button.on{background:var(--tasto-giu);color:var(--testo)}
+
+.cs-rapidi{display:flex;gap:8px;margin-bottom:8px}
+.cs-rapido{flex:1;min-width:0;min-height:48px;border-radius:14px;background:var(--e2);border:1px solid var(--linea-2);
+  font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.cs-rapido:active{background:var(--tasto-giu)}
+.cs-tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cs-tasto{min-height:var(--tasto-h);border-radius:14px;background:var(--tasto);font-size:24px;font-weight:800;color:var(--testo);
+  font-variant-numeric:tabular-nums;font-family:var(--num)}
+.cs-tasto:active{background:var(--tasto-giu)}
+.cs-tasto.cs-fn{color:var(--testo-2)}
+.cs-tasto:disabled{color:var(--testo-off);cursor:default}
+.cs-tasto sup{font-size:13px;vertical-align:super;margin-left:1px}
+.cs-tasto[data-tasto=segno]{font-size:14px}
+.cs-tasto.largo{grid-column:span 3}
+.cs-avanti{grid-column:span 2;font-size:15px;font-family:inherit}
+.cs-conferma{position:sticky;bottom:0;display:block;width:100%;min-height:60px;margin-top:10px;padding:0 12px;border-radius:18px;
+  background:var(--lime-id);color:var(--inchiostro);font-size:16px;font-weight:900;letter-spacing:.01em;
+  box-shadow:0 14px 30px -16px color-mix(in srgb,var(--lime-id) 75%,transparent)}
+.cs-conferma:active{transform:scale(.98)}
+
+/* schermi bassi (iPhone SE e simili): variante compatta */
+@media (max-height:700px){
+  .cs-tasto{min-height:48px}
+  .cs-rapido{min-height:var(--tocco)}
+  .cs-display{font-size:26px}
+  .cs-testa{min-height:var(--tocco)}
+}
+/* orizzontale: campi e rapidi a sinistra, tastierino a destra, conferma sotto a tutta larghezza */
+@media (max-height:480px){
+  #cassetto.aperto{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start;
+    grid-template-areas:"m m" "t t" "g g" "c k" "r k" "x x"}
+  .cs-maniglia{grid-area:m}.cs-testa{grid-area:t}.cs-msg{grid-area:g}.cs-campi{grid-area:c}.cs-rapidi{grid-area:r}
+  .cs-tasti{grid-area:k}.cs-conferma{grid-area:x}
+  .cs-tasto{min-height:var(--tocco)}
+}
+
+/* ---------------- Focus Bar (bp-3 §8.4, bp-2 §9): sopra la tab bar, sopra la modalità trainer (N-01) ---------------- */
+#focus-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);
+  z-index:var(--z-fb);max-width:520px;margin:0 auto}
+body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-index:calc(var(--z-focus) + 2)}
+.fb{display:flex;align-items:center;gap:5px;min-height:var(--fb-h);padding:5px 6px 5px 5px;border-radius:24px;
+  border:1px solid var(--linea-2);background:color-mix(in srgb,var(--e4) 78%,transparent);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:inset 0 1px 0 var(--st-giu),0 18px 40px -14px color-mix(in srgb,black 85%,transparent)}
+@media (prefers-reduced-transparency:reduce){ :root .fb{background:var(--e4)} }
+.fb-corpo{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 2px;border-radius:18px;text-align:left}
+.fb-corpo:active{background:var(--st-giu)}
+.fb-anello{position:relative;flex:none;width:54px;height:54px}
+.fb-anello svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
+.fb-anello .bgc{fill:none;stroke:var(--linea-2);stroke-width:5}
+.fb-anello .fg{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.fb-tempo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--acc)}
+.fb-tempo i{font-style:normal;font-size:10.5px;letter-spacing:-.07em;margin-top:1px}
+.fb-testi{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.fb-titolo{font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-sotto{font-size:11px;color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la prossima serie è l'informazione che serve: fino a due righe */
+.fb-prossima{font-size:11.5px;color:var(--testo);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+.fb-sole{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:var(--e4);font-size:11px;color:var(--warn)}
+.fb-btn{flex:none;min-width:var(--tocco);min-height:var(--tocco);padding:0 6px;border-radius:14px;border:1px solid var(--linea-2);
+  background:var(--e2);font-size:13px;font-weight:800;color:var(--testo)}
+.fb-btn:active{background:var(--tasto-giu)}
+.fb-btn:disabled{color:var(--testo-off);cursor:default}
+/* seduta: anello = serie fatte / serie del giorno, persistente su tutte le tab */
+.fb--seduta .fb-tempo{color:var(--testo);font-size:13px}
+/* scaduto (bp-3 §8.4): bordo e fondo sull'accento desaturato; il lime pieno solo su anello e «VAI!» / «VAI CAVALLO»
+   (C-27, D-32), lampeggio di r.293–294 (fermo con riduci movimento, base.css) */
+.fb--scaduto{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--e4))}
+.fb--scaduto .fg{stroke:var(--lime-id)}
+.fb--scaduto .fb-tempo{color:var(--lime-id);font-size:12px;animation:fb-lampeggio 1s steps(1) infinite}
+@keyframes fb-lampeggio{50%{opacity:.25}}
+/* lampo di 600 ms alla scadenza viva: l'unico segnale visivo su iPhone senza vibrazione (bp-2 §9) */
+.fb.lampo{animation:fb-lampo .6s steps(2) 1}
+@keyframes fb-lampo{0%{background:color-mix(in srgb,var(--acc) 55%,var(--e4))}100%{background:color-mix(in srgb,var(--acc) 18%,var(--e4))}}
+/* plank e cronometro RT: ciano */
+.fb--plank .fg,.fb--rt .fg{stroke:var(--ciano)}
+.fb--plank .fb-tempo,.fb--rt .fb-tempo{color:var(--ciano)}
+
+/* ---------------- foglio dei dischi (bp-3 §10.4–§10.5): sopra il cassetto (.sheet.alto) ---------------- */
+.dischi-nota{font-size:13px;color:var(--testo-2);line-height:1.5;margin:4px 0 10px}
+.dischi-seg{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:var(--e0);border:1px solid var(--linea)}
+.dischi-seg button{flex:1;min-width:0;min-height:var(--tocco);border-radius:9px;font-size:13px;font-weight:800;color:var(--testo-2)}
+.dischi-seg button.on{background:var(--tasto-giu);color:var(--testo)}
+.dischi-base{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;color:var(--testo-2)}
+.dischi-base span{flex:1}
+.dischi-base b{color:var(--testo)}
+.dischi .bilanciere{display:block;width:100%;height:auto;margin:6px 0 2px}
+.bilanciere .b-asta,.bilanciere .b-collare{fill:var(--d-ferro)}
+.bilanciere .b-manicotto{fill:var(--linea-ui)}
+.bilanciere .et{fill:var(--inchiostro-n);font-size:10.5px;font-weight:800;font-family:system-ui}
+.bilanciere .et.d2-5{fill:var(--testo)}
+.disco.d25{fill:var(--d25)}.disco.d20{fill:var(--d20)}.disco.d15{fill:var(--d15)}.disco.d10{fill:var(--d10)}.disco.d5{fill:var(--d5)}
+.disco.d2-5{fill:var(--d2-5);stroke:var(--d-bordo);stroke-width:1.5}
+.disco.dcromo{fill:var(--dcromo);stroke:var(--dcromo-2);stroke-width:1.5}
+.q{display:inline-block;flex:none;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.q.d25{background:var(--d25)}.q.d20{background:var(--d20)}.q.d15{background:var(--d15)}.q.d10{background:var(--d10)}.q.d5{background:var(--d5)}
+.q.d2-5{background:var(--d2-5);border:1px solid var(--d-bordo)}
+.q.dcromo{background:linear-gradient(var(--dcromo),var(--dcromo-2))}
+.dischi-chip{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:800;color:var(--testo-2);margin:0 0 6px}
+.dischi-chip span{display:inline-flex;align-items:center}
+.dischi-testo{font-size:21px;font-weight:900;letter-spacing:-.02em;color:var(--testo);margin:6px 0 2px}
+.dischi-piccolo{font-size:12px;color:var(--testo-2);margin-bottom:6px}
+.dischi-avviso{margin:8px 0;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;color:var(--warn);
+  background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.dischi-alternative{display:flex;gap:8px;margin-top:8px}
+.dischi-alternative .btn{flex:1}
+.dischi-usa{width:100%;margin-top:10px}
+.dischi-alternative .dischi-usa{margin-top:0}
+.dischi-righe{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.dischi-riga{display:flex;align-items:center;gap:8px}
+.dischi-taglio{flex:1;display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.dischi-n{min-width:76px;text-align:center;font-weight:800}
+.disco-mini{flex:none;width:32px;height:32px}
+.dischi-sezione{font-size:15px;font-weight:900;margin:4px 0}
+.dischi-link{margin-top:12px}
+
+@media (forced-colors:active){
+  .cs-tasto,.cs-rapido,.fb-btn,.cs-display{border:1px solid ButtonText}
+}
