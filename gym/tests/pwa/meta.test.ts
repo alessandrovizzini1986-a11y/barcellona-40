@@ -39,7 +39,7 @@ describe('trainer.html (INV-194, D-32)', () => {
   it('referrer no-referrer; meta, anteprima e corpo della 1.0', () => {
     expect(trainer).toContain('<meta name="referrer" content="no-referrer">');
     for (const s of ['<title>Alessandro Vizzini · IronHorse</title>', '<meta name="robots" content="noindex, nofollow, noarchive" />',
-      '<meta property="og:type" content="profile">', 'og-trainer.jpg?v=6', '<meta name="twitter:card" content="summary_large_image">',
+      '<meta property="og:type" content="profile">', 'og-trainer.jpg?v=7', '<meta name="twitter:card" content="summary_large_image">',
       '<link rel="canonical" href="https://alessandrovizzini1986-a11y.github.io/barcellona-40/gym/trainer.html">',
       '<img class="av" src="ale.jpg" alt="Alessandro Vizzini">', '<h1>Alessandro Vizzini</h1>',
       '<p><b>Allenamenti · vista trainer</b><br>Ultima seduta, progressi e avvisi</p>',
