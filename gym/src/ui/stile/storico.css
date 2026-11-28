@@ -1,0 +1,227 @@
+/* IronHorse 2.0 · Storico (P10, contratto §3.12, §5.1, §5.3): porting delle regole della 1.0 (r.376–425 storico e
+   scheda compilata, r.606–617 gruppi, r.782–850 colpo d'occhio) coi token di bp-3 §3.8, più mappa muscolare
+   (bp-3 §9.4–9.6), landmark (bp-4 §8.5), «Da sistemare» e foglio del briefing. Colori SOLO da var(--…) e color-mix().
+   La scheda compilata (.sc…) non è sotto #view-history: la usa anche il report della giornata (P11, che ne cura la
+   stampa in stampa.css). Target ≥ 44 px (bp-3 §3.6). */
+
+/* ---------------- tessere e volume per sessione (r.377–390) ---------------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.tile{background:linear-gradient(170deg,var(--e3),var(--e1));border:1px solid var(--linea);border-radius:15px;padding:13px 12px}
+.tile b{display:block;font-size:23px;font-weight:900;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-3);margin-top:6px}
+.tile:nth-child(1) b{color:var(--c1)}
+.tile:nth-child(2) b{color:var(--c2)}
+.tile:nth-child(3) b{color:var(--c4)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:88px;margin-top:6px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.bars .b i{width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc-2) 35%,transparent));
+  min-height:4px;transition:height .7s var(--ease)}
+.bars .b span{font-size:8.5px;color:var(--testo-3);font-weight:700;white-space:nowrap}
+
+/* ---------------- elenco sedute (r.391–398): details.card.sess ---------------- */
+.sess summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;min-height:48px}
+.sess summary::-webkit-details-marker{display:none}
+.sess .d{font-weight:900;font-size:15px;letter-spacing:-.01em}
+.sess .meta{flex:1 1 100%;font-size:11.5px;color:var(--testo-2);line-height:1.4}
+.sess .meta b{color:var(--testo);font-weight:800}
+.chartwrap{margin-top:12px}
+#chartEx{width:100%;min-height:var(--tocco)}
+
+/* ---------------- scheda compilata (r.400–425) ---------------- */
+.scmeta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+.scmeta span{font-size:11px;font-weight:800;padding:5px 9px;border-radius:99px;background:var(--e3);color:var(--testo-2);border:1px solid var(--linea)}
+.scmeta span.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.sc{margin-top:12px;border:1px solid var(--linea);border-radius:14px;background:var(--e1);overflow:hidden}
+.sch{display:flex;align-items:center;gap:10px;padding:11px 12px 8px}
+.sch .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--exc,var(--acc));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--exc,var(--acc)) 22%,transparent)}
+.sch b{font-size:15px;font-weight:900;letter-spacing:-.02em}
+.sch .scg{font-size:10.5px;color:var(--testo-3);font-weight:700;margin-top:2px;letter-spacing:.03em}
+.sch .scn{flex:none;font-size:12px;font-weight:900;color:var(--testo-2);font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:99px;background:var(--e3)}
+.sch .scn.full{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.schead,.scr{display:grid;grid-template-columns:30px 1fr 1fr 74px;gap:6px;align-items:center;padding:7px 12px;font-variant-numeric:tabular-nums}
+.schead{font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-3);padding-top:0;padding-bottom:4px}
+.scr{border-top:1px solid var(--linea);font-size:13px}
+.scr .n{font-weight:900;color:var(--testo-3);font-size:12px}
+.scr .n i{display:block;font-style:normal;font-size:7px;letter-spacing:.08em;color:var(--c4)}
+.scr .t{color:var(--testo-2)}
+.scr .f{font-weight:900;color:var(--testo)}
+.scr .s{font-size:10.5px;font-weight:900;text-align:right;white-space:nowrap}
+.scr.ok .s{color:var(--ok)}
+.scr.up .s,.scr.up .f{color:var(--c2)}
+.scr.down .s{color:var(--warn)}
+.scr.max .s,.scr.max .f{color:var(--c4)}
+.scr.nd .s,.scr.skip .s{color:var(--testo-3)}
+.scr.skip .t,.scr.skip .f{color:var(--testo-3);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--testo) 25%,transparent)}
+.scnote{padding:8px 12px 11px;font-size:11.5px;color:var(--testo-3);border-top:1px solid var(--linea);line-height:1.4}
+.scnota{margin-top:12px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--acc) 7%,transparent);
+  border:1px solid color-mix(in srgb,var(--acc) 20%,transparent);font-size:13px;line-height:1.45}
+.scnota b{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:3px}
+
+/* ---------------- gruppi muscolari: barre (r.610–617) ---------------- */
+.gbars{margin-top:6px}
+.gbar{margin:11px 0}
+.gbar .t{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;margin-bottom:5px}
+.gbar .t b{font-weight:800;letter-spacing:.02em}
+.gbar .t span{color:var(--testo-3);font-weight:700;font-variant-numeric:tabular-nums;font-size:10.5px}
+.gbar .track{height:9px;border-radius:99px;background:color-mix(in srgb,var(--testo) 6%,transparent);overflow:hidden}
+.gbar .track i{display:block;height:100%;border-radius:99px;background:var(--gc,var(--acc));
+  transition:width .8s var(--ease);box-shadow:0 0 12px -2px var(--gc,var(--acc))}
+
+/* ---------------- colpo d'occhio (r.784–850): i bagliori restano qui, identità (bp-3 §3.8) ---------------- */
+.glance{margin:16px 0 4px}
+.ghero{display:flex;align-items:center;gap:16px;padding:18px;border-radius:26px;border:1px solid var(--linea);
+  background:radial-gradient(110% 90% at 0% 0%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),var(--e1)}
+.gring{width:92px;height:92px}
+.gring .mid b{font-size:24px}
+.gday{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:3px}
+.gday span{font-size:15px;color:var(--testo-2);font-weight:800;letter-spacing:-.01em}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.gchips span{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--e3);color:var(--testo-2);border:1px solid var(--linea)}
+.gchips span.on{color:var(--c2);border-color:color-mix(in srgb,var(--c2) 40%,transparent);background:color-mix(in srgb,var(--c2) 10%,transparent)}
+.gtiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.gt{position:relative;display:flex;flex-direction:column;gap:3px;padding:10px 11px 11px;border-radius:18px;background:var(--e1);
+  border:1px solid var(--linea);overflow:hidden}
+.gt::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--gc,var(--linea-2))}
+.gt.ok{--gc:var(--ok)}
+.gt.up{--gc:var(--c2)}
+.gt.down{--gc:var(--warn)}
+.gt.part,.gt.skip{--gc:var(--err)}
+.gfig{height:52px;display:flex;align-items:center;justify-content:center;background:var(--e0);border-radius:12px;margin-bottom:5px;padding:2px 6px}
+.gfig .fig{height:100%;width:auto;max-width:100%}
+.gfig .fig polyline{stroke-width:6}
+.gdot{width:14px;height:14px;border-radius:50%;background:var(--exc,var(--acc))}
+.gt b{font-size:13.5px;font-weight:900;letter-spacing:-.015em;line-height:1.2}
+.gtx{font-size:12px;font-weight:800;color:var(--testo);opacity:.82;line-height:1.3}
+.gst{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.gst span{font-size:10px;font-weight:900;letter-spacing:.02em;padding:3px 7px;border-radius:7px;background:var(--e3);color:var(--testo-2)}
+.gt .ges{color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,transparent)}
+.gst .gmx{color:var(--c4);background:color-mix(in srgb,var(--c4) 13%,transparent)}
+.gst .grir{color:var(--c5);background:color-mix(in srgb,var(--c5) 14%,transparent)}
+.gst .gpr{background:color-mix(in srgb,var(--c4) 18%,transparent)}
+.gsig{margin-top:10px;padding:13px 15px;border-radius:20px;background:var(--e1);border:1px solid var(--linea)}
+.gsig ul{list-style:none;margin-top:7px}
+.gsig li{position:relative;padding:6px 0 6px 20px;font-size:13px;line-height:1.4;color:var(--testo-2);border-top:1px solid var(--linea)}
+.gsig li:first-child{border-top:none}
+.gsig li b{color:var(--testo)}
+.gsig li::before{position:absolute;left:0;top:6px;font-weight:900}
+.gsig li.up::before{content:'▲';color:var(--c2)}
+.gsig li.down::before{content:'▼';color:var(--warn)}
+.gsig li.warn::before{content:'!';color:var(--err);left:4px}
+.gsig li.pr::before{content:'★';color:var(--c4)}
+.gsig li.nota{padding-left:0}
+.gcard{margin-top:10px;padding:14px 15px;border-radius:20px;background:var(--e1);border:1px solid var(--linea)}
+.gval{border-color:color-mix(in srgb,var(--warn) 35%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--warn) 8%,transparent),transparent 60%),var(--e1)}
+.gval .eyebrow{color:var(--warn)}
+.gval ul{list-style:none;margin-top:6px}
+.gval li{padding:7px 0;border-top:1px solid var(--linea);font-size:13px;color:var(--testo-2);line-height:1.4}
+.gval li:first-child{border-top:none}
+.gval li b{color:var(--testo)}
+.gval.ok{border-color:color-mix(in srgb,var(--ok) 30%,transparent);background:var(--e1);display:flex;flex-direction:column;gap:2px}
+.gval.ok b{color:var(--ok);font-size:14px}
+.gval.ok span{font-size:11.5px;color:var(--testo-3);font-weight:700}
+.gweeks{display:grid;grid-template-columns:22px repeat(var(--n),1fr);gap:7px 6px;align-items:center;justify-items:center;margin-top:11px}
+.gweeks .wh{font-size:10px;font-weight:900;color:var(--testo-3);letter-spacing:.04em}
+.gweeks .wh.now{color:var(--acc)}
+.gweeks .gh{font-size:12px;font-weight:900;color:var(--testo-2)}
+.gweeks i,.glegend i{display:block;width:100%;max-width:34px;height:22px;border-radius:8px;background:var(--e3);border:1px dashed transparent}
+.gweeks i.miss,.glegend i.miss{background:transparent;border-color:color-mix(in srgb,var(--err) 45%,transparent)}
+.gweeks i.on,.glegend i.on{background:var(--ok);box-shadow:0 0 10px -3px var(--ok)}
+.gweeks i.on.mid,.glegend i.on.mid{background:var(--warn);box-shadow:none}
+.gweeks i.on.low,.glegend i.on.low{background:var(--err);box-shadow:none}
+.gweeks i.pt{outline:2px solid var(--c2);outline-offset:2px}
+.glegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;font-size:10.5px;font-weight:800;color:var(--testo-3)}
+.glegend span{display:flex;align-items:center;gap:5px}
+.glegend i{width:14px;height:10px;border-radius:4px}
+.gpr-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--linea)}
+.gpr-row:first-of-type{border-top:none;margin-top:6px}
+.gpr-row b{display:block;font-size:13.5px;font-weight:900;letter-spacing:-.01em;color:var(--exc,var(--testo))}
+.gpr-row span{display:block;font-size:11px;color:var(--testo-3);font-weight:700;margin-top:1px}
+.gpr-row em{flex:none;min-width:50px;text-align:right;font-style:normal;font-size:13px;font-weight:900;font-family:var(--num);color:var(--testo-2)}
+.gpr-row em.su{color:var(--ok)}
+.gpr-row em.giu{color:var(--warn)}
+
+/* ---------------- badge «da verificare» (bp-3 §15) ---------------- */
+.badge-verifica{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;
+  border-radius:99px;border:1px dashed color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn);vertical-align:1px}
+
+/* ---------------- scelta a segmenti (mappa, briefing): ≥ 44 px; .seg è del pannello voce (P08) ---------------- */
+.storico-seg{display:flex;gap:6px;margin-top:10px}
+.storico-seg button{flex:1;min-height:var(--tocco);padding:0 10px;border-radius:12px;border:1px solid var(--linea-2);background:var(--tasto);
+  color:var(--testo-2);font-weight:800;font-size:13px}
+.storico-seg button.on{background:color-mix(in srgb,var(--acc) 16%,var(--tasto));border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--testo)}
+
+/* ---------------- mappa muscolare (bp-3 §9.4–9.6) ---------------- */
+.mappa-card .mtesta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mper{font-size:12px;font-weight:700;color:var(--testo-2);margin-top:4px}
+.mfig{display:flex;justify-content:center;margin-top:12px}
+svg.mappa{width:100%;max-width:420px;height:auto;display:block;touch-action:manipulation}
+.mappa .sagoma{fill:var(--e2);stroke:var(--linea-ui);stroke-width:1.5}
+.mappa .m{stroke:var(--m-bordo);stroke-width:2;stroke-linejoin:round;cursor:pointer}
+.mappa .m.f0,.mq.f0{fill:var(--m0);background:var(--m0)}
+.mappa .m.f1,.mq.f1{fill:var(--m1);background:var(--m1)}
+.mappa .m.f2,.mq.f2{fill:var(--m2);background:var(--m2)}
+.mappa .m.f3,.mq.f3{fill:var(--m3);background:var(--m3)}
+.mappa .m.sel{stroke:var(--testo);stroke-width:2.5}
+.mappa .mlbl{fill:var(--testo-2);font-size:14px;font-weight:700}
+.mleg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:11px;font-weight:800;color:var(--testo-2)}
+.mleg span{display:flex;align-items:center;gap:6px}
+.mq{display:inline-block;flex:none;width:14px;height:14px;border-radius:4px;border:1px solid var(--linea-ui)}
+.mdett{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--e2);font-size:13px;line-height:1.45;min-height:44px}
+.mdett:empty{display:none}
+.mdett ul{list-style:none;margin-top:6px}
+.mdett li{padding:3px 0;color:var(--testo-2);font-size:12.5px}
+.mvuota{margin-top:12px;color:var(--testo-2);font-size:13px}
+.melenco{margin-top:10px}
+.mgr{margin-top:10px}
+.mgr .eyebrow{margin-bottom:4px}
+.mriga{display:grid;grid-template-columns:18px 1fr auto 74px;align-items:center;gap:8px;width:100%;min-height:var(--tocco);padding:0 10px;
+  border:1px solid transparent;border-radius:12px;background:none;text-align:left;font-size:13px}
+.mriga.on{background:var(--e3);border-color:var(--linea-2)}
+.mriga .ms{font-weight:900;font-family:var(--num);color:var(--testo)}
+.mriga .mf{font-size:11px;font-weight:800;color:var(--testo-3);text-align:right}
+.mescl,.mnota{margin-top:8px;font-size:12px}
+
+/* ---------------- landmark RP (bp-4 §8.5): grigi neutri, niente rosso né verde ---------------- */
+.landmark summary{list-style:none;cursor:pointer;min-height:var(--tocco);display:flex;align-items:center;font-weight:800;font-size:13.5px}
+.landmark summary::-webkit-details-marker{display:none}
+.landmark summary::after{content:'▾';margin-left:auto;color:var(--testo-3)}
+.landmark[open] summary::after{content:'▴'}
+.lmriga{padding:10px 0;border-top:1px solid var(--linea)}
+.lmriga:first-of-type{border-top:none}
+.lmt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px}
+.lmn{margin-left:auto;font-size:11.5px;color:var(--testo-2);font-weight:700}
+.lmbarra{position:relative;height:10px;margin-top:7px;border-radius:99px;overflow:hidden;background:var(--e3)}
+.lmbarra i{position:absolute;top:0;bottom:0}
+.lmbarra .z0{background:color-mix(in srgb,var(--testo) 6%,transparent)}
+.lmbarra .z1{background:color-mix(in srgb,var(--testo) 14%,transparent)}
+.lmbarra .z2{background:color-mix(in srgb,var(--testo) 26%,transparent)}
+.lmbarra .z3{background:color-mix(in srgb,var(--testo) 14%,transparent)}
+.lmbarra .z4{background:color-mix(in srgb,var(--testo) 6%,transparent)}
+.lmind{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--testo);border-radius:2px}
+.lmrif{font-size:11px;color:var(--testo-3);margin-top:5px}
+.lmnota{margin-top:10px;font-size:12px}
+
+/* ---------------- «Da sistemare» (bp-1 §6.2) ---------------- */
+.dasistemare ul{list-style:none;margin-top:8px}
+.dsriga{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-top:1px solid var(--linea)}
+.dsriga:first-child{border-top:none}
+.dsriga b{display:block;font-size:13.5px}
+.dsriga span{display:block;font-size:12px;color:var(--testo-2)}
+.dsriga.dimenticata b{color:var(--warn)}
+.dsazioni{display:flex;gap:8px}
+
+/* ---------------- briefing per coach AI (bp-4 §10.4) ---------------- */
+.briefing-card{display:flex;flex-direction:column;gap:8px}
+.briefing-card p{font-size:12px}
+.briefing .briefing-testo{width:100%;margin-top:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.4;resize:vertical}
+.briefing p{margin-top:8px;font-size:12px}
+.briefing-azioni{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.briefing-azioni .btn{flex:1 1 140px}
+.briefing-chiudi{width:100%;margin-top:10px}
+
+/* ---------------- stampa: lo Storico non si stampa (r.851) ---------------- */
+@media print{
+  #glance,.briefing-card,.dasistemare{display:none!important}
+}

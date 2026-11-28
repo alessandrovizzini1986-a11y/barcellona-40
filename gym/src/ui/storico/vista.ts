@@ -1,0 +1,281 @@
+/* Vista «Storico» (contratto §3.12, §4.3, §4.5, §4.6, §5.3–5.4; inventario §14; bp-3 §9.4–9.6; bp-4 §8.5, §10.4).
+   Dentro #view-history: #tbanner (lo riempie P12), #glance, #histTop, il bottone del briefing (solo proprietario),
+   #gruppiBox (mappa #mappaMuscoli → landmark → barre → radar), #chartEx/#chartBox/#chartHint, «Da sistemare»
+   (#daSistemare, solo proprietario), #sessList, #datiHost (lo riempie P06 tramite P12).
+   - Lo scheletro si scrive una volta: #tbanner e #datiHost restano gli stessi nodi fra un disegno e l'altro; ogni
+     disegno rifà gli altri contenitori dai modelli puri e poi passa i due host a `est`.
+   - Sedute pigre (§4.6): solo i <summary>; il corpo (scheda compilata) al primo toggle aperto, ricordato in
+     ui.sedutaEspansa. In vista trainer tutte aperte (INV-190) e corpi a blocchi di 3 in requestIdleCallback (ripiego
+     setTimeout 16 ms), dalla più recente; niente «Elimina sessione», landmark, briefing né «Da sistemare» (§4.5).
+   - disegna() SOLO legge (C-30) e calcola tutte le stringhe prima di assegnarle (§5.1); il grafico per esercizio arriva
+     in un requestAnimationFrame successivo (bp-4 §6.2 regola 5). Il dettaglio della mappa (aria-live) resta lo stesso
+     nodo fra un disegno e l'altro (bp-3 §9.6).
+   - Le azioni che scrivono (elimina-seduta, chiudi-dimenticata, scarta-bozza) passano da s.esegui (C-03); mappa,
+     landmark e grafico cambiano solo StatoUi (memoria) e ridisegnano la propria parte. */
+import type { FinestraMappa, IdMuscolo, MotivoModifica, Servizi, Vista } from '../../types.ts';
+import { annota } from '../../errori/diagnostica.ts';
+import { tuttiEs } from '../../dominio/esercizi.ts';
+import { chiuseConSerie } from '../../dominio/metriche.ts';
+import { MAPPA_VERIFICATA, MUSCOLI, serieSettimanali } from '../../dominio/muscoli.ts';
+import { chiudiDimenticata, sessioneInCorso } from '../../persistenza/bonifica.ts';
+import { disegnaGrafico } from '../componenti/grafici.ts';
+import { $, $$, delega, esc } from '../dom.ts';
+import { fmtData } from '../formato.ts';
+import { testo } from '../testi.ts';
+import { T as TB, apriBriefing } from './briefing-foglio.ts';
+import { colpoDOcchio } from './colpo-occhio.ts';
+import { T as TS, daSistemareHtml, vociDaSistemare } from './da-sistemare.ts';
+import { volumeGruppiHtml } from './gruppi.ts';
+import { landmarkHtml } from './landmark.ts';
+import { ORIGINE, VIEWBOX, muscoloVicino } from './mappa-geometria.ts';
+import { SCHELETRO_MAPPA, partiMappa, type PartiMappa } from './mappa-muscoli.ts';
+import { sommariStorico } from './modello.ts';
+import { opzioniGrafico, puntiProgressione, sceltaGrafico, suggerimentoGrafico } from './progressione.ts';
+import { schedaCompilata } from './scheda-compilata.ts';
+import { corpoSeduta, listaSedute, riepilogoTop } from './sedute.ts';
+
+/** bp-3 §9.6: raggio del «tocco vicino», in pixel dello schermo. */
+const RAGGIO_TOCCO_PX = 22;
+/** §4.6: corpi disegnati per ogni passo in idle, in vista trainer. */
+const CORPI_PER_PASSO = 3;
+
+const eMuscolo = (m: string | undefined): m is IdMuscolo => MUSCOLI.some((x) => x.id === m);
+
+function scheletro(trainer: boolean): string {
+  return '<div id="tbanner"></div><div id="glance"></div><div id="histTop"></div>' +
+    (trainer ? '' : '<div class="card briefing-card noshare"><button type="button" class="btn grow" data-a="briefing">' + esc(TB.bottone) +
+      '</button><p class="muted">' + esc(TB.spiega) + '</p></div>') +
+    '<h2 class="sec">' + esc(testo('sezione.gruppi')) + '</h2>' +
+    '<div id="gruppiBox"><div class="card mappa-card" id="mappaMuscoli">' + SCHELETRO_MAPPA + '</div><div id="landmarkBox"></div>' +
+    '<div id="volumeBox"></div></div>' +
+    '<h2 class="sec">' + esc(testo('sezione.progressione')) + '</h2>' +
+    '<div class="card"><select id="chartEx" data-a="grafico" aria-label="Esercizio"></select><div class="chartwrap" id="chartBox"></div>' +
+    '<p class="muted" id="chartHint" style="margin-top:8px"></p></div>' +
+    '<h2 class="sec">' + esc(testo('sezione.sessioni')) + '</h2>' +
+    '<div id="daSistemare"></div><div id="sessList"></div><div id="datiHost"></div>';
+}
+
+export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
+  sezioneDati(host: HTMLElement): void; bannerTrainer(host: HTMLElement): void }): Vista {
+  const trainer = s.modo === 'trainer';
+  const doc = host.ownerDocument, win = doc.defaultView;
+  /** Il <details> dei landmark resta com'era fra un disegno e l'altro (chiuso all'inizio, bp-4 §8.5). */
+  let landmarkAperto = false;
+  let corpiInCoda = false;
+  let graficoInCoda = false;
+  /** Il contenuto del dettaglio della mappa ultimo scritto, per nodo. */
+  const dettagliScritti = new WeakMap<Element, string>();
+
+  const metti = (sel: string, h: string): void => { const el = $(sel, host); if (el) el.innerHTML = h; };
+
+  /** Le stringhe della mappa e dei landmark. bp-3 §9.3 regola 5: «oggi» per il proprietario, in vista trainer la data
+   *  dell'ultima seduta pubblicata. bp-4 §8.3: le righe RP guardano le ultime 4 settimane, qualunque sia la finestra. */
+  const htmlMappa = (): { parti: PartiMappa; landmark: string } => {
+    const d = s.dominio, ctx = s.contesto(), f = s.ui.mappa.finestra;
+    const rif = trainer ? chiuseConSerie(d).pop()?.data ?? ctx.oggi : ctx.oggi;
+    const inCorso = trainer ? null : sessioneInCorso(s.archivio.stato, s.adesso());
+    const ris = serieSettimanali(d, rif, f, inCorso);
+    return {
+      parti: partiMappa({ ris, selezionato: s.ui.mappa.muscolo, verificata: MAPPA_VERIFICATA, modo: s.modo }),
+      landmark: trainer ? '' : landmarkHtml(ris, f === 'media4' ? ris : serieSettimanali(d, rif, 'media4', inCorso), ctx.scheda, landmarkAperto),
+    };
+  };
+  /** bp-3 §9.6: il dettaglio si riscrive solo quando cambia, così il lettore di schermo annuncia la scelta del muscolo
+   *  o della finestra e non ogni ridisegno della vista. */
+  const mettiMappa = (h: { parti: PartiMappa; landmark: string }): void => {
+    metti('#mappaMuscoli .mtop', h.parti.sopra);
+    const dett = $('#mappaMuscoli .mdett', host);
+    if (dett && dettagliScritti.get(dett) !== h.parti.dettaglio) {
+      dett.innerHTML = h.parti.dettaglio;
+      dettagliScritti.set(dett, h.parti.dettaglio);
+    }
+    metti('#mappaMuscoli .mbase', h.parti.sotto);
+    metti('#landmarkBox', h.landmark);
+  };
+  const disegnaMappa = (): void => { mettiMappa(htmlMappa()); };
+
+  const disegnaGraficoScelto = (): void => {
+    const p = s.ui.graficoEx ? puntiProgressione(s.dominio, s.ui.graficoEx) : { punti: [], corpo: false };
+    const grafico = disegnaGrafico(p.punti, { unita: p.corpo ? 'rip' : 'kg' }), suggerimento = suggerimentoGrafico(p);
+    metti('#chartBox', grafico);
+    const hint = $('#chartHint', host);
+    if (hint) hint.textContent = suggerimento;
+  };
+  /** bp-4 §6.2 regola 5: dopo il disegno della vista, il grafico in un requestAnimationFrame successivo (ripiego
+   *  setTimeout 16 ms); più disegni di fila ne chiedono uno solo. */
+  const graficoDopo = (): void => {
+    if (graficoInCoda) return;
+    graficoInCoda = true;
+    const vai = (): void => {
+      graficoInCoda = false;
+      disegnaGraficoScelto();
+    };
+    if (win && typeof win.requestAnimationFrame === 'function') win.requestAnimationFrame(vai);
+    else if (win) win.setTimeout(vai, 16);
+    else vai();
+  };
+
+  /** Il corpo di una seduta (scheda compilata + «Elimina sessione»): una volta sola per <details>. */
+  const disegnaCorpo = (el: HTMLElement): void => {
+    el.dataset['disegnata'] = '1';
+    delete el.dataset['attesa'];
+    const id = el.dataset['id'];
+    const x = s.dominio.sessioni().find((y) => y.id === id && y.chiusa);
+    if (x) el.insertAdjacentHTML('beforeend', corpoSeduta(schedaCompilata(s, x), x.id, trainer));
+  };
+
+  const pianifica = (f: () => void): void => {
+    if (win && typeof win.requestIdleCallback === 'function') win.requestIdleCallback(f);
+    else if (win) win.setTimeout(f, 16);
+    else f();
+  };
+  /** §4.6, vista trainer: a blocchi di 3, dalla più recente (l'ordine del DOM), finché resta qualcosa in attesa. */
+  const corpiABlocchi = (): void => {
+    if (corpiInCoda) return;
+    corpiInCoda = true;
+    const passo = (): void => {
+      try {
+        for (const el of $$('details.sess[data-attesa]', host).slice(0, CORPI_PER_PASSO)) disegnaCorpo(el);
+      } catch (e) {
+        annota('errore', 'vista:storico', e);
+      }
+      if ($('details.sess[data-attesa]', host)) pianifica(passo);
+      else corpiInCoda = false;
+    };
+    pianifica(passo);
+  };
+
+  const vista: Vista = {
+    id: 'storico',
+    host,
+    genDisegnata: -1,
+    disegna() {
+      const d = s.dominio, ctx = s.contesto(), adesso = s.adesso();
+      const es = tuttiEs(d, ctx);
+      s.ui.graficoEx = sceltaGrafico(es, s.ui.graficoEx);
+      // §5.1: prima tutte le stringhe, poi le assegnazioni, così un errore non lascia la vista aggiornata a metà
+      const glance = colpoDOcchio(d, ctx);
+      const top = riepilogoTop(d, adesso);
+      const mappa = htmlMappa();
+      const volume = volumeGruppiHtml(d, ctx, adesso);
+      const opzioni = opzioniGrafico(es);
+      const sistemare = trainer ? '' : daSistemareHtml(vociDaSistemare(s.archivio.stato, adesso, ctx));
+      const lista = listaSedute(sommariStorico(s), {
+        trainer, espanse: s.ui.sedutaEspansa,
+        corpo: (id) => {
+          const x = d.sessioni().find((y) => y.id === id && y.chiusa);
+          return x ? corpoSeduta(schedaCompilata(s, x), id, trainer) : '';
+        },
+      });
+      if (!$('#sessList', host)) host.innerHTML = scheletro(trainer);
+      metti('#glance', glance);
+      metti('#histTop', top);
+      mettiMappa(mappa);
+      metti('#volumeBox', volume);
+      const sel = $<HTMLSelectElement>('#chartEx', host);
+      if (sel) {
+        sel.innerHTML = opzioni;
+        sel.value = s.ui.graficoEx ?? '';
+      }
+      metti('#daSistemare', sistemare);
+      metti('#sessList', lista);
+      const banner = $('#tbanner', host), dati = $('#datiHost', host);
+      if (banner) est.bannerTrainer(banner);
+      if (dati) est.sezioneDati(dati);
+      graficoDopo();
+      if (trainer) corpiABlocchi();
+    },
+  };
+
+  /** Mappa: il muscolo toccato (regione, riga dell'elenco o «tocco vicino» sulla figura, bp-3 §9.6). */
+  const muscoloToccato = (el: HTMLElement, e: Event): IdMuscolo | null => {
+    const diretto = el.dataset['m'] ?? (e.target instanceof Element ? e.target.closest<SVGElement>('[data-m]')?.dataset['m'] : undefined);
+    if (diretto !== undefined) return eMuscolo(diretto) ? diretto : null;
+    const svg = el.closest('svg');
+    if (!svg || !(e instanceof MouseEvent)) return null;
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const kx = VIEWBOX.w / r.width, ky = VIEWBOX.h / r.height;
+    const x = (e.clientX - r.left) * kx, y = (e.clientY - r.top) * ky;
+    const lato = x >= ORIGINE.dietro[0] ? 'dietro' : 'davanti';
+    return muscoloVicino(lato, x - ORIGINE[lato][0], y - ORIGINE[lato][1], RAGGIO_TOCCO_PX * kx);
+  };
+
+  const scrivi = (nome: MotivoModifica, toast: string, fn: Parameters<Servizi['archivio']['modifica']>[1], stile?: 'good'): void => {
+    s.esegui(nome, () => {
+      const p = s.archivio.modifica(nome, fn);
+      if (stile) s.toast(toast, stile);
+      else s.toast(toast);
+      return p;
+    });
+  };
+
+  delega(host, 'click', (azione, el, e) => {
+    const id = el.dataset['id'] ?? '';
+    switch (azione) {
+      case 'elimina-seduta':
+        // INV-167 (r.3130–3134): conferma, poi via dallo storico; toast senza stile né vibrazione
+        if (trainer || !s.conferma(testo('storico.confermaElimina'))) return;
+        s.ui.sedutaEspansa.delete(id);
+        scrivi('elimina-seduta', testo('storico.eliminata'), (st) => { st.sessioni = st.sessioni.filter((x) => x.id !== id); });
+        return;
+      case 'chiudi-dimenticata':
+        if (trainer) return;
+        scrivi('chiudi-dimenticata', TS.chiusa, (st) => {
+          const x = st.sessioni.find((y) => y.id === id);
+          if (x && !x.chiusa) chiudiDimenticata(x, s.adesso());
+        }, 'good');
+        return;
+      case 'scarta-bozza': {
+        if (trainer) return;
+        const voce = vociDaSistemare(s.archivio.stato, s.adesso(), s.contesto()).find((v) => v.id === id);
+        if (!voce || !s.conferma(TS.confermaScarta.replace('{data}', fmtData(voce.data)))) return;
+        // bp-1 §6.2: una dimenticata scartata ha lo snapshot pre-annulla, una bozza pre-scarta-bozza
+        scrivi(voce.classe === 'dimenticata' ? 'annulla-seduta' : 'scarta-bozza', TS.scartata,
+          (st) => { st.sessioni = st.sessioni.filter((x) => x.id !== id || x.chiusa); });
+        return;
+      }
+      case 'mappa-finestra': {
+        const v = el.dataset['v'];
+        if (v !== '7g' && v !== 'media4') return;
+        s.ui.mappa.finestra = v satisfies FinestraMappa;
+        disegnaMappa();
+        $<HTMLElement>('#mappaMuscoli [data-a="mappa-finestra"][data-v="' + v + '"]', host)?.focus();
+        return;
+      }
+      case 'mappa-muscolo': {
+        const m = muscoloToccato(el, e);
+        if (!m) return;
+        const riga = el.classList.contains('mriga');
+        s.ui.mappa.muscolo = s.ui.mappa.muscolo === m ? null : m;
+        disegnaMappa();
+        if (riga) $<HTMLElement>('#mappaMuscoli .mriga[data-m="' + m + '"]', host)?.focus();
+        return;
+      }
+      case 'briefing':
+        if (!trainer) apriBriefing(s, doc.getElementById('sheetHost') ?? doc.body);
+        return;
+    }
+  });
+
+  delega(host, 'toggle', (azione, el) => {
+    if (!(el instanceof HTMLDetailsElement)) return;
+    if (azione === 'landmark') { landmarkAperto = el.open; return; }
+    if (azione !== 'seduta') return;
+    const id = el.dataset['id'] ?? '';
+    if (!trainer) {
+      if (el.open) s.ui.sedutaEspansa.add(id);
+      else s.ui.sedutaEspansa.delete(id);
+    }
+    // in vista trainer i corpi in attesa arrivano dai blocchi in idle
+    if (el.open && !el.dataset['disegnata'] && !el.dataset['attesa']) disegnaCorpo(el);
+  });
+
+  delega(host, 'change', (azione, el) => {
+    if (azione !== 'grafico' || !(el instanceof HTMLSelectElement)) return;
+    s.ui.graficoEx = el.value;                            // r.3135: onchange = disegnaGrafico
+    disegnaGraficoScelto();
+  });
+
+  return vista;
+}
