@@ -80,6 +80,47 @@ describe('interruttori del personal trainer (decisione 2: label + input switch, 
     expect(b.registro.filter((x) => x.startsWith('esegui:'))).toEqual(['esegui:ptex', 'esegui:ptex']);
   });
 
+  it('hero: dopo il cambio l\'interruttore è lo stesso nodo (il pallino può scorrere) e il fuoco resta sull\'input', () => {
+    const b = banco();
+    const v = creaVistaAllenamento(b.s, host);
+    v.disegna();
+    const ordine = (): string[] => [...el('#hero').children].map((c) => c.tagName + '.' + c.classList.item(0));
+    const prima = ordine();
+    const input = el<HTMLInputElement>('#hero [data-a="pt"]'), sw = el('#hero .sw'), ring = el('#hero .ring');
+    input.focus();
+    input.click();
+    expect(v.aggiorna?.('pt')).toBe(true);
+    expect(el('#hero [data-a="pt"]')).toBe(input);
+    expect(el('#hero .sw')).toBe(sw);
+    expect(document.activeElement).toBe(input);
+    expect(input.checked).toBe(true);
+    expect(input.hasAttribute('checked')).toBe(true);
+    expect(el('#hero .fx-pt').classList.contains('on')).toBe(true);
+    expect(el('#hero .ring')).not.toBe(ring);   // il resto dell'hero si riscrive come prima
+    expect(ordine()).toEqual(prima);
+    expect(document.querySelectorAll('#hero label.fx-pt')).toHaveLength(1);
+    v.disegna();   // anche il ridisegno completo lo tiene
+    expect(el('#hero .sw')).toBe(sw);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('modalità trainer: «Eseguito col personal trainer» resta lo stesso nodo dopo il cambio, col fuoco', () => {
+    const b = banco();
+    const v = creaVistaAllenamento(b.s, host);
+    v.disegna();
+    el('.ex[data-ex="hack-squat"] [data-a="focus"]', host).click();
+    const fh = el('#focusHost');
+    const input = el<HTMLInputElement>('[data-a="ptex"]', fh), sw = el('[data-z="ptex"] .sw', fh);
+    input.focus();
+    input.click();
+    expect(v.aggiorna?.('pt')).toBe(true);
+    expect(el('[data-a="ptex"]', fh)).toBe(input);
+    expect(el('[data-z="ptex"] .sw', fh)).toBe(sw);
+    expect(document.activeElement).toBe(input);
+    expect(input.checked).toBe(true);
+    expect(el('[data-z="ptex"] .fx-pt', fh).classList.contains('on')).toBe(true);
+  });
+
   it('l\'azione sta sul change, non sul click: un click annullato (l\'interruttore non cambia) non scrive nulla', () => {
     const b = banco();
     creaVistaAllenamento(b.s, host).disegna();

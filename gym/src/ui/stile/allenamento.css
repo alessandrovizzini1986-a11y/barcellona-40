@@ -117,8 +117,10 @@
 .ex.exdone{opacity:.72}
 .ex.exdone::before{background:var(--ok)}
 .ex.exdone.chiuso{background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 7%,transparent),transparent 55%),var(--e1)}
-.ex .head{display:flex;align-items:center;gap:12px;padding:15px 15px 12px 17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ex.chiuso .head{padding:12px 14px 12px 17px}
+/* testa allineata in alto quando la card è aperta, come nel prototipo: il miniring e i bottoni stanno all'altezza del
+   titolo anche quando la colonna del testo va su più righe (a 360 px, accanto al bottone figura da 88 px) */
+.ex .head{display:flex;align-items:flex-start;gap:12px;padding:15px 15px 12px 17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex.chiuso .head{align-items:center;padding:12px 14px 12px 17px}
 .ex:not(.chiuso){animation:apri .35s var(--ease)}
 @keyframes apri{from{opacity:.4;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .ex .miniring{flex:none;width:42px;height:42px;position:relative}
@@ -134,6 +136,8 @@
 .ex.chiuso h3{font-size:15.5px}
 .ex.active h3{color:var(--exc,var(--acc))}
 .ex .tgt{font-size:var(--t-piccolo);color:var(--testo-2);font-weight:var(--p-semi);margin-top:3px;letter-spacing:.01em}
+/* sotto i 375 px la colonna del testo, accanto a 🔍 e al bottone figura, è larga ≈ 84 px: a 12 px la riga resta su due righe */
+@media (max-width:374px){.ex .tgt{font-size:12px}}
 .ex .att{font-size:12px;color:var(--testo-2);font-weight:var(--p-semi);margin-top:4px;line-height:1.35}
 .ex .sum{display:none;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--testo-2);letter-spacing:-.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

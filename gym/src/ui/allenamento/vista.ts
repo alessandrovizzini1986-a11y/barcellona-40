@@ -40,11 +40,34 @@ export function chipHtml(chip: readonly ModelloChip[]): string {
     '" aria-pressed="' + String(c.on) + '">' + esc(c.id) + '<small>' + esc(c.nome) + '</small></button>').join('');
 }
 
+/** Scrive `h` in `el` come innerHTML, ma la <label class="fx-pt"> figlia diretta, se c'è prima e dopo con lo stesso data-a,
+ *  resta lo stesso nodo: cambiano solo la classe .on e checked, i fratelli si riscrivono attorno. Così lo .sw è quello di
+ *  prima e il pallino scorre con la sua transizione (SPEC §7), e il fuoco della tastiera resta sull'input (decisione 2). */
+function scriviTenendoInterruttore(el: Element, h: string): void {
+  const t = el.ownerDocument.createElement('template');
+  t.innerHTML = h;
+  const vecchia = $('label.fx-pt', el), nuova = $('label.fx-pt', t.content);
+  const vi = vecchia ? $<HTMLInputElement>('input[data-a]', vecchia) : null;
+  const ni = nuova ? $<HTMLInputElement>('input[data-a]', nuova) : null;
+  if (!vecchia || !nuova || !vi || !ni || vecchia.parentNode !== el || nuova.parentNode !== t.content || vi.dataset['a'] !== ni.dataset['a']) {
+    el.innerHTML = h;
+    return;
+  }
+  vecchia.className = nuova.className;
+  vi.defaultChecked = ni.defaultChecked;
+  vi.checked = ni.checked;
+  while (vecchia.previousSibling) vecchia.previousSibling.remove();
+  while (vecchia.nextSibling) vecchia.nextSibling.remove();
+  const nodi = [...t.content.childNodes], i = nodi.indexOf(nuova);
+  vecchia.before(...nodi.slice(0, i));
+  vecchia.after(...nodi.slice(i + 1));
+}
+
 /** Riscrive in `vecchio` ciò che è cambiato in `nuovo` senza sostituire i bottoni-valore (il cassetto li tiene). */
 function rattoppa(vecchio: Element, nuovo: Element): void {
   for (const z of $$('[data-z]', nuovo)) {
     const v = $(`[data-z="${z.dataset['z'] ?? ''}"]`, vecchio);
-    if (v && v.innerHTML !== z.innerHTML) v.innerHTML = z.innerHTML;
+    if (v && v.innerHTML !== z.innerHTML) scriviTenendoInterruttore(v, z.innerHTML);
   }
   const vecchie = new Map($$('.serie[data-i]', vecchio).map((r) => [r.dataset['i'], r]));
   for (const n of $$('.serie[data-i]', nuovo)) {
@@ -117,7 +140,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
 
   function scriviHero(hero: HTMLElement, h: string): void {
     fermaConteggio();
-    hero.innerHTML = h;
+    scriviTenendoInterruttore(hero, h);
     const fg = $<SVGCircleElement>('.ring .fg', hero), b = $('[data-testid="hero-pct"]', hero);
     if (!fg || !b) return;
     const a = { off: Number(fg.getAttribute('stroke-dashoffset')), pct: parseInt(b.textContent ?? '', 10) };
