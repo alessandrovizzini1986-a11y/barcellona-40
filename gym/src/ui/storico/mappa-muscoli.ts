@@ -65,15 +65,19 @@ export function mappaSVG(m: ModelloMappa): string {
     figura('davanti') + figura('dietro') + '</svg>';
 }
 
-/** bp-3 §9.6: tabella per gruppo, un <button aria-pressed> per muscolo (Muscolo · Serie · Fascia). */
+/** bp-3 §9.6: tabella per gruppo, un <button aria-pressed> per muscolo (Muscolo · Serie · Fascia). Il nome accessibile
+ *  viene dal contenuto, «Dorsali: 7,5 serie, fascia 5–9,5»: le parole che a schermo non si vedono stanno in span
+ *  .parlato (nascosti alla vista, letti dal lettore di schermo), così il nome contiene il testo visibile nello stesso
+ *  ordine (WCAG 2.5.3). Un aria-label diverso dal testo a schermo lo violerebbe. */
 export function elencoMuscoli(m: ModelloMappa): string {
   return (Object.keys(GRUPPI) as IdGruppo[]).map((g) => {
     const righe = MUSCOLI.filter((x) => x.gruppo === g).map((x) => {
       const v = m.ris.voci[x.id], on = m.selezionato === x.id;
       return '<button type="button" class="mriga' + (on ? ' on' : '') + '" data-a="mappa-muscolo" data-m="' + x.id + '" aria-pressed="' +
-        String(on) + '" aria-label="' + esc(x.nome + ': ' + numero(v.serie) + ' ' + T.serie + ', ' + T.fascia + ' ' + FASCE[v.fascia]) + '">' +
-        '<i class="mq f' + String(v.fascia) + '" aria-hidden="true"></i><span class="mn">' + esc(x.nome) + '</span>' +
-        '<span class="ms tnum">' + numero(v.serie) + '</span><span class="mf">' + FASCE[v.fascia] + '</span></button>';
+        String(on) + '">' +
+        '<i class="mq f' + String(v.fascia) + '" aria-hidden="true"></i><span class="mn">' + esc(x.nome) + '</span><span class="parlato">: </span>' +
+        '<span class="ms tnum">' + numero(v.serie) + '</span><span class="parlato"> ' + T.serie + ', ' + T.fascia + ' </span>' +
+        '<span class="mf">' + FASCE[v.fascia] + '</span></button>';
     }).join('');
     return righe ? '<div class="mgr"><div class="eyebrow">' + esc(GRUPPI[g].nome) + '</div>' + righe + '</div>' : '';
   }).join('');
