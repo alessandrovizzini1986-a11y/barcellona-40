@@ -1,0 +1,13 @@
+/* IronHorse 2.0 · indice dei fogli di stile (contratto §5.1, C-19): solo @import, in quest'ordine. main.ts lo importa
+   e Vite ne fa un solo CSS. */
+@import './token.css';
+@import './base.css';
+@import './componenti.css';
+@import './pwa.css';
+@import './allenamento.css';
+@import './strumenti.css';
+@import './storico.css';
+@import './scheda-report.css';
+@import './dati.css';
+@import './tutorial.css';
+@import './stampa.css';

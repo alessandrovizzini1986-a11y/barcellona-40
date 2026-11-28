@@ -220,3 +220,30 @@ Regola del prompt: tutto ciò che non è specificato va marcato `// DA VERIFICAR
 - **Volti di Manuel (nel gioco precedente si chiamava Mario), Giulio e Ale**: recuperati dal legacy (`face-mario.png` 256×256, oggi `face-manuel.png`, `face-giulio.png` 256×256, `keeper-face.png` 512×512 → `face-ale.png`). Sono PNG, non WebP come quelli di Monne: funzionano uguale, ma sono più pesanti (120–360 KB). Convertibili.
 - **Integrazione XP col sito**: `src/store.js` usa il prefisso `b40:v1:` con chiavi `person`, `done`, `missions`, `checks`, `scores`, ecc., e gli XP del sito sono **calcolati** dalle missioni, mai salvati. Non esiste un aggregatore. Il gioco scrive solo in `b40:v1:rigori:*` e non tocca le chiavi del sito. Proposta di mappatura, non applicata: una missione del sito "Rigorista" che si completa quando `b40:v1:rigori:xp` supera una soglia, letta da `src/game.js`.
 - **Numeri di gioco non specificati dal prompt** (finestra di timing, soglie di potenza, velocità del portiere, XP per livello sono specificati; NON lo sono: raggio di collisione, forza della curva, durata delle animazioni di raccordo, dimensione del pubblico): scelti da me e marcati `// DA VERIFICARE` nel codice.
+
+## IronHorse 2.0 (palestra, `gym/`)
+
+Regola del repo applicata alla 2.0 (contratto D-31): nell'app queste cose portano il badge «da verificare», qui c'è
+perché. Le schede del trainer (`gym/src/data/scheda-*.json`) sono estratte dalla 1.0 e non sono stime.
+
+- **Mappa muscolare: contributi esercizio → muscoli** (`gym/src/data/contributi.json`, `MAPPA_VERIFICATA = false`).
+  Muscolo principale = 1 serie, di supporto = ½: è una convenzione dell'app (bp-3 §9.2), non una misura. Le fasce
+  (meno di 5, 5–9, 10 e oltre serie a settimana) vengono dagli studi sul volume settimanale. Da rivedere col trainer;
+  una scheda nuova senza contributi finisce fra gli esercizi «senza mappa», non è un errore.
+- **Landmark di volume RP di `glutei` e `deltoidi-lat`** (`gym/src/data/landmark-rp.json`, `verificato: false`): i
+  valori vengono dalle pagine di Renaissance Periodization del 03/01/2024 indicate nel campo `fonte`, che li presentano
+  come «common values»; per i glutei la pagina dice che MV e MEV «can be as few as zero», e i deltoidi laterali hanno
+  gli stessi numeri dei glutei (bp-4 §8.2). Gli altri otto muscoli sono verificati. In più tutti i landmark sono
+  pensati per «intermedi seri», non per chi è all'inizio (bp-4 §15 punto 5). Si vedono solo nello Storico del
+  proprietario, in un riquadro chiuso, mai in vista trainer.
+- **Inventario iniziale dei dischi** (`INVENTARIO_INIZIALE` in `gym/src/ui/strumenti/dischi-logica.ts`): 2×25, 4×20,
+  4×15, 4×10, 4×5, 4×2,5, 4×1,25 kg e niente 0,5/0,25 è un'ipotesi: non conosciamo la palestra. Resta «da verificare»
+  finché non si conferma l'inventario nel foglio «Dischi» (si salva in `pref.dischi`).
+- **Colori dei dischi sotto i 15 kg**: 25 rosso, 20 blu e 15 giallo sono del regolamento IPF; verde (10), bianco (5),
+  nero (2,5) e cromo (1,25 e meno) seguono i produttori più diffusi, non una norma. Anche i diametri sotto i 10 kg sono
+  proporzioni di disegno.
+- **Protocolli della rampa di riscaldamento** (`PROTOCOLLI` in `gym/src/dominio/rampa.ts`): pesante 50 %×8, 70 %×4,
+  85 %×2; medio 50 %×8, 75 %×3; leggero 50 %×6; 60 s fra un passo e l'altro. Sono la sintesi di fonti divulgative
+  (bp-4 §7), non una prescrizione del trainer: la rampa ha sempre il badge e si può chiudere.
+- **Testo del passo 7 del tutorial** («Backup»): riscritto per il backup cifrato dalla 2.0 (il contratto lo chiedeva
+  senza dare il testo). Da rileggere.
