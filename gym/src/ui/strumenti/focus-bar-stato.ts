@@ -88,6 +88,19 @@ export interface PartiFocusBar {
   /** «−15» non ha effetto a timer scaduto (bp-2 §8.2) */
   menoAttivo: boolean;
   sole: boolean;
+  /** Barra di avanzamento sul bordo basso (SPEC Forge §4.7): la frazione al PROSSIMO tick del motore e i ms che mancano
+   *  a quel tick. La transizione CSS lineare (transform: composita, 60 fps senza JS per fotogramma) ci arriva proprio
+   *  quando arriva il tick, così la barra non resta indietro di un secondo. 0 ms: salto senza transizione. */
+  barra: number;
+  barraMs: number;
+}
+
+/** Il motore ticca ai secondi interi del conto (restanteMs % 1000): da qui al prossimo tick mancano `ms`, e a quel tick
+ *  resterà (restanteMs − ms) / totMs. */
+function barraTimer(info: InfoTimerVisibile): { barra: number; barraMs: number } {
+  const ms = Math.round(Math.max(0, info.restanteMs)) % 1000 || 1000;
+  const barra = info.totMs > 0 ? Math.min(1, Math.max(0, (info.restanteMs - ms) / info.totMs)) : 0;
+  return { barra, barraMs: ms };
 }
 
 export function partiFocusBar(st: Exclude<StatoFocusBar, { tipo: 'nascosta' }>, schermo: StatoSchermo): PartiFocusBar {
@@ -98,24 +111,30 @@ export function partiFocusBar(st: Exclude<StatoFocusBar, { tipo: 'nascosta' }>, 
     case 'seduta': {
       const pct = st.tot > 0 ? Math.min(1, st.fatte / st.tot) : 0;
       return { classe: 'fb fb--seduta', tempo: String(st.minuti) + '′', titolo: testo('fb.seduta', { min: st.minuti, fatte: st.fatte, tot: st.tot }),
-        sotto: '', prossima: prossima(st.prossima), offset: (CIRC * (1 - pct)).toFixed(1), bottoni: false, menoAttivo: false, sole };
+        sotto: '', prossima: prossima(st.prossima), offset: (CIRC * (1 - pct)).toFixed(1), bottoni: false, menoAttivo: false, sole,
+        barra: pct, barraMs: 0 };
     }
     case 'recupero':
       return { classe: 'fb fb--recupero', tempo: testoMss(st.info.restanteMs), titolo: titoloTimer(st.info.tipo, st.info.label),
         sotto: sotto(SOTTO.recupero), prossima: prossima(st.prossima), offset: (CIRC * (1 - st.info.frazione)).toFixed(1),
-        bottoni: true, menoAttivo: true, sole };
+        bottoni: true, menoAttivo: true, sole, ...barraTimer(st.info) };
     case 'scaduto':
       return { classe: 'fb fb--scaduto' + (st.info.lampo ? ' lampo' : ''), tempo: st.info.cavallo ? 'VAI<i>CAVALLO</i>' : 'VAI!',
         titolo: titoloTimer(st.info.tipo, st.info.label), sotto: sotto(SOTTO.scaduto), prossima: prossima(st.prossima),
-        offset: '0', bottoni: true, menoAttivo: false, sole };
+        offset: '0', bottoni: true, menoAttivo: false, sole, barra: 0, barraMs: 0 };
     case 'plank':
       return { classe: 'fb fb--plank', tempo: testoMss(st.info.restanteMs), titolo: titoloTimer('plank', st.info.label),
         sotto: sotto(SOTTO.plank), prossima: null, offset: (CIRC * (1 - st.info.frazione)).toFixed(1), bottoni: true,
-        menoAttivo: !st.info.scaduto, sole };
+        menoAttivo: !st.info.scaduto, sole, ...barraTimer(st.info) };
     case 'rt':
       return { classe: 'fb fb--rt', tempo: testoMss(st.secondi * 1000), titolo: st.label, sotto: SOTTO.rt, prossima: null,
-        offset: '0', bottoni: false, menoAttivo: false, sole };
+        offset: '0', bottoni: false, menoAttivo: false, sole, barra: 0, barraMs: 0 };
   }
+}
+
+/** Valore di transform della barra (4 decimali: a 520 px un decimillesimo è meno di un pixel). */
+export function scalaBarra(f: number): string {
+  return 'scaleX(' + f.toFixed(4) + ')';
 }
 
 /** Ciò che, se cambia, richiede di ridisegnare i nodi (non solo i testi): tipo, cavallo, bottoni, sole, prossima. */
@@ -126,7 +145,8 @@ export function formaFocusBar(st: StatoFocusBar, schermo: StatoSchermo): string 
     p.prossima === null ? '' : 'prossima', p.menoAttivo ? 'meno' : ''].join('|');
 }
 
-/** Markup di .fb dentro #focus-bar (§5.3): corpo [data-a=fb-vai] → s.allenamento.vaiAllaSerie(); −15/+15/✕ ≥ 44×44. */
+/** Markup di .fb dentro #focus-bar (§5.3): corpo [data-a=fb-vai] → s.allenamento.vaiAllaSerie(); −15/+15/✕ ≥ 44×44; in
+ *  coda la barra di avanzamento, decorativa (aria-hidden, non è un bottone: la riga 2 è «Prossima: …»). */
 export function renderFocusBar(st: StatoFocusBar, schermo: StatoSchermo): string {
   if (st.tipo === 'nascosta') return '';
   const p = partiFocusBar(st, schermo);
@@ -148,5 +168,6 @@ export function renderFocusBar(st: StatoFocusBar, schermo: StatoSchermo): string
         '<button class="fb-btn tnum" data-a="fb-piu15" aria-label="Più 15 secondi">+15</button>' +
         '<button class="fb-btn" data-a="fb-stop" aria-label="Chiudi il recupero">✕</button>'
       : '') +
+    '<span class="fb-barra" aria-hidden="true"><i style="transform:' + scalaBarra(p.barra) + '"></i></span>' +
     '</div>';
 }

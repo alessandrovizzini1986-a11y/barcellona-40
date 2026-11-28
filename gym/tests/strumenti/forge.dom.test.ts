@@ -1,0 +1,112 @@
+// Redesign Forge degli strumenti (SPEC Forge §4.6–§4.7, §9): CTA del cassetto in alto, barra di avanzamento della Focus
+// Bar (decorativa, aria-hidden, valore al prossimo tick del motore e durata fino al tick), bottoni invariati.
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { BersaglioCassetto } from '../../src/types.ts';
+import { renderFocusBar, partiFocusBar, scalaBarra, type StatoFocusBar } from '../../src/ui/strumenti/focus-bar-stato.ts';
+import { creaFocusBar } from '../../src/ui/strumenti/focus-bar.ts';
+import { creaCassetto } from '../../src/ui/strumenti/tastierino.ts';
+import { stato } from '../fabbrica/sintetico.ts';
+import { es, infoTimer, senzaErrori, serviziFinti, type Finti } from './aiuti.ts';
+
+const dom = (html: string): HTMLElement => {
+  const el = document.createElement('div');
+  el.innerHTML = html;
+  return el;
+};
+const recupero = (o: Parameters<typeof infoTimer>[0] = {}): Extract<StatoFocusBar, { tipo: 'recupero' }> =>
+  ({ tipo: 'recupero', info: infoTimer(o), prossima: 'Hack squat · S2/4 · 10+10 × 6' });
+
+describe('barra della Focus Bar (SPEC §4.7)', () => {
+  it('in coda a .fb, aria-hidden, non è un bottone: i bottoni restano fb-vai, −15, +15, ✕', () => {
+    const el = dom(renderFocusBar(recupero(), 'libero'));
+    const barra = el.querySelector('.fb > .fb-barra');
+    expect(barra).not.toBeNull();
+    expect(el.querySelector('.fb')?.lastElementChild).toBe(barra);
+    expect(barra?.getAttribute('aria-hidden')).toBe('true');
+    expect(barra?.closest('button')).toBeNull();
+    expect([...el.querySelectorAll('button')].map((b) => b.dataset['a'])).toEqual(['fb-vai', 'fb-meno15', 'fb-piu15', 'fb-stop']);
+    expect(el.querySelector('.fb')?.textContent).not.toContain('scaleX');
+  });
+
+  it('recupero: valore al prossimo tick (ai secondi interi del conto) e ms che mancano', () => {
+    // 72 s su 150: il prossimo tick è fra 1000 ms, a 71 s
+    expect(partiFocusBar(recupero(), 'libero')).toMatchObject({ barra: 71_000 / 150_000, barraMs: 1000 });
+    // a metà secondo (dopo ±15 o un rientro): 400 ms al tick, a 71 s
+    expect(partiFocusBar(recupero({ restanteMs: 71_400 }), 'libero')).toMatchObject({ barra: 71_000 / 150_000, barraMs: 400 });
+    // ultimo secondo: va a 0 in 1000 ms; totale nullo: 0
+    expect(partiFocusBar(recupero({ restanteMs: 1000 }), 'libero')).toMatchObject({ barra: 0, barraMs: 1000 });
+    expect(partiFocusBar(recupero({ totMs: 0 }), 'libero')).toMatchObject({ barra: 0 });
+    const el = dom(renderFocusBar(recupero(), 'libero'));
+    expect(el.querySelector<HTMLElement>('.fb-barra i')?.getAttribute('style')).toBe('transform:' + scalaBarra(71_000 / 150_000));
+  });
+
+  it('plank come il recupero; seduta = serie fatte / serie del giorno senza transizione; scaduto e RT a 0', () => {
+    expect(partiFocusBar({ tipo: 'plank', info: infoTimer({ tipo: 'plank', restanteMs: 35_000, totMs: 60_000 }) }, 'libero'))
+      .toMatchObject({ barra: 34_000 / 60_000, barraMs: 1000 });
+    expect(partiFocusBar({ tipo: 'seduta', minuti: 23, fatte: 8, tot: 24, prossima: null }, 'libero')).toMatchObject({ barra: 8 / 24, barraMs: 0 });
+    expect(partiFocusBar({ tipo: 'seduta', minuti: 0, fatte: 0, tot: 0, prossima: null }, 'libero')).toMatchObject({ barra: 0, barraMs: 0 });
+    expect(partiFocusBar({ tipo: 'scaduto', info: infoTimer({ restanteMs: 0, frazione: 0, scaduto: true }), prossima: null }, 'libero'))
+      .toMatchObject({ barra: 0, barraMs: 0 });
+    expect(partiFocusBar({ tipo: 'rt', secondi: 30, label: 'Push up' }, 'libero')).toMatchObject({ barra: 0, barraMs: 0 });
+    expect(scalaBarra(1)).toBe('scaleX(1.0000)');
+  });
+});
+
+describe('barra nella Focus Bar montata (VistaTimer)', () => {
+  let host: HTMLElement;
+  let f: Finti;
+  let fb: ReturnType<typeof creaFocusBar>;
+  beforeEach(() => {
+    document.body.innerHTML = '<aside id="focus-bar"></aside><div id="annunci" aria-live="polite"></div>';
+    host = document.getElementById('focus-bar')!;
+    f = serviziFinti({ stato: stato([]) });
+    fb = creaFocusBar(host, () => f.s);
+  });
+  afterEach(async () => {
+    fb.distruggi();
+    document.body.innerHTML = '';
+    await senzaErrori(f);
+  });
+
+  it('a ogni tick: prima la durata fino al tick, poi il valore; lo stesso nodo (nessun ridisegno)', () => {
+    fb.timer(infoTimer());
+    const i = host.querySelector<HTMLElement>('.fb-barra i')!;
+    fb.timer(infoTimer({ restanteMs: 71_000, frazione: 71 / 150 }));
+    expect(host.querySelector('.fb-barra i')).toBe(i);
+    expect(i.style.transitionDuration).toBe('1000ms');
+    expect(i.style.transform).toBe(scalaBarra(70_000 / 150_000));
+    // +15 a metà secondo: transizione breve fino al tick, sul totale nuovo
+    fb.timer(infoTimer({ restanteMs: 85_600, totMs: 165_000, frazione: 85.6 / 165 }));
+    expect(i.style.transitionDuration).toBe('600ms');
+    expect(i.style.transform).toBe(scalaBarra(85_000 / 165_000));
+    // scaduto: nodi nuovi, barra a 0 senza transizione
+    fb.timer(infoTimer({ restanteMs: 0, frazione: 0, scaduto: true }));
+    expect(host.querySelector<HTMLElement>('.fb-barra i')?.getAttribute('style')).toBe('transform:scaleX(0.0000)');
+  });
+});
+
+describe('cassetto: CTA in alto (SPEC §4.6)', () => {
+  let host: HTMLElement;
+  let f: Finti;
+  let cassetto: ReturnType<typeof creaCassetto>;
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="cassetto"></div><div id="sheetHost"></div><div id="annunci" aria-live="polite"></div>';
+    host = document.getElementById('cassetto')!;
+    f = serviziFinti({ esercizi: [es('hack-squat', 6)] });
+    cassetto = creaCassetto(host, () => f.s);
+  });
+  afterEach(async () => {
+    cassetto.distruggi();
+    document.body.innerHTML = '';
+    await senzaErrori(f);
+  });
+
+  it('«✓ Conferma & Recupera» subito dopo il messaggio e prima dei campi, testo invariato', () => {
+    const b: BersaglioCassetto = { exId: 'hack-squat', i: 0, campo: 'kg' };
+    cassetto.apri(b);
+    const figli = [...host.children].map((el) => el.className.split(' ')[0]);
+    expect(figli).toEqual(['cs-maniglia', 'cs-testa', 'cs-msg', 'cs-conferma', 'cs-campi', 'cs-rapidi', 'cs-tasti']);
+    expect(host.querySelector('.cs-conferma')?.getAttribute('data-a')).toBe('conferma');
+    expect(host.querySelector('.cs-conferma')?.textContent).toMatch(/^✓ Conferma & Recupera · /);
+  });
+});
