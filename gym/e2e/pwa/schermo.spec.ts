@@ -39,7 +39,10 @@ test('E-SC-01: modalità seduta: «Inizia» accende, la chiusura della seduta ri
   page.on('dialog', (d) => { void d.accept(); });
   await page.locator('#view-workout [data-a="inizia"]').first().click();
   await expect.poll(async () => (await wl(page)).attivi).toBe(1);
+  // INV-101 (r.2517): senza serie spuntate la seduta non si chiude («niente da salvare»), quindi se ne spunta una
+  await spunta(page, 0);
   await page.locator('#btnCloseSession').click();
+  await expect(page.locator('#toasts')).toContainText('Sessione salvata');
   await expect.poll(async () => (await wl(page)).attivi).toBe(0);
 });
 
