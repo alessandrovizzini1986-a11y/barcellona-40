@@ -96,7 +96,7 @@ describe('markup e ID stabili (§5.3–5.4)', () => {
     expect(t?.textContent).toBe('Scheda 2 · settimana 6 · seduta in corso');
   });
 
-  it('pannello «☀ Schermo» con le tre modalità e sempre la riga schermo.limite (C-28); voce nascosta se manca', () => {
+  it('pannello «☀ Schermo» con le tre modalità e sempre la riga schermo.limite (C-28); senza voce restano i livelli dei suoni (Forge, decisione 7)', () => {
     const b = banco({ voceDisponibile: false });
     creaVistaAllenamento(b.s, host).disegna();
     const hero = document.getElementById('hero');
@@ -104,7 +104,8 @@ describe('markup e ID stabili (§5.3–5.4)', () => {
     expect(hero?.querySelector('[data-a="schermo"].on')?.textContent).toBe('Seduta');
     expect(hero?.querySelector('.schermo .limite')?.textContent)
       .toBe('Se blocchi il telefono, a fine recupero non ti avviso: te lo dico quando torni.');
-    expect(hero?.querySelectorAll('[data-a="voce"]')).toHaveLength(0);
+    expect(hero?.querySelectorAll('[data-a="voce"]')).toHaveLength(3);
+    expect(hero?.querySelector('[data-a="voceprova"]')).toBeNull();
     const conVoce = banco();
     document.body.innerHTML = '<main id="view-workout"></main><div id="focusHost"></div>';
     host = document.getElementById('view-workout') as HTMLElement;

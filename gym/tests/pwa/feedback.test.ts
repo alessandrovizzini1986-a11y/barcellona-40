@@ -1,25 +1,38 @@
-// Aptica, voce e frasi (bp-2 §10–11, T-FB-01…06; INV-114, INV-135, INV-136, INV-140, N-03).
-import { describe, expect, it } from 'vitest';
+// Aptica, voce e frasi (bp-2 §10–11, T-FB-01…06; INV-114, INV-135, INV-136, INV-140, N-03). Aptica di iOS col trucco
+// dello switch: «Tactical Dark Forge», SPEC §7 e decisione 6 (solo iOS, solo tocchi dentro un gesto, fuoco fermo).
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CHIAVI_LS, HAP } from '../../src/costanti.ts';
-import { APTICA_SWITCH_IOS, creaAptica } from '../../src/feedback/aptica.ts';
+import { APTICA_SWITCH_IOS, PASSO_TIC_MS, TIC_IOS, creaAptica } from '../../src/feedback/aptica.ts';
 import { FRASI } from '../../src/feedback/frasi.ts';
 import { creaVoce, livelloVoce, scegliVoce } from '../../src/feedback/voce.ts';
 import type { FirmaAptica } from '../../src/types.ts';
 import { creaStorageFinto } from '../fabbrica/storage-finto.ts';
 
-function docFinto(vis: 'visible' | 'hidden' = 'visible', conSwitch = false) {
+/** `rubaFuoco`: il click sulla label porta il fuoco sull'input nascosto (quello che la decisione 6 deve annullare). */
+function docFinto(vis: 'visible' | 'hidden' = 'visible', conSwitch = false, rubaFuoco = false) {
   const clic: number[] = [];
   const body = { appendChild: () => undefined };
-  const doc = {
-    visibilityState: vis, body,
+  const doc: { visibilityState: string; body: unknown; activeElement: unknown; createElement(tag: string): Record<string, unknown> } = {
+    visibilityState: vis, body, activeElement: body,
     createElement: (tag: string) => {
-      const el: Record<string, unknown> = { tag, setAttribute: () => undefined, appendChild: () => undefined, click: () => { clic.push(1); } };
+      const el: Record<string, unknown> = {
+        tag, setAttribute: () => undefined, appendChild: () => undefined,
+        click: () => { clic.push(1); if (rubaFuoco) doc.activeElement = el; },
+      };
       if (tag === 'input' && conSwitch) el.switch = false;
       return el;
     },
   };
-  return { doc: doc as unknown as Document, clic, imposta: (v: 'visible' | 'hidden') => { doc.visibilityState = v; } };
+  return { doc: doc as unknown as Document, clic, imposta: (v: 'visible' | 'hidden') => { doc.visibilityState = v; }, finto: doc };
 }
+
+/** Navigator di un iPhone (navigator.standalone esiste solo su WebKit mobile) senza vibrate, con userActivation. */
+function iPhone(attivo = true) {
+  const ua = { isActive: attivo, hasBeenActive: true };
+  return { nav: { standalone: false, userActivation: ua } as unknown as Navigator, ua };
+}
+
+afterEach(() => { vi.useRealTimers(); });
 
 describe('T-FB-01 aptica (INV-114)', () => {
   it('passa il pattern esatto di HAP, galoppo compreso; restituisce l\'esito di vibrate', () => {
@@ -43,16 +56,74 @@ describe('T-FB-01 aptica (INV-114)', () => {
     const rotta = creaAptica({ nav: { vibrate: () => { throw new Error('no'); } } as unknown as Navigator, doc: docFinto().doc });
     expect(rotta.vibra('tap', 'tocco')).toBe(false);
   });
-  it('switch di iOS: spento per default; acceso solo per i tocchi', () => {
-    expect(APTICA_SWITCH_IOS).toBe(false);
+  it('switch di iOS (decisione 6): acceso per default, ma solo su iOS e solo dove input switch esiste', () => {
+    expect(APTICA_SWITCH_IOS).toBe(true);
+    expect(creaAptica({ nav: iPhone().nav, doc: docFinto('visible', true).doc }).tipo).toBe('switch-ios');
+    // Safari del Mac (switch sì, standalone no), iOS < 17.4 (niente switch), spento a mano: nessuna aptica
+    expect(creaAptica({ nav: {} as Navigator, doc: docFinto('visible', true).doc }).tipo).toBe('nessuna');
+    expect(creaAptica({ nav: iPhone().nav, doc: docFinto('visible', false).doc }).tipo).toBe('nessuna');
+    expect(creaAptica({ nav: iPhone().nav, doc: docFinto('visible', true).doc, switchIos: false }).tipo).toBe('nessuna');
+    // con vibrate (Android) vince sempre vibrate
+    const android = { vibrate: () => true, userActivation: { isActive: true } } as unknown as Navigator;
+    expect(creaAptica({ nav: android, doc: docFinto('visible', true).doc }).tipo).toBe('vibrate');
+  });
+  it('switch di iOS: solo tocchi dentro un gesto; mai con origine sistema, recupero e galoppo nemmeno da tocco', () => {
     const d = docFinto('visible', true);
-    expect(creaAptica({ nav: {} as Navigator, doc: d.doc }).tipo).toBe('nessuna');
-    const s = creaAptica({ nav: {} as Navigator, doc: d.doc, switchIos: true });
-    expect(s.tipo).toBe('switch-ios');
+    const { nav, ua } = iPhone();
+    const s = creaAptica({ nav, doc: d.doc });
     expect(s.vibra('recupero', 'sistema')).toBe(false);
+    expect(s.vibra('esercizio', 'sistema')).toBe(false);
+    expect(s.vibra('obiettivo', 'sistema')).toBe(false);
+    expect(s.vibra('galoppo', 'tocco')).toBe(false);
+    expect(d.clic).toHaveLength(0);
     expect(s.vibra('serie', 'tocco')).toBe(true);
     expect(d.clic).toHaveLength(1);
-    expect(creaAptica({ nav: {} as Navigator, doc: docFinto('visible', false).doc, switchIos: true }).tipo).toBe('nessuna');
+    ua.isActive = false;                              // fuori dal gesto (dopo un await lungo, a tempo scaduto)
+    expect(s.vibra('tap', 'tocco')).toBe(false);
+    expect(d.clic).toHaveLength(1);
+    const vecchio = creaAptica({ nav: { standalone: false } as unknown as Navigator, doc: docFinto('visible', true).doc });
+    expect(vecchio.tipo).toBe('switch-ios');
+    expect(vecchio.vibra('tap', 'tocco')).toBe(false);  // senza userActivation non si sa se c'è un gesto: niente tic
+  });
+  it('tic multipli a 90 ms (SPEC §7), i successivi solo se il gesto è ancora attivo', () => {
+    vi.useFakeTimers();
+    expect(TIC_IOS).toEqual({ tap: 1, step: 1, serie: 1, esercizio: 2, annulla: 2, pr: 3, volume: 3, obiettivo: 3, sessione: 3, recupero: 0, galoppo: 0 });
+    expect(PASSO_TIC_MS).toBe(90);
+    const d = docFinto('visible', true);
+    const { nav, ua } = iPhone();
+    const s = creaAptica({ nav, doc: d.doc });
+    expect(s.vibra('pr', 'tocco')).toBe(true);
+    expect(d.clic).toHaveLength(1);
+    vi.advanceTimersByTime(89);
+    expect(d.clic).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(d.clic).toHaveLength(2);
+    vi.advanceTimersByTime(90);
+    expect(d.clic).toHaveLength(3);
+    vi.advanceTimersByTime(1000);
+    expect(d.clic).toHaveLength(3);
+    s.vibra('annulla', 'tocco');
+    vi.advanceTimersByTime(1000);
+    expect(d.clic).toHaveLength(5);
+    s.vibra('sessione', 'tocco');                     // il gesto finisce dopo il primo tic
+    ua.isActive = false;
+    vi.advanceTimersByTime(1000);
+    expect(d.clic).toHaveLength(6);
+  });
+  it('il click sulla label non sposta il fuoco: se lo sposta, torna dov\'era', () => {
+    const d = docFinto('visible', true, true);
+    const campo = { focus: vi.fn((o: unknown) => { d.finto.activeElement = campo; return o; }) };
+    d.finto.activeElement = campo;
+    const s = creaAptica({ nav: iPhone().nav, doc: d.doc });
+    expect(s.vibra('step', 'tocco')).toBe(true);
+    expect(campo.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(d.finto.activeElement).toBe(campo);
+    const fermo = docFinto('visible', true, false);
+    const altro = { focus: vi.fn() };
+    fermo.finto.activeElement = altro;
+    creaAptica({ nav: iPhone().nav, doc: fermo.doc }).vibra('step', 'tocco');
+    expect(fermo.clic).toHaveLength(1);
+    expect(altro.focus).not.toHaveBeenCalled();
   });
 });
 
