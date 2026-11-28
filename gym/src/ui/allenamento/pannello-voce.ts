@@ -1,5 +1,8 @@
-/* Pannello voce (INV-139, r.2787–2793) e pannello «☀ Schermo» (bp-2 §7.1, C-28) nell'hero: puri. La voce si nasconde
-   se il browser non ha speechSynthesis; sotto le tre modalità dello schermo c'è sempre la riga schermo.limite (§5.5). */
+/* Pannello voce (INV-139, r.2787–2793) e pannello «☀ Schermo» (bp-2 §7.1, C-28) nell'hero: puri. Sotto le tre modalità
+   dello schermo c'è sempre la riga schermo.limite (§5.5). «Tactical Dark Forge», decisione 7: il livello della voce regola
+   anche i suoni (feedback/suono.ts), quindi il pannello c'è sempre, anche senza speechSynthesis, così i suoni si possono
+   spegnere; senza sintesi vocale si chiama «Suoni» e non ha il bottone di prova della voce. Con la voce il titolo resta
+   «🔊 Voce» (testo e righe di oggi: «Voce e suoni» a 360 px andrebbe a capo parola per parola). */
 import type { LivelloVoce, ModalitaSchermo } from '../../types.ts';
 import { esc } from '../dom.ts';
 import { testo } from '../testi.ts';
@@ -8,11 +11,11 @@ const LIVELLI: readonly [LivelloVoce, string][] = [['off', 'Off'], ['bassa', 'Ba
 const MODALITA: readonly [ModalitaSchermo, string][] = [['seduta', 'Seduta'], ['timer', 'Timer'], ['mai', 'Off']];
 
 export function pannelloVoce(disponibile: boolean, livello: LivelloVoce): string {
-  if (!disponibile) return '';
-  return '<div class="voce"><span>🔊 Voce</span><div class="seg" role="group" aria-label="Volume della voce">' +
+  return '<div class="voce"><span>' + (disponibile ? '🔊 Voce' : '🔊 Suoni') +
+    '</span><div class="seg" role="group" aria-label="Volume della voce">' +
     LIVELLI.map(([l, t]) => '<button data-a="voce" data-v="' + l + '" class="' + (l === livello ? 'on' : '') + '" aria-pressed="' +
       String(l === livello) + '">' + t + '</button>').join('') +
-    '</div><button class="prova" data-a="voceprova" aria-label="Prova la voce">▶︎</button></div>';
+    '</div>' + (disponibile ? '<button class="prova" data-a="voceprova" aria-label="Prova la voce">▶︎</button>' : '') + '</div>';
 }
 
 export function pannelloSchermo(modalita: ModalitaSchermo): string {

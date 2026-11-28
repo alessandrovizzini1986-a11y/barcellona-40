@@ -20,6 +20,7 @@ import { giornoAlBoot, giornoSuggerito } from '../dominio/giorno.ts';
 import { azioneProtetta, proteggiVista } from '../errori/confine.ts';
 import { annota, tenta, tentaAsync } from '../errori/diagnostica.ts';
 import { creaAptica } from '../feedback/aptica.ts';
+import { conSuono, creaMotoreSuono } from '../feedback/suono.ts';
 import { creaVoce } from '../feedback/voce.ts';
 import { sessioneInCorso } from '../persistenza/bonifica.ts';
 import { creaGestoreAggiornamento, type GestoreAggiornamento } from '../pwa/aggiornamento.ts';
@@ -164,11 +165,13 @@ export function creaServizi(d: {
   const dominio = creaDominio(catalogo, () => archivio.stato.sessioni);
   const ui = creaStatoUi(modo, 'allenamento');
   const toast = creaToast(perId(doc, 'toasts'), doc);
-  const aptica = creaAptica({ nav: win.navigator, doc });
   const voce = creaVoce({
     win, doc, storage,
     sessioneCorrente: () => (trainer ? null : sessioneInCorso(archivio.stato, adesso())?.id ?? null),
   });
+  // SPEC Forge §6.4: l'aptica che suona (volume dal livello della voce); in vista trainer niente suoni (§4.15)
+  const aptica = trainer ? creaAptica({ nav: win.navigator, doc })
+    : conSuono(creaAptica({ nav: win.navigator, doc }), creaMotoreSuono({ win, doc, livello: () => voce.livello() }));
   const celebra = creaCelebrazioni({ doc, win, aptica, trainer });
   const segreti = creaDepositoSegreti(trainer ? null : archivio.kv);
 

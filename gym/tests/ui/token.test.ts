@@ -96,15 +96,13 @@ describe('nessun colore fuori da token.css (§5.1, bp-3 §14.1)', () => {
     }
   });
 
-  it('nei .ts di gym/src/ui: nessun colore scritto a mano, salvo i 7 coriandoli di festa.ts (r.1757, INV-115)', () => {
-    const CORIANDOLI = ['#C6F24D', '#4DD9F2', '#F24DA7', '#FF8A3D', '#A66DF2', '#4ECB94', '#F2C94D'];
-    for (const f of elenca(UI, /\.ts$/)) {
+  it('nei .ts di gym/src/ui: nessun colore scritto a mano, coriandoli e cavallo compresi (SPEC Forge §4.10, §9)', () => {
+    const ts = elenca(UI, /\.ts$/);
+    expect(ts.map(rel)).toEqual(expect.arrayContaining(['componenti/festa.ts', 'componenti/cavallo.ts']));
+    for (const f of ts) {
       const testo = leggi(f);
-      const hex = [...testo.matchAll(HEX)].map((m) => m[0]);
-      const rgba = [...testo.matchAll(RGBA)].map((m) => m[0]);
-      if (rel(f) === 'componenti/festa.ts') expect(hex.sort()).toEqual([...CORIANDOLI].sort());
-      else expect(hex, rel(f)).toEqual([]);
-      expect(rgba, rel(f)).toEqual([]);
+      expect([...testo.matchAll(HEX)].map((m) => m[0]), rel(f)).toEqual([]);
+      expect([...testo.matchAll(RGBA)].map((m) => m[0]), rel(f)).toEqual([]);
     }
   });
 

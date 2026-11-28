@@ -128,7 +128,8 @@ export function chiediChiave(host: HTMLElement, perche: 'pubblica' | 'link' | 'a
 }
 
 /** bp-5 §7.1: passphrase GENERATA in un <form> che il gestore password riconosce (utente nascosto + new-password già
- *  compilato), «Copia», casella obbligatoria; in alternativa «Usa una mia passphrase» due volte con valutaPassphrase. */
+ *  compilato), «Copia», interruttore obbligatorio (<input switch>, SPEC Forge §7); in alternativa «Usa una mia passphrase»
+ *  due volte con valutaPassphrase. */
 export function nuovaPassphrase(host: HTMLElement, genera: () => string, toast: (t: string, s?: 'good' | 'warn') => void): Promise<string | null> {
   const generata = genera();
   const corpo = html`<form class="body dati-form" autocomplete="on">
@@ -139,7 +140,7 @@ export function nuovaPassphrase(host: HTMLElement, genera: () => string, toast: 
         autocomplete="new-password" value="${generata}" readonly></label>
       <div class="row dati-azioni"><button type="button" class="btn sm ghost" data-a="pass-mostra">${testo('backup.mostra')}</button>
       <button type="button" class="btn sm ghost" data-a="pass-copia">${testo('comune.copia')}</button></div>
-      <label class="dati-spunta"><input type="checkbox" data-campo="salvata"> <span>${testo('backup.salvata')}</span></label>
+      <label class="dati-spunta"><span>${testo('backup.salvata')}</span><input type="checkbox" switch data-campo="salvata"><span class="sw" aria-hidden="true"></span></label>
       <button type="button" class="btn ghost sm" data-a="pass-mia">${testo('backup.usaMia')}</button>
     </div>
     <div data-parte="mia" hidden>
