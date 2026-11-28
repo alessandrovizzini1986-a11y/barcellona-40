@@ -65,8 +65,11 @@ function oltreMrv(m: ModelloMappa): ReadonlySet<IdMuscolo> {
 }
 
 /** Alone come filtro SVG (Safari non applica sempre filter:drop-shadow() ai figli di un svg): alfa sfocata colorata dal
- *  <feFlood>, il cui colore viene dal CSS (nessun colore nel .ts). Una sola mappa per pagina, quindi id unici. */
-const alone = (id: string, dev: number): string => '<filter id="' + id + '" x="-30%" y="-30%" width="160%" height="160%" ' +
+ *  <feFlood>, il cui colore viene dal CSS (nessun colore nel .ts). Una sola mappa per pagina, quindi id unici.
+ *  La regione del filtro è il riquadro 200×440 della figura (coordinate del poligono) con 20 unità di margine: copre
+ *  tratto e sfocatura (metà tratto ≤ 2,5 più 3σ ≤ 9) di ogni regione. In percentuale del riquadro del poligono
+ *  (objectBoundingBox) sulle regioni strette, come i deltoidi laterali larghi 6,4, l'alone si tagliava dopo 1 unità. */
+const alone = (id: string, dev: number): string => '<filter id="' + id + '" filterUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="480" ' +
   'color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="' + String(dev) + '" result="s"/><feFlood/>' +
   '<feComposite in2="s" operator="in" result="a"/><feMerge><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
 const DEFS = '<defs>' + alone('m-alone-3', 3) + alone('m-alone-rp', 2.4) + '</defs>';

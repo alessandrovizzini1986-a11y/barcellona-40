@@ -168,7 +168,7 @@ svg.mappa{width:100%;max-width:420px;height:auto;display:block;touch-action:mani
 .mappa .sagoma{fill:var(--e2);stroke:var(--linea-2);stroke-width:1}
 .mappa .neutro{fill:var(--m0)}
 .mappa .solco{fill:none;stroke:var(--m-bordo);stroke-width:1.4;stroke-linecap:round;pointer-events:none}
-.mappa .m{stroke:var(--m-bordo);stroke-width:2;stroke-linejoin:round;cursor:pointer;transition:opacity var(--dur-media) var(--ease)}
+.mappa .m{stroke:var(--m-bordo);stroke-width:2;stroke-linejoin:round;cursor:pointer}
 .mappa .m.f0,.mq.f0{fill:var(--m0);background:var(--m0)}
 .mappa .m.f1,.mq.f1{fill:var(--m1);background:var(--m1)}
 .mappa .m.f2,.mq.f2{fill:var(--m2);background:var(--m2)}
@@ -180,9 +180,12 @@ svg.mappa{width:100%;max-width:420px;height:auto;display:block;touch-action:mani
 /* contorno «oltre il massimo indicativo RP» (decisione 3), sotto le regioni: ne resta un anello esterno (4,29:1 sulla
    sagoma, 5,26 sul bordo tra regioni) */
 .mappa .mcont{fill:none;stroke:var(--corallo);stroke-width:5;stroke-linejoin:round;pointer-events:none;filter:url(#m-alone-rp)}
-/* selezione: bordo chiaro (regge sul lato esterno: 17,64 sul bordo, 16,08 su L1) e le altre regioni attenuate */
+/* selezione: bordo chiaro (regge sul lato esterno: 17,64 sul bordo, 16,08 su L1) e le altre regioni attenuate in 240 ms
+   (SPEC §5). La vista riscrive la figura a ogni scelta, quindi i poligoni sono nodi nuovi e una transition non partirebbe:
+   l'attenuazione è un'animazione che parte dall'opacità piena e arriva a quella della regola (shorthand col nome, D-P14-3) */
 .mappa .m.sel{stroke:var(--testo);stroke-width:2.5}
-svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45}
+svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-media) var(--ease)}
+@keyframes m-attenua{from{opacity:1}}
 .mappa .mlbl{fill:var(--testo-2);font-size:14px;font-weight:700}
 .mleg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:11px;font-weight:800;color:var(--testo-2)}
 .mleg span{display:flex;align-items:center;gap:6px}
@@ -198,7 +201,9 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45}
 .melenco{margin-top:10px}
 .mgr + .mgr{margin-top:8px}
 .mgr .eyebrow{margin:4px 0 4px 2px}
-.mriga{display:grid;grid-template-columns:18px 1fr auto 74px;align-items:center;gap:8px;width:100%;min-height:var(--tocco);padding:0 10px;
+/* colonne: quadratino (14), nome, serie, fascia (58: «10 e oltre» a 11 px ne chiede 49). A 360 px il nome più lungo,
+   «Dorso alto (romboidi)» a 14 px (141,5), sta su una riga anche con un numero come «22,5» (restano 145) */
+.mriga{display:grid;grid-template-columns:14px 1fr auto 58px;align-items:center;gap:8px;width:100%;min-height:var(--tocco);padding:0 10px;
   border:1px solid transparent;border-radius:10px;background:none;text-align:left;font-size:14px}
 .mriga + .mriga{margin-top:8px}
 .mriga.on{background:var(--e3);border-color:var(--linea-2)}

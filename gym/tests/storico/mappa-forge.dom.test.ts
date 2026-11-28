@@ -85,6 +85,20 @@ describe('livelli della figura (SPEC §4.9)', () => {
     expect(flood).toHaveLength(2);
     expect(flood.every((f) => f.attributes.length === 0)).toBe(true);
   });
+
+  it('regione dei filtri: il riquadro 200×440 della figura con margine per metà del tratto più largo (5) e 3σ', () => {
+    const el = dom(mappaSVG(modello(risultato(senzaOltre))));
+    for (const f of Array.from(el.querySelectorAll('svg.mappa defs > filter'))) {
+      // in percentuale del riquadro di ogni poligono l'alone delle regioni strette si tagliava (revisione F4)
+      expect(f.getAttribute('filterUnits'), f.id).toBe('userSpaceOnUse');
+      const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((a) => Number(f.getAttribute(a)));
+      const margine = 5 / 2 + 3 * Number(f.firstElementChild?.getAttribute('stdDeviation'));
+      expect(-x!, f.id).toBeGreaterThanOrEqual(margine);
+      expect(-y!, f.id).toBeGreaterThanOrEqual(margine);
+      expect(x! + w!, f.id).toBeGreaterThanOrEqual(200 + margine);
+      expect(y! + h!, f.id).toBeGreaterThanOrEqual(440 + margine);
+    }
+  });
 });
 
 describe('contorno corallo «oltre il massimo indicativo» (SPEC §4.9, decisione 3)', () => {
