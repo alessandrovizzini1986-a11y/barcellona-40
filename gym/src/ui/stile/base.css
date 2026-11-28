@@ -1,13 +1,14 @@
 /* IronHorse 2.0 · base (contratto §3.9): reset, tipografia, layout delle viste, preferenze di sistema.
-   Porting di r.42–111 e r.768–781, r.892–894 della 1.0 con i token di token.css (bp-3 §3.8). Niente colori qui:
-   solo var(--…) e color-mix(). */
+   Porting di r.42–111 e r.768–781, r.892–894 della 1.0 con i token di token.css (bp-3 §3.8), valori «Tactical Dark Forge»
+   (P14, SPEC §3 e §8: corpo a 500, niente pesi sotto 500, safe area anche ai lati). Niente colori qui: solo var(--…) e
+   color-mix(). */
 *{margin:0;padding:0;box-sizing:border-box}
 [hidden]{display:none!important}                                   /* INV-241: Focus Bar e banner dipendono da hidden */
 html{background:var(--e0);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--e0);color:var(--testo);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
-  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 110px);
+  font-family:var(--font);font-weight:var(--p-medio);
+  font-size:var(--t-corpo);line-height:1.45;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--nav-h) + var(--fb-h) + env(safe-area-inset-bottom) + 46px);   /* tab + Focus Bar (SPEC §8) */
   overscroll-behavior-y:contain}                                   /* INV-240: niente «trascina per aggiornare» */
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;border:none;background:none}
@@ -23,7 +24,8 @@ h2.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(
 .muted{color:var(--testo-2);font-size:13px}
 
 /* ---------------- layout (r.85–94) ---------------- */
-.view{display:none;padding:0 var(--sp) var(--sp);max-width:660px;margin:0 auto}
+.view{display:none;padding:0 max(var(--sp),env(safe-area-inset-right)) var(--sp) max(var(--sp),env(safe-area-inset-left));
+  max-width:660px;margin:0 auto}
 .view.on{display:block}
 .row{display:flex;align-items:center;gap:10px}
 .grow{flex:1;min-width:0}
@@ -32,8 +34,7 @@ h2.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(
 
 /* ---------------- campi (r.106–110): niente <input type=number> nella 2.0 (tastierino, bp-3 §7) ---------------- */
 input[type=text],input[type=password],select,textarea{background:var(--e0);border:1px solid var(--linea-ui);
-  border-radius:var(--r2);min-height:var(--tocco-ok);padding:10px 13px;width:100%;outline:none;
-  transition:border-color .2s,background .2s}
+  border-radius:var(--r2);min-height:var(--tocco-ok);padding:10px 13px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--acc-2)}
 textarea{min-height:70px;resize:vertical;line-height:1.45}
 
@@ -55,9 +56,9 @@ body.pausa *,body.pausa *::before,body.pausa *::after{animation-play-state:pause
 }
 
 /* Le regole qui sotto con :root davanti vincono su quelle dei componenti, che vengono dopo (§5.1). */
-/* ---------------- meno trasparenza (r.776–778, INV-235): niente vetro, sfondo pieno ---------------- */
+/* ---------------- meno trasparenza (r.776–778, INV-235): niente vetro, sfondo pieno (prefissato prima: vedi componenti.css) ---------------- */
 @media (prefers-reduced-transparency:reduce){
-  *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   :root header.top,:root nav.tabs,:root .toast{background:var(--e3)}
 }
 

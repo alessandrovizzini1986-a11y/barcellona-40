@@ -1,49 +1,94 @@
-/* IronHorse 2.0 · token del design (bp-3 §3.2 alla lettera, più i due colori d'identità di C-27/D-32).
+/* IronHorse 2.0 · token del design «Tactical Dark Forge» (P14; prima: bp-3 §3.2 alla lettera più C-27/D-32).
    L'UNICO file con colori esadecimali o rgba(): tutto il resto usa var(--…) o color-mix(in srgb, …) (test di P07).
-   --lime-id e --ciano-id sono il lime e il ciano pieni della 1.0: SOLO anello di progresso, «VAI!»/«VAI CAVALLO»,
-   «✓ Conferma & Recupera» e titolo «IronHorse»; il testo su --lime-id usa --inchiostro. Il resto usa gli accenti desaturati. */
+   Nomi della 2.0 invariati (CSS e TS degli altri pacchetti restano validi), valori nuovi; in coda i token nuovi di Forge.
+   --lime-id e --ciano-id restano i due colori d'identità PIENI (C-27): nella Forge sono i due estremi dell'anello,
+   ambra (#F59E0B) e smeraldo (#10B981); il nome è quello storico della 1.0. Testo sui colori pieni: --inchiostro.
+   Regola dei token di testo: si usa la tinta base se fa 4,5:1 su --e0…--e4, altrimenti l'estremo chiaro del suo
+   gradiente (ciano #38BDF8, corallo #FB7185): rapporti in forge/contrasto.mjs. */
 :root{
   color-scheme:dark;
-  /* superfici a elevazione (M2: bianco sopra #121212) */
-  --e0:#121212; --e1:#1E1E1E; --e2:#232323; --e3:#252525; --e4:#272727;
-  --tasto:#2E2E2E; --tasto-giu:#383838;
+  /* superfici a elevazione (mai #000): canvas · L1 card · L2 rialzata/serie/input · L3 cassetto/nav/modali · L4 toast */
+  --e0:#0B0E13; --e1:#141922; --e2:#1C2330; --e3:#232B3B; --e4:#2A3346;
+  --tasto:#2B3548; --tasto-giu:#3A4660;
   /* stati d'interazione (overlay bianco) */
   --st-hover:rgba(255,255,255,.04); --st-giu:rgba(255,255,255,.10); --st-fuoco:rgba(255,255,255,.12);
   /* testo */
-  --testo:#E0E0E0;      /* 87 % */
-  --testo-2:#A0A0A0;    /* 60 % */
-  --testo-3:#8E8E8E;    /* etichette: il più chiaro che fa 4,5:1 anche su --e4 */
-  --testo-off:#6C6C6C;  /* 38 %: SOLO controlli disabilitati (esenti da 1.4.3) */
-  --inchiostro:#111A00; /* testo su lime (identità 1.0, r.50) */
-  --inchiostro-n:#121212; /* testo su tutti gli altri accenti */
+  --testo:#F1F5F9;      /* primario */
+  --testo-2:#94A3B8;    /* secondario */
+  --testo-3:#8E9DB2;    /* etichette: il più chiaro sotto --testo-2 che fa 4,5:1 anche su --e4 (su --tasto no: non dichiarato) */
+  --testo-off:#5B6679;  /* SOLO controlli disabilitati (esenti da 1.4.3) */
+  --inchiostro:#0B0E13; /* testo sui colori pieni d'identità (ambra, smeraldo) e sui gradienti */
+  --inchiostro-n:#0B0E13; /* testo su tutti gli altri accenti pieni */
   /* linee */
-  --linea:rgba(255,255,255,.08);   /* decorative */
+  --linea:rgba(255,255,255,.08);   /* decorative (bordi delle card, richiesta Forge) */
   --linea-2:rgba(255,255,255,.14); /* decorative, più evidenti */
-  --linea-ui:#6E6E6E;              /* confini che DEVONO fare 3:1 su --e0/--e1 (1.4.11) */
-  /* identità desaturata (−20 % croma OKLCH) */
-  --acc:#CDEF65; --acc-2:#9BD24F; --ciano:#60CEF0;
-  /* identità piena della 1.0 (C-27, D-32): solo anello, «VAI!»/«VAI CAVALLO», «✓ Conferma & Recupera», titolo */
-  --lime-id:#D6FF3E; --ciano-id:#33D6FF;
+  --linea-ui:#6E7B93;              /* confini che DEVONO fare 3:1 su --e0…--e3 (1.4.11); su --e4 no */
+  /* accenti per testo e accenti piccoli (nomi della 2.0) */
+  --acc:#F59E0B; --acc-2:#FCD34D; --ciano:#38BDF8;
+  /* identità piena (C-27): anello (#rg ambra → smeraldo), «VAI!»/«VAI CAVALLO», cavallo, titolo */
+  --lime-id:#F59E0B; --ciano-id:#10B981;
   /* stato (sempre con icona + testo) */
-  --ok:#63D49D; --warn:#F9BA5C; --err:#F1716D;
-  /* otto tinte per esercizio: STESSO ORDINE della 1.0 (r.52–53, r.1694) */
-  --c1:#CDEF65; --c2:#60CEF0; --c3:#F86EA8; --c4:#FDA164;
-  --c5:#B48CF5; --c6:#63D49D; --c7:#F8D462; --c8:#F1716D;
-  /* mappa muscolare: rampa ordinale lime (fasce 0..3) */
-  --m0:#2E2E2E; --m1:#505F20; --m2:#869E39; --m3:#C7E766; --m-bordo:#121212;
-  /* dischi */
-  --d25:#E5484D; --d20:#3E7BEA; --d15:#F2C230; --d10:#30A46C; --d5:#EDEDED;
-  --d2-5:#181818; --dcromo:#B8BEC6; --dcromo-2:#8B9096; --d-bordo:#8E8E8E; --d-ferro:#8E8E8E;
+  --ok:#10B981; --warn:#FF7F3F; --err:#FB7185;   /* --warn: arancio fiamma, a metà tra ambra e corallo (ΔE 0,082 · 0,094) */
+  /* otto tinte per esercizio: STESSO ORDINE e stesse posizioni della 1.0 (colorEx invariato), valori Forge.
+     Nessuna nella famiglia dell'ambra (brand, stato attivo, PR): c1 acqua e c4 rosa, ΔE ≥ 0,10 da --acc/--acc-2 */
+  --c1:#67E8F9; --c2:#38BDF8; --c3:#E879F9; --c4:#F9A8D4;
+  --c5:#A78BFA; --c6:#34D399; --c7:#A3E635; --c8:#FB7185;
+  /* mappa muscolare: rampa ordinale ciano → smeraldo → ambra (fasce 0..3, 0 neutra) */
+  --m0:#2C364A; --m1:#0E7490; --m2:#10B981; --m3:#FBBF24; --m-bordo:#0B0E13;
+  /* dischi (convenzione dell'utente: 25 rosso, 20 blu, 15 giallo, 10 verde, 5 bianco, 2,5 rosso piccolo, 1,25 cromo) */
+  --d25:#EF4444; --d20:#3B82F6; --d15:#FACC15; --d10:#22C55E; --d5:#F1F5F9;
+  --d2-5:#EF4444; --dcromo:#CBD5E1; --dcromo-2:#64748B; --d-bordo:#B91C1C; --d-ferro:#94A3B8;
   /* forma */
   --r:22px; --r2:14px; --r3:9px;
   --tocco:44px; --tocco-ok:52px; --tasto-h:56px;
-  --sp:16px; --nav-h:64px; --fb-h:64px;
-  --num:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;  /* r.687 */
-  --ease:cubic-bezier(.2,.9,.25,1);                                       /* r.57 */
-  /* pila dei livelli */
+  --sp:16px; --nav-h:64px; --fb-h:76px;
+  --num:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.2,.9,.25,1);
+  /* pila dei livelli (invariata, §5.1, N-01) */
   --z-header:30; --z-nav:40; --z-fb:45; --z-foglio:60; --z-toast:70;
   --z-focus:90; --z-cassetto:95; --z-foglio-alto:100; --z-festa:110; --z-tut:120;
+
+  /* ======================= token nuovi «Tactical Dark Forge» ======================= */
+  /* accenti pieni: base → estremo chiaro (riempimenti, gradienti, grafica; testo SOLO dove contrasto.mjs lo ammette) */
+  --ambra:#F59E0B; --ambra-chiaro:#FCD34D;
+  --smeraldo:#10B981; --smeraldo-chiaro:#4ADE80;
+  --ciano-el:#0EA5E9; --ciano-el-chiaro:#38BDF8;
+  --corallo:#F43F5E; --corallo-chiaro:#FB7185;
+  /* gradienti (testo sopra: --inchiostro; 165° come .btn.pri della 1.0) */
+  --grad-ambra:linear-gradient(165deg,#F59E0B,#FCD34D);
+  --grad-smeraldo:linear-gradient(165deg,#10B981,#4ADE80);
+  --grad-ciano:linear-gradient(165deg,#0EA5E9,#38BDF8);
+  --grad-corallo:linear-gradient(165deg,#F43F5E,#FB7185);
+  /* bagliori calibrati (box-shadow; sugli SVG lo stesso colore va in drop-shadow) */
+  --glow-ambra:0 0 0 1px rgba(245,158,11,.28),0 10px 28px -10px rgba(245,158,11,.55);
+  --glow-smeraldo:0 0 0 1px rgba(16,185,129,.28),0 10px 28px -10px rgba(16,185,129,.55);
+  --glow-ciano:0 0 0 1px rgba(14,165,233,.28),0 10px 28px -10px rgba(14,165,233,.50);
+  --glow-corallo:0 0 0 1px rgba(244,63,94,.30),0 10px 28px -10px rgba(244,63,94,.50);
+  --ombra-l1:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.35);
+  --ombra-l3:0 22px 50px -22px rgba(0,0,0,.85);
+  /* bordo attivo (richiesta Forge, decorativo: 2,6:1 su --e1) e la sua variante che regge da sola 3:1 */
+  --bordo-attivo:rgba(245,158,11,.45);
+  --bordo-attivo-ui:rgba(245,158,11,.62);
+  /* canvas: gradiente radiale impercettibile solo nell'header (texture), mai sotto il testo lungo */
+  --canvas-testata:radial-gradient(120% 140% at 50% -40%,rgba(245,158,11,.07),transparent 62%);
+  /* tipografia da cockpit: solo font di sistema, numeri tabellari, nessun peso sotto 500 */
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --t-micro:10.5px;     /* minimo informativo (bp-3 §3.5): occhielli, unità */
+  --t-piccolo:13px;     /* «Prec: 22,5 kg × 8», meta, didascalie */
+  --t-corpo:15px;
+  --t-titolo:17px;      /* titolo della card esercizio */
+  --t-sezione:21px;     /* titoli dei fogli */
+  --t-kpi:20px;
+  --t-serie:24px;       /* valori kg/rip nella riga della serie (22–26) */
+  --t-display:34px;     /* display del tastierino: «A 112,5» (111 px) sta nei 122 px del campo a 360 px */
+  --t-timer:44px;       /* countdown della Focus Bar (40–48) */
+  --p-medio:500; --p-semi:600; --p-forte:700; --p-pieno:800; --p-nero:900;
+  /* moto: solo transform e opacity; durate brevi, una molla per le entrate */
+  --dur-tocco:90ms; --dur-rapida:160ms; --dur-media:240ms; --dur-foglio:320ms; --dur-anello:900ms;
+  --ease-esce:cubic-bezier(.4,0,1,1);
+  --ease-molla:cubic-bezier(.34,1.56,.64,1);
+  --premuto:.95;        /* scale() dei tasti premuti */
 }
-@media (prefers-contrast:more){ /* come r.779–781, ricalcolato */
-  :root{ --testo-2:#C2C2C2; --testo-3:#ABABAB; --linea:rgba(255,255,255,.18); --linea-2:rgba(255,255,255,.28); }
+@media (prefers-contrast:more){ /* testi secondari e linee più forti, ricalcolati su --e0…--e4 */
+  :root{ --testo-2:#CBD5E1; --testo-3:#B6C2D2; --linea:rgba(255,255,255,.18); --linea-2:rgba(255,255,255,.28); --bordo-attivo:rgba(245,158,11,.70); }
 }

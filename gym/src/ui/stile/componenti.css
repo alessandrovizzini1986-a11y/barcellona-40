@@ -1,7 +1,10 @@
 /* IronHorse 2.0 · componenti condivisi (contratto §3.9): card, bottoni ≥ 44 px, chip, pillole, header, tab bar, fogli,
    pittogrammi, anelli, grafici, toast, festa, cavallo. Porting della 1.0 (r.84–192, r.299–365, r.639–678, r.700–766)
-   con i token (bp-3 §3.8). Colori SOLO da var(--…) e color-mix(); ombre con color-mix(in srgb, black …).
-   Identità piena (--lime-id/--ciano-id, C-27): anello (#rg) e «VAI CAVALLO» qui; il resto usa gli accenti desaturati. */
+   con i token (bp-3 §3.8), valori «Tactical Dark Forge» (P14, SPEC §4). Colori SOLO da var(--…) e color-mix(); ombre
+   dai token --ombra-l1/--ombra-l3 o color-mix(in srgb, black …). Si animano solo transform e opacity (SPEC §5).
+   Identità piena (--lime-id/--ciano-id, C-27): anello (#rg) e «VAI CAVALLO» qui; il resto usa gli accenti.
+   Vetro: -webkit-backdrop-filter PRIMA di backdrop-filter. Nell'ordine inverso lightningcss (la minificazione della build)
+   tiene solo il prefissato, che Chrome ignora: su Android header, tab e toast restavano senza sfocatura. */
 
 /* ---------------- gradienti delle <defs> di index.html (r.1028–1035): colori dal CSS, non dagli attributi ---------------- */
 #rg stop:first-child{stop-color:var(--lime-id)}
@@ -13,17 +16,16 @@
 
 /* ---------------- card (r.91–92, r.701–702) ---------------- */
 .card{background:var(--e1);border:1px solid var(--linea);border-radius:var(--r);padding:16px;margin-bottom:12px;
-  box-shadow:inset 0 1px 0 var(--st-hover),0 1px 2px color-mix(in srgb,black 35%,transparent)}
+  box-shadow:var(--ombra-l1)}
 .danger-zone{border-color:color-mix(in srgb,var(--err) 25%,transparent)}
 .danger-zone .eyebrow{color:var(--err)}
 
-/* ---------------- bottoni (r.96–105, r.703–704; bp-3 §3.6: ≥ 44 px, principali 52) ---------------- */
+/* ---------------- bottoni (r.96–105, r.703–704; bp-3 §3.6: ≥ 44 px, principali 52; SPEC §5: al tocco solo scale) ---------------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tocco-ok);padding:0 20px;
   border-radius:16px;border:1px solid var(--linea-2);background:var(--e3);font-weight:800;font-size:14.5px;
-  letter-spacing:.01em;transition:transform .1s var(--ease),background .2s,border-color .2s;box-shadow:inset 0 1px 0 var(--st-hover)}
-.btn:active{transform:scale(.965);background:var(--tasto-giu)}
-.btn.pri{background:linear-gradient(165deg,var(--acc),var(--acc-2));border-color:transparent;color:var(--inchiostro);
-  box-shadow:0 14px 30px -16px color-mix(in srgb,var(--acc) 75%,transparent)}
+  letter-spacing:.01em;transition:transform var(--dur-tocco) var(--ease);box-shadow:inset 0 1px 0 var(--st-hover)}
+.btn:active{transform:scale(var(--premuto));background:var(--tasto-giu)}
+.btn.pri{background:var(--grad-ambra);border-color:transparent;color:var(--inchiostro);box-shadow:var(--glow-ambra)}
 .btn.ghost{background:none;border-color:var(--linea)}
 .btn.sm{min-height:var(--tocco);padding:0 14px;font-size:13px;border-radius:11px}
 .btn.icon{min-width:48px;padding:0;font-size:16px}
@@ -35,12 +37,16 @@
   border:1px solid var(--linea-2);font-size:11px;font-weight:800;color:var(--testo-2);letter-spacing:.04em}
 .pill.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
 .adpill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:99px;
-  background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+  background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-variant-numeric:tabular-nums}
 .adpill.mid{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
 .adpill.low{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
+/* sui fogli (L3) la tinta scende al 10 %: --err al 14 % su --e3 fa 4,29 (SPEC §2.2), al 10 % 4,57 */
+.sheet .adpill{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.sheet .adpill.mid{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.sheet .adpill.low{background:color-mix(in srgb,var(--err) 10%,transparent)}
 .prbadge,.ptbadge,.rirbadge{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:900;letter-spacing:.1em;
   padding:3px 7px;border-radius:5px;vertical-align:2px}
-.prbadge{background:var(--c4);color:var(--inchiostro-n)}
+.prbadge{background:var(--grad-ambra);color:var(--inchiostro)}
 .ptbadge{background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--c2)}
 .rirbadge{background:color-mix(in srgb,var(--c5) 18%,transparent);color:var(--c5)}
 .modo{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:800;color:var(--c2);line-height:1.3;
@@ -50,30 +56,30 @@
   background:color-mix(in srgb,var(--acc) 6%,transparent);border:1px solid color-mix(in srgb,var(--acc) 22%,transparent)}
 .regola b{color:var(--acc);font-weight:900}
 
-/* ---------------- chip (r.180–192, r.719–721) ---------------- */
+/* ---------------- chip (r.180–192, r.719–721): fine del gradiente all'85 % di nero (al 62 % c2–c4 cadevano sotto 4,5) ---------------- */
 .chips{display:flex;gap:9px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:56px;padding:0 18px;border-radius:16px;border:1px solid var(--linea-2);
-  background:var(--e2);font-weight:900;font-size:16px;letter-spacing:-.01em;text-align:left;transition:all .25s var(--ease)}
+  background:var(--e2);font-weight:900;font-size:16px;letter-spacing:-.01em;text-align:left}
 .chips button small{display:block;font-size:10.5px;font-weight:700;opacity:.75;margin-top:2px;letter-spacing:0}
 .chips button:nth-child(4n+1){--cc:var(--c1)}.chips button:nth-child(4n+2){--cc:var(--c2)}
 .chips button:nth-child(4n+3){--cc:var(--c3)}.chips button:nth-child(4n+4){--cc:var(--c4)}
-.chips button.on{background:linear-gradient(160deg,var(--cc,var(--acc)),color-mix(in srgb,var(--cc,var(--acc)) 62%,black));
+.chips button.on{background:linear-gradient(160deg,var(--cc,var(--acc)),color-mix(in srgb,var(--cc,var(--acc)) 85%,black));
   border-color:transparent;color:var(--inchiostro-n);box-shadow:inset 0 1px 0 color-mix(in srgb,white 40%,transparent)}
 .chips button.sugg::after{content:'CONSIGLIATO';display:block;font-size:10.5px;font-weight:900;letter-spacing:.14em;
   color:var(--acc);margin-top:3px}
 .chips button.on.sugg::after{color:color-mix(in srgb,var(--inchiostro-n) 70%,transparent)}
 
-/* ---------------- header in vetro (r.115–140, r.707–716; INV-221, INV-235) ---------------- */
+/* ---------------- header in vetro (r.115–140, r.707–716; INV-221, INV-235; SPEC §4.12): luce ambra impercettibile dall'alto
+   (--canvas-testata) sul vetro L1; la compattazione allo scorrimento è istantanea, la settimana sfuma solo in opacità ---------------- */
 header.top{position:sticky;top:0;z-index:var(--z-header);
-  padding:calc(env(safe-area-inset-top) + 14px) var(--sp) 12px;
-  background:color-mix(in srgb,var(--e3) 72%,transparent);
-  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
-  border-bottom:1px solid var(--linea);transition:padding .3s var(--ease)}
+  padding:calc(env(safe-area-inset-top) + 14px) max(var(--sp),env(safe-area-inset-right)) 12px max(var(--sp),env(safe-area-inset-left));
+  background:var(--canvas-testata),color-mix(in srgb,var(--e1) 80%,transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border-bottom:1px solid var(--linea)}
 header.top .r1{display:flex;align-items:center;gap:12px}
 header.top .avatar{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 18%;
-  border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);background:var(--e2);
-  transition:width .3s var(--ease),height .3s var(--ease)}
+  border:2px solid color-mix(in srgb,var(--ambra) 55%,transparent);background:var(--e2)}
 header.top .hi{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.top .when{font-size:11px;color:var(--testo-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.top .when b{color:var(--acc);font-weight:800}
@@ -87,14 +93,13 @@ header.top .place.on{border-color:color-mix(in srgb,var(--acc) 40%,transparent);
   font-size:17px;font-weight:900;color:var(--testo-2)}
 .helpbtn:active{transform:scale(.92)}
 /* settimana: 7 pallini, quelli allenati si accendono (r.130–140) */
-.week{display:flex;gap:6px;margin-top:10px;max-height:70px;overflow:hidden;
-  transition:max-height .32s var(--ease),margin .32s var(--ease),opacity .25s}
+.week{display:flex;gap:6px;margin-top:10px;max-height:70px;overflow:hidden;transition:opacity var(--dur-media) var(--ease)}
 .week .d{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;
-  padding:7px 0 6px;border-radius:11px;background:var(--e1);border:1px solid transparent;transition:all .3s var(--ease)}
+  padding:7px 0 6px;border-radius:11px;background:var(--e1);border:1px solid transparent}
 .week .d span{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--testo-3);text-transform:uppercase}
-.week .d i{width:7px;height:7px;border-radius:50%;background:var(--tasto);display:block;transition:all .3s var(--ease)}
+.week .d i{width:7px;height:7px;border-radius:50%;background:var(--tasto);display:block}
 .week .d.did{background:color-mix(in srgb,var(--acc) 9%,transparent);border-color:color-mix(in srgb,var(--acc) 22%,transparent)}
-.week .d.did i{background:var(--acc);box-shadow:0 0 10px color-mix(in srgb,var(--acc) 70%,transparent);width:8px;height:8px}
+.week .d.did i{background:var(--ambra);box-shadow:0 0 10px color-mix(in srgb,var(--ambra) 70%,transparent);width:8px;height:8px}
 .week .d.did span{color:var(--acc)}
 .week .d.today{border-color:var(--linea-ui)}
 .week .d.today span{color:var(--testo)}
@@ -103,49 +108,60 @@ body.scrolled header.top{padding-bottom:9px;padding-top:calc(env(safe-area-inset
 body.scrolled header.top .avatar{width:32px;height:32px}
 body.scrolled header.top .hi{font-size:16px}
 
-/* ---------------- tab bar flottante (r.640–652, r.747–760; INV-220) ---------------- */
-nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:var(--z-nav);
-  display:flex;padding:5px;gap:2px;max-width:520px;margin:0 auto;border-radius:30px;border:1px solid var(--linea-2);
+/* ---------------- tab bar flottante (r.640–652, r.747–760; INV-220; SPEC §4.11): un solo accento di navigazione, l'ambra,
+   per tutte e quattro le tab (decisione 8), con l'indicatore che si allunga in scaleX; 8 px tra le tab (SPEC §8) ---------------- */
+nav.tabs{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+  bottom:calc(10px + env(safe-area-inset-bottom));z-index:var(--z-nav);
+  display:flex;padding:5px;gap:8px;max-width:520px;margin:0 auto;border-radius:30px;border:1px solid var(--linea-2);
   background:color-mix(in srgb,var(--e3) 72%,transparent);
-  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   box-shadow:inset 0 1px 0 var(--st-giu),0 18px 40px -14px color-mix(in srgb,black 85%,transparent)}
 nav.tabs button{flex:1;min-height:54px;border-radius:24px;color:var(--testo-2);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:10.5px;font-weight:800;letter-spacing:.02em;position:relative;transition:color .25s,background .3s var(--ease)}
+  font-size:10.5px;font-weight:800;letter-spacing:.02em;position:relative;transition:transform var(--dur-tocco) var(--ease)}
 nav.tabs button span:first-child{font-size:0;width:24px;height:24px;display:block}
 nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav.tabs button:nth-child(1).on{color:var(--c1)}nav.tabs button:nth-child(2).on{color:var(--c2)}
-nav.tabs button:nth-child(3).on{color:var(--c3)}nav.tabs button:nth-child(4).on{color:var(--c4)}
-nav.tabs button.on{background:var(--st-giu);box-shadow:inset 0 1px 0 var(--linea)}
-nav.tabs button:active{transform:scale(.95)}
+nav.tabs button::after{content:'';position:absolute;left:50%;bottom:3px;width:18px;height:3px;margin-left:-9px;border-radius:2px;
+  background:var(--ambra);transform:scaleX(0);transition:transform var(--dur-media) var(--ease)}
+nav.tabs button.on{color:var(--acc);background:var(--st-giu);box-shadow:inset 0 1px 0 var(--linea)}
+nav.tabs button.on::after{transform:scaleX(1)}
+nav.tabs button:active{transform:scale(var(--premuto))}
 
 /* ---------------- vista trainer (r.462–464; INV-187, 193): solo Storico e Report, niente controlli del proprietario ---------------- */
 body.trainer nav.tabs button[data-v=workout],body.trainer nav.tabs button[data-v=plan],
 body.trainer #view-workout,body.trainer #view-plan,body.trainer .noshare{display:none!important}
 
-/* ---------------- anello di progresso (r.150–157): colore pieno d'identità (C-27) ---------------- */
+/* ---------------- anello di progresso multistrato (r.150–157; SPEC §4.1): tacche, traccia scura, arco #rg ambra → smeraldo
+   (colore pieno d'identità, C-27), bagliore sull'svg esterno (Safari non applica sempre i filtri CSS ai figli SVG; qui non
+   può usare --lime-id, C-27), centro con il numero e lo span .conta sovrapposti. Niente transition sull'arco: lo anima
+   vista.ts con la WAAPI (stroke-dashoffset, eccezione dichiarata di SPEC §5). ---------------- */
 .ring{position:relative;flex:none;width:104px;height:104px}
-.ring svg{transform:rotate(-90deg);width:100%;height:100%;display:block}
-.ring .bgc{fill:none;stroke:var(--linea);stroke-width:9}
-.ring .fg{fill:none;stroke:url(#rg);stroke-width:9;stroke-linecap:round;
-  transition:stroke-dashoffset .9s var(--ease);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--lime-id) 35%,transparent))}
-.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .mid b{font-size:27px;font-weight:900;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;font-family:var(--num)}
-.ring .mid i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--testo-3);margin-top:4px}
+.ring::before{content:'';position:absolute;inset:-7px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(var(--linea-2) 0 1deg,transparent 1deg 6deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 2px))}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;display:block;
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ambra) 45%,transparent))}
+.ring .bgc{fill:none;stroke:color-mix(in srgb,black 40%,transparent);stroke-width:9}
+.ring .fg{fill:none;stroke:url(#rg);stroke-width:9;stroke-linecap:round}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;align-content:center}
+.ring .mid b,.ring .mid .conta{grid-area:1/1;font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1;
+  font-variant-numeric:tabular-nums;font-family:var(--num)}
+.ring .mid i{font-style:normal;font-size:var(--t-micro);font-weight:800;letter-spacing:.18em;color:var(--testo-3);margin-top:4px}
 
-/* ---------------- fogli dal basso (r.331–340, r.766; INV-223) ---------------- */
+/* ---------------- fogli dal basso (r.331–340, r.766; INV-223; SPEC §4.13): pannello L3, velo e salita solo in opacità e transform ---------------- */
 .sheet{position:fixed;inset:0;z-index:var(--z-foglio);display:flex;align-items:flex-end;
-  background:color-mix(in srgb,black 66%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fade .22s}
+  background:color-mix(in srgb,black 66%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .22s}
 .sheet.alto{z-index:var(--z-foglio-alto)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheet .pan{width:100%;max-width:660px;margin:0 auto;background:var(--e3);
-  border:1px solid var(--linea-2);border-bottom:none;border-radius:30px 30px 0 0;outline:none;
+  border:1px solid var(--linea-2);border-bottom:none;border-radius:28px 28px 0 0;outline:none;
   padding:10px 20px calc(26px + env(safe-area-inset-bottom));max-height:86svh;overflow:auto;overscroll-behavior:contain;
-  animation:up .34s var(--ease);box-shadow:0 22px 50px -22px color-mix(in srgb,black 85%,transparent)}
+  animation:up var(--dur-foglio) var(--ease);box-shadow:var(--ombra-l3)}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 .sheet .grab{width:42px;height:4px;border-radius:99px;background:var(--linea-2);margin:6px auto 16px}
-.sheet h3{font-size:21px;font-weight:900;letter-spacing:-.025em;margin-bottom:4px}
-.sheet .body{color:var(--testo-2);font-size:14.5px;line-height:1.65;margin:12px 0 20px}
+.sheet h3{font-size:var(--t-sezione);font-weight:800;letter-spacing:-.025em;margin-bottom:4px}
+.sheet .body{color:var(--testo-2);font-size:var(--t-corpo);font-weight:var(--p-medio);line-height:1.65;margin:12px 0 20px}
 .sheet .figbig{background:var(--e0);border:1px solid var(--linea);border-radius:16px;padding:10px 14px;margin:12px 0 4px}
 .sheet .figbig .fig{max-width:360px;margin:0 auto}
 .sheet .figcap{display:flex;justify-content:space-between;font-size:10.5px;font-weight:900;letter-spacing:.12em;
@@ -154,7 +170,7 @@ body.trainer #view-workout,body.trainer #view-plan,body.trainer .noshare{display
 .sheet .passi li{position:relative;padding:0 0 10px 34px;font-size:14px;line-height:1.5;color:var(--testo);counter-increment:p}
 .sheet .passi li::before{content:counter(p);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;
   background:var(--acc);color:var(--inchiostro);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.sheet .occhio{margin:6px 0 16px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--err) 8%,transparent);
+.sheet .occhio{margin:6px 0 16px;padding:11px 13px;border-radius:12px;background:color-mix(in srgb,var(--err) 10%,transparent);
   border:1px solid color-mix(in srgb,var(--err) 28%,transparent)}
 .sheet .occhio b{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--err);margin-bottom:5px}
 .sheet .occhio li{font-size:13px;color:var(--testo-2);line-height:1.45;margin-left:16px}
@@ -192,35 +208,52 @@ svg.radar{width:100%;max-width:360px;height:auto}
 .radar .pt{fill:var(--acc)}
 .radar .lbl{fill:var(--testo-2);font-size:10.5px;font-weight:800;font-family:system-ui;letter-spacing:.06em}
 
-/* ---------------- toast (r.655–664, r.764–765; INV-222, bp-3 §7.9, N-01) ---------------- */
+/* ---------------- toast (r.655–664, r.764–765; INV-222, bp-3 §7.9, N-01; SPEC §4.14): vetro L4, record in ambra, target
+   colpito in smeraldo ---------------- */
 #toasts{position:fixed;left:14px;right:14px;bottom:calc(var(--nav-h) + var(--fb-h) + env(safe-area-inset-bottom) + 40px);
   z-index:var(--z-toast);display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none}
 body.cassetto-aperto #toasts{top:calc(env(safe-area-inset-top) + 12px);bottom:auto}
 body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
-.toast{background:color-mix(in srgb,var(--e4) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+.toast{background:color-mix(in srgb,var(--e4) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   border:1px solid var(--linea-2);border-radius:18px;padding:12px 17px;font-size:13.5px;font-weight:700;
-  box-shadow:0 22px 50px -22px color-mix(in srgb,black 85%,transparent);animation:tup .32s var(--ease);max-width:540px}
-.toast.good{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
-.toast.warn{border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
-.toast.pr{border-color:var(--c4);background:linear-gradient(140deg,color-mix(in srgb,var(--c4) 24%,var(--e2)),var(--e2));
-  color:color-mix(in srgb,var(--c4) 15%,var(--testo))}
-.toast.goal{border-color:var(--c3);background:linear-gradient(140deg,color-mix(in srgb,var(--c3) 24%,var(--e2)),var(--e2));
-  color:color-mix(in srgb,var(--c3) 15%,var(--testo))}
+  font-variant-numeric:tabular-nums;box-shadow:var(--ombra-l3);animation:tup .32s var(--ease);max-width:540px}
+.toast.good{border-color:var(--ok)}
+.toast.warn{border-color:var(--warn)}
+.toast.pr{border-color:var(--ambra);background:linear-gradient(140deg,color-mix(in srgb,var(--ambra) 24%,var(--e2)),var(--e2));
+  color:color-mix(in srgb,var(--ambra) 15%,var(--testo));box-shadow:var(--glow-ambra)}
+.toast.goal{border-color:var(--smeraldo);background:linear-gradient(140deg,color-mix(in srgb,var(--smeraldo) 24%,var(--e2)),var(--e2));
+  color:color-mix(in srgb,var(--smeraldo) 15%,var(--testo));box-shadow:var(--glow-smeraldo)}
 @keyframes tup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.toast.out{opacity:0;transform:translateY(10px);transition:all .3s}
+.toast.out{opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
 
 /* ---------------- festa: coriandoli e medaglia (r.665–678; INV-115) ---------------- */
 #party{position:fixed;inset:0;z-index:var(--z-festa);pointer-events:none;overflow:hidden}
 #party i{position:absolute;top:-16px;width:9px;height:15px;border-radius:2px;opacity:.95;
   animation:fall var(--dur,1.9s) linear forwards}
 @keyframes fall{to{transform:translateY(106svh) rotate(var(--rot,540deg));opacity:.12}}
+/* fine seduta e nuovi record col cavallo (SPEC §4.10): festa() mette .scena su #party, un velo scuro come quello di
+   #cavallata (solo opacità), e il cavallo nella medaglia (.medal.con-cavallo > .cv-medaglia) */
+#party.scena::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(62% 52% at 50% 40%,color-mix(in srgb,var(--e0) 96%,transparent),
+    color-mix(in srgb,var(--e0) 90%,transparent) 55%,color-mix(in srgb,var(--e0) 80%,transparent));
+  animation:scena 2.4s var(--ease) forwards}
+@keyframes scena{0%{opacity:0}10%{opacity:1}78%{opacity:1}100%{opacity:0}}
+/* larga quanto il testo (con left:50% sarebbe stretta a metà schermo e «RECORD · …» andrebbe a capo parola per parola) */
 .medal{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:calc(var(--z-festa) + 1);pointer-events:none;
+  width:max-content;max-width:calc(100vw - 32px);
   text-align:center;padding:36px 50px;border-radius:50%;animation:medal 2s var(--ease) forwards;
   background:radial-gradient(50% 50% at 50% 45%,color-mix(in srgb,var(--e0) 94%,transparent),
     color-mix(in srgb,var(--e0) 72%,transparent) 58%,transparent 76%)}
 .medal .ic{font-size:76px;filter:drop-shadow(0 14px 30px color-mix(in srgb,black 70%,transparent))}
 .medal .tx{margin-top:8px;font-size:16px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;
-  background:linear-gradient(96deg,var(--acc),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:linear-gradient(96deg,var(--ambra),var(--ambra-chiaro));-webkit-background-clip:text;background-clip:text;color:transparent}
+.medal.con-cavallo{padding:0;background:none}
+.medal.con-cavallo .ic{font-size:30px;line-height:1;margin-top:-2px}
+/* drop-shadow sul contenitore HTML, non sui figli SVG (Safari) */
+.medal .cv-medaglia{width:min(66vw,270px);margin:0 auto;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--ambra) 50%,transparent))}
+.medal .cv-medaglia svg{width:100%;height:auto;display:block}
+.cv-medaglia .cv{animation:cv-galoppa .36s ease-in-out infinite alternate}
+@keyframes cv-galoppa{to{transform:translateY(-6px) rotate(-1.5deg)}}
 @keyframes medal{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
   16%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}
   30%{transform:translate(-50%,-50%) scale(1)}
@@ -231,12 +264,12 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
   align-items:center;justify-content:center;flex-direction:column;
   background:radial-gradient(62% 52% at 50% 46%,color-mix(in srgb,var(--e0) 97%,transparent),
     color-mix(in srgb,var(--e0) 90%,transparent) 55%,color-mix(in srgb,var(--e0) 78%,transparent));
-  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
   animation:cvfade 1.9s var(--ease) forwards}
 @keyframes cvfade{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
 #cavallata .horse{width:min(78vw,340px);filter:drop-shadow(0 26px 46px color-mix(in srgb,black 85%,transparent));
   transform-origin:50% 58%;animation:cvburst 1.9s cubic-bezier(.16,1.2,.3,1) forwards}
-#cavallata .horse img{width:100%;height:auto;display:block}
+#cavallata .horse img,#cavallata .horse svg{width:100%;height:auto;display:block}
 @keyframes cvburst{
   0%{opacity:0;transform:scale(.18) translateY(70px) rotate(-16deg)}
   12%{opacity:1;transform:scale(1.3) translateY(-8px) rotate(5deg)}
@@ -248,7 +281,7 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
   100%{opacity:0;transform:scale(1.9) rotate(2deg)}}
 #cavallata .grido{margin-top:4px;text-shadow:0 6px 24px color-mix(in srgb,black 90%,transparent);
   font-size:clamp(26px,9vw,40px);font-weight:900;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;
-  background:linear-gradient(96deg,var(--lime-id),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent;
+  background:linear-gradient(96deg,var(--lime-id),var(--ambra-chiaro));-webkit-background-clip:text;background-clip:text;color:transparent;
   animation:cvgrido 1.9s var(--ease) forwards}
 @keyframes cvgrido{0%{opacity:0;transform:translateY(26px) scale(.8)}
   20%{opacity:1;transform:translateY(0) scale(1.08)}28%{transform:scale(1)}
@@ -257,3 +290,25 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
   transform-origin:50% 0;opacity:0;animation:cvscheggia .9s ease-out forwards}
 @keyframes cvscheggia{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scaleY(.3)}
   12%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(var(--d,180px)) scaleY(1.4)}}
+
+/* ---------------- cavallo vettoriale (SPEC §4.10; il markup è di ui/componenti/cavallo.ts): i quattro gradienti stanno in
+   CAVALLO_DEFS, una volta sola nel documento (id cv-oro, cv-lontano, cv-fiamma, cv-fiamma-2, stop in ordine di offset);
+   gli stop e i riempimenti prendono il colore da qui, coi token: nessun colore nel .ts. ---------------- */
+#cv-oro stop:nth-child(1),#cv-fiamma stop:nth-child(2){stop-color:color-mix(in srgb,var(--ambra-chiaro) 55%,white)}
+#cv-oro stop:nth-child(2){stop-color:color-mix(in srgb,var(--ambra) 60%,var(--ambra-chiaro))}
+#cv-oro stop:nth-child(3),#cv-fiamma stop:nth-child(1),#cv-fiamma-2 stop:nth-child(2){stop-color:var(--ambra)}
+#cv-oro stop:nth-child(4),#cv-fiamma-2 stop:nth-child(1){stop-color:color-mix(in srgb,var(--warn) 72%,black)}
+#cv-lontano stop:nth-child(1){stop-color:color-mix(in srgb,var(--ambra) 72%,black)}
+#cv-lontano stop:nth-child(2){stop-color:color-mix(in srgb,var(--ambra) 45%,black)}
+.cv-zoccoli-lontani{fill:color-mix(in srgb,var(--ambra) 26%,black)}
+.cv-zoccoli{fill:color-mix(in srgb,var(--ambra) 42%,black)}
+.cv-linee{fill:color-mix(in srgb,var(--ambra) 45%,black);fill-opacity:.55}
+.cv-luce{fill:color-mix(in srgb,var(--ambra-chiaro) 12%,white);fill-opacity:.6}
+.cv-volto{fill:var(--e0)}
+
+/* ---------------- app in secondo piano (INV-230) con l'eccezione della decisione 8 (SPEC §5): body.pausa di base.css
+   congelerebbe una festa iniziata un attimo prima di uscire, che poi ripartirebbe al rientro. Qui le feste continuano:
+   la linea del tempo del documento corre anche da nascosta, al rientro risultano finite (forwards, opacità 0) e il
+   setTimeout scaduto le toglie. Specificità più alta della regola di base.css. ---------------- */
+body.pausa #cavallata,body.pausa #cavallata *,body.pausa #party,body.pausa #party *,body.pausa #party::before,
+body.pausa .medal,body.pausa .medal *{animation-play-state:running!important}

@@ -69,8 +69,8 @@
     b.type = 'button';
     b.textContent = testo;
     b.setAttribute('data-sentinella', azione);
-    b.style.cssText = 'min-height:48px;padding:0 18px;margin:8px 8px 0 0;border-radius:12px;border:1px solid var(--linea-ui,#6E6E6E);'
-      + 'background:var(--tasto,#2E2E2E);color:var(--testo,#E0E0E0);font:inherit;font-weight:800';
+    b.style.cssText = 'min-height:48px;padding:0 18px;margin:8px 8px 0 0;border-radius:12px;border:1px solid var(--linea-ui,#6E7B93);'
+      + 'background:var(--tasto,#2B3548);color:var(--testo,#F1F5F9);font:inherit;font-weight:800';
     b.addEventListener('click', function () {
       if (azione === 'ricarica') w.location.reload();
       else scaricaDati();
@@ -89,7 +89,7 @@
     host.innerHTML = '';
     host.setAttribute('role', 'alert');
     host.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:200;padding:16px;border-radius:16px;'
-      + 'background:var(--e1,#1E1E1E);color:var(--testo,#E0E0E0);border:1px solid var(--linea-ui,#6E6E6E);'
+      + 'background:var(--e1,#141922);color:var(--testo,#F1F5F9);border:1px solid var(--linea-ui,#6E7B93);'
       + 'font:15px/1.5 system-ui,sans-serif';
     var h = d.createElement('strong');
     h.textContent = titolo;
