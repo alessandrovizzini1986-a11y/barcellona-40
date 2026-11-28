@@ -18,7 +18,7 @@ import { firmaDocumento, registraSW, versioneSW } from '../pwa/registra.ts';
 import { delega } from '../ui/dom.ts';
 import { confermaPiano } from '../ui/dati/fogli.ts';
 import { testo } from '../ui/testi.ts';
-import { VERSIONE_APP, creaServizi, perId, type ServiziApp } from './servizi.ts';
+import { VERSIONE, VERSIONE_APP, creaServizi, perId, type ServiziApp } from './servizi.ts';
 import { creaTutorial } from './tutorial.ts';
 
 /** bp-1 §11.1: toast dopo una riconciliazione col mirror riscritto dalla 1.0 (il catalogo di ui/testi.ts non l'ha). */
@@ -106,7 +106,7 @@ export async function avviaProprietario(): Promise<void> {
   void tentaAsync('avvio.sw', reg.then(async (r) => {
     s.impostaRegistrazione(r);
     const v = await versioneSW();
-    if (v) impostaVersione(VERSIONE_APP + ' · ' + v);
+    if (v) impostaVersione(VERSIONE + ' · ' + v);
   }), 'avviso');
   if (rapporto.avvisi.length) annota('info', 'avvio', rapporto.avvisi.join(' · '));
 }

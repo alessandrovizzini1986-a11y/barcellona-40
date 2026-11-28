@@ -12,13 +12,13 @@ import { creaToast } from './ui/componenti/toast.ts';
 import { esc } from './ui/dom.ts';
 import { testo } from './ui/testi.ts';
 import { avviaProprietario } from './app/avvio.ts';
-import { VERSIONE_APP } from './app/servizi.ts';
+import { VERSIONE } from './app/servizi.ts';
 import { avviaTrainer } from './app/trainer.ts';
 
 const host = document.getElementById('toasts');
 const avvisa = host ? creaToast(host) : (): void => undefined;
 installaGestoreGlobale({ avvisa: (t) => { avvisa(t, 'warn'); } });
-impostaVersione(VERSIONE_APP);
+impostaVersione(VERSIONE);
 const { modo, vista } = modoDaUrl(location);
 
 /** bp-5 §8.3: a tutto schermo, testo semplice; il messaggio passa da ripulisci (niente chiavi #k=) ed esc. */
