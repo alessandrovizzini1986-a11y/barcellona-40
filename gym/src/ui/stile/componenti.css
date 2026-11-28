@@ -21,8 +21,10 @@
 .danger-zone .eyebrow{color:var(--err)}
 
 /* ---------------- bottoni (r.96–105, r.703–704; bp-3 §3.6: ≥ 44 px, principali 52; SPEC §5: al tocco solo scale) ---------------- */
+/* colore e decorazione propri: un .btn dentro il testo grigio di un foglio (.sheet .body) o di una nota (.muted) non lo
+   eredita, e un <a class="btn"> («👁 Anteprima») non prende il colore e la sottolineatura dei link del browser */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tocco-ok);padding:0 20px;
-  border-radius:16px;border:1px solid var(--linea-2);background:var(--e3);font-weight:800;font-size:14.5px;
+  border-radius:16px;border:1px solid var(--linea-2);background:var(--e3);color:var(--testo);text-decoration:none;font-weight:800;font-size:14.5px;
   letter-spacing:.01em;transition:transform var(--dur-tocco) var(--ease);box-shadow:inset 0 1px 0 var(--st-hover)}
 .btn:active{transform:scale(var(--premuto));background:var(--tasto-giu)}
 .btn.pri{background:var(--grad-ambra);border-color:transparent;color:var(--inchiostro);box-shadow:var(--glow-ambra)}
@@ -119,9 +121,11 @@ body.scrolled header.top .hi{font-size:16px}
 nav.tabs{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
   bottom:calc(10px + env(safe-area-inset-bottom));z-index:var(--z-nav);
   display:flex;padding:5px;gap:8px;max-width:520px;margin:0 auto;border-radius:30px;border:1px solid var(--linea-2);
+  overflow-x:auto;scrollbar-width:none;   /* col testo ingrandito le tab scorrono invece di uscire dalla finestra */
   background:color-mix(in srgb,var(--e3) 72%,transparent);
   -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   box-shadow:inset 0 1px 0 var(--st-giu),0 18px 40px -14px color-mix(in srgb,black 85%,transparent)}
+nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:1;min-height:54px;border-radius:24px;color:var(--testo-2);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   font-size:10.5px;font-weight:800;letter-spacing:.02em;position:relative;transition:transform var(--dur-tocco) var(--ease)}
@@ -278,7 +282,7 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
 @keyframes cvfade{0%{opacity:0}10%{opacity:1}72%{opacity:1}100%{opacity:0}}
 #cavallata .horse{width:min(78vw,340px);filter:drop-shadow(0 26px 46px color-mix(in srgb,black 85%,transparent));
   transform-origin:50% 58%;animation:cvburst 1.9s cubic-bezier(.16,1.2,.3,1) forwards}
-#cavallata .horse img,#cavallata .horse svg{width:100%;height:auto;display:block}
+#cavallata .horse svg{width:100%;height:auto;display:block}
 @keyframes cvburst{
   0%{opacity:0;transform:scale(.18) translateY(70px) rotate(-16deg)}
   12%{opacity:1;transform:scale(1.3) translateY(-8px) rotate(5deg)}

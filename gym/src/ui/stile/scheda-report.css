@@ -49,9 +49,10 @@
 .pwk tr.now td,.pwk tr.now th{color:var(--acc);font-weight:900}
 
 /* ---------------- SCHEDA: archivio (r.578–581) ---------------- */
-.arch summary{cursor:pointer;min-height:var(--tocco);font-weight:900;font-size:14.5px;list-style:none}
-.arch summary::-webkit-details-marker{display:none}
-.arch summary span{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:var(--testo-3)}
+/* solo il summary dell'archivio (>): quelli annidati delle schede archiviate («▸ Tutte le settimane») restano come .pall */
+.arch>summary{cursor:pointer;min-height:var(--tocco);font-weight:900;font-size:14.5px;list-style:none}
+.arch>summary::-webkit-details-marker{display:none}
+.arch>summary span{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:var(--testo-3)}
 .arch .card{background:transparent;border:none;box-shadow:none;padding:6px 0 0}
 
 /* ---------------- REPORT (r.627–637, r.399, r.890) ---------------- */
@@ -70,7 +71,9 @@
 #view-report td{font-variant-numeric:tabular-nums}
 #view-report th{color:var(--testo-3);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
 #view-report .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-#view-report .kpi span{flex:1;min-width:88px;background:color-mix(in srgb,var(--e0) 72%,transparent);border:1px solid var(--linea);
+/* la tessera non è mai più stretta del suo contenuto (min-content): «27.5+27.5 kg» o «MIGLIORI RIPETIZIONI» a 20 px non si
+   spezzano, e a 360 px uscivano dalla tessera fino sopra la vicina; dove non stanno in tre, l'ultima va a capo */
+#view-report .kpi span{flex:1 1 88px;min-width:min-content;background:color-mix(in srgb,var(--e0) 72%,transparent);border:1px solid var(--linea);
   border-radius:12px;padding:9px 11px;font-size:10.5px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--testo-3)}
 #view-report .kpi b{display:block;color:var(--acc);font-size:var(--t-kpi);font-weight:var(--p-pieno);letter-spacing:-.03em;

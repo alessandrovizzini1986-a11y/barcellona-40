@@ -119,16 +119,28 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
    (che tocca fb-vai) comincia a 57, così tra −15 · +15 · ✕ e «Prossima» ci sono 8 px (SPEC §8) invece di 3.
    Vetro all'88 % come nel prototipo (P09 e contrasto.mjs: 78 %): dove il blur non arriva, il testo delle card dietro si legge
    meno sotto «Prossima»; sopra L2 «VAI!» e il conto fanno 6,07 (6,23 al 78 %), --testo-2 5,09 (5,22), --testo 11,90. */
-.fb{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:8px;align-items:start;
+.fb{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;column-gap:8px;row-gap:8px;align-items:flex-start;
   min-height:var(--fb-h);padding:1px 8px 21px 12px;border-radius:24px;border:1px solid var(--linea-2);
   background:color-mix(in srgb,var(--e4) 88%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   box-shadow:inset 0 1px 0 var(--st-giu),var(--ombra-l3)}
 @media (prefers-reduced-transparency:reduce){ :root .fb{background:var(--e4)} }
-/* seduta e cronometro RT non hanno bottoni: il corpo prende tutta la riga */
-.fb--seduta,.fb--rt{grid-template-columns:minmax(0,1fr)}
-.fb-corpo{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px;padding:0 2px;border-radius:18px;text-align:left}
+/* riga 1 in flex: il corpo prende lo spazio che resta accanto a −15 · +15 · ✕ (.fb-btns) ma non scende sotto il suo
+   contenuto (il conto, o «VAI!»); se col testo ingrandito (200 %) o con lo zoom della pagina conto e bottoni non stanno
+   sulla stessa riga, i tre bottoni vanno a capo insieme, sotto e a destra (8 px più 4 di margine dal corpo), invece di
+   coprire il conto («2:3» con lo «0» sotto −15). Alle misure normali (fino a 320 px) la riga è quella della griglia di
+   prima. Seduta e cronometro RT non hanno bottoni: lì il corpo si stringe e il titolo ha l'ellissi */
+.fb-corpo{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 2px;border-radius:18px;text-align:left}
+.fb--seduta .fb-corpo,.fb--rt .fb-corpo{min-width:0}
+.fb-btns{display:flex;flex:none;gap:8px;margin-left:auto}
+/* nei timer i testi del corpo sono tutti fuori flusso (solo per i lettori di schermo, «Prossima» nella riga 2): senza la
+   scatola di .fb-testi e coi 6 px del ☀ che sporgono nel margine, il corpo chiede solo conto + ☀, e a 320 px la riga 1
+   regge anche col ☀ (6 px d'avanzo) */
+.fb:not(.fb--seduta):not(.fb--rt) .fb-testi{display:contents}
 .fb-corpo:active{background:var(--st-giu)}
+/* l'anello di fuoco (base.css, 2 px a 2 px di distanza) dentro il bottone: con overflow:hidden e 1 px di padding sopra il
+   lato alto restava tagliato dal bordo della barra */
+.fb-corpo:focus-visible{outline-offset:-2px}
 /* l'anello si vede solo nella seduta (serie fatte / serie del giorno); negli altri stati la .fg resta nel DOM e si aggiorna */
 .fb-anello{display:contents}
 .fb:not(.fb--seduta) .fb-anello svg{display:none}
@@ -149,11 +161,16 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
    (147 px) diventerebbe «Recupe…»; lo stato lo dicono già «VAI!» che lampeggia, il bordo ambra e il lampo */
 .fb--recupero .fb-titolo,.fb--recupero .fb-sotto,.fb--plank .fb-titolo,.fb--plank .fb-sotto,
 .fb--scaduto .fb-titolo,.fb--scaduto .fb-sotto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* ma «Tocca lo schermo per tenerlo acceso» (schermo 'serve-tocco', bp-2 §7.4) è un invito a toccare, non un sotto-titolo:
+   finché serve (un tocco qualsiasi e torna 'attivo', col ☀) prende il posto di «Prossima» nella riga 2, che resta nel DOM */
+.fb--tocca .fb-sotto{position:absolute;left:12px;right:12px;bottom:3px;width:auto;height:auto;clip-path:none;line-height:14px;font-size:12px;
+  font-weight:var(--p-forte);color:var(--testo);text-overflow:ellipsis}
+.fb--tocca .fb-prossima{visibility:hidden}
 /* riga 2: il nodo resta dentro il bottone (il tocco va sempre a fb-vai), posizionato rispetto a .fb; da 57 a 71 (padding box),
    a 8 px dal fondo dei bottoni e appoggiata sulla barra */
 .fb-prossima{position:absolute;left:12px;right:12px;bottom:3px;line-height:14px;font-size:12px;font-weight:var(--p-semi);
   color:var(--testo-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.fb-sole{flex:none;align-self:flex-start;width:18px;height:18px;margin:2px 0 0 -4px;border-radius:50%;display:flex;align-items:center;
+.fb-sole{flex:none;align-self:flex-start;width:18px;height:18px;margin:2px -6px 0 -4px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;background:var(--e4);font-size:11px;color:var(--warn)}
 .fb--seduta .fb-sole{position:absolute;top:-3px;right:-3px;margin:0}
 .fb-btn{flex:none;min-width:var(--tocco);min-height:var(--tocco);margin-top:4px;padding:0 6px;border-radius:14px;

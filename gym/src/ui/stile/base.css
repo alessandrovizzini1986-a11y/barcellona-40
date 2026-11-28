@@ -72,4 +72,11 @@ body.pausa *,body.pausa *::before,body.pausa *::after{animation-play-state:pause
 @media (forced-colors:active){
   :root :is(button,.btn,.pill,.card,button.val,[data-tasto]){border:1px solid ButtonText}
   :focus-visible{outline-color:Highlight}
+  /* interruttori (SPEC §7): l'input è trasparente e i colori di fondo di .sw e del pallino il browser li toglie, così acceso
+     e spento erano uguali. Qui sono disegnati coi colori di sistema: binario bordato, pallino pieno, acceso in Highlight */
+  :root :is(.fx-pt,.dati-spunta) .sw{forced-color-adjust:none;background:Canvas;border:1px solid CanvasText}
+  :root :is(.fx-pt,.dati-spunta) .sw::before{display:none}
+  :root :is(.fx-pt,.dati-spunta) .sw::after{background:CanvasText}
+  :root :is(.fx-pt,.dati-spunta) input:checked ~ .sw{background:Highlight;border-color:Highlight}
+  :root :is(.fx-pt,.dati-spunta) input:checked ~ .sw::after{background:HighlightText}
 }

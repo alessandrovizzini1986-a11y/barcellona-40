@@ -32,10 +32,13 @@
 .hero .kpis .v b{color:var(--ciano)}
 .hero .kpis .t b{color:var(--acc)}
 .sprog{margin-top:13px}
-.sprog .t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--testo-2);margin-bottom:7px}
+.sprog .t{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;font-size:11px;color:var(--testo-2);margin-bottom:7px}
 .sprog .t b{color:var(--testo)}
-/* badge tattico dello stato della scheda («{scheda} · seduta N di M», testo di hero.ts) e striscia delle settimane piene */
-.sprog .t>span:first-child{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 3px;border-radius:99px;
+/* badge tattico dello stato della scheda («{scheda} · seduta N di M», testo di hero.ts) e striscia delle settimane piene.
+   inline-block e non inline-flex (SPEC §4.1): in un flex i nodi di testo e il <b> diventano colonne separate, ognuna col suo
+   a capo, e a 320 px la pillola si spezzava in tre («Scheda 2 · / seduta» | «5» | «di / 12»). Resta su una riga: se accanto
+   non c'è posto è «🔥 N sett. piene» ad andare a capo */
+.sprog .t>span:first-child{display:inline-block;white-space:nowrap;padding:2px 10px 3px;border-radius:99px;
   border:1px solid var(--bordo-attivo-ui);background:color-mix(in srgb,var(--ambra) 8%,transparent);
   font-size:11.5px;font-weight:var(--p-pieno);letter-spacing:.04em;color:var(--testo)}
 .sprog .t>span:last-child{color:var(--ok);font-weight:var(--p-forte)}
@@ -68,16 +71,18 @@
 .fx-pt.on{border-color:color-mix(in srgb,var(--ciano) 50%,transparent);background:color-mix(in srgb,var(--ciano) 9%,transparent);color:var(--ciano)}
 
 /* pannelli voce e schermo (r.858–864; bottoni del segmentato 38 → 44, bp-3 §3.6) */
-/* 8 px tra i bottoni del segmentato (SPEC §8): perché «Voce» col ▶ stia anche a 360 px i bottoni si stringono fino a
-   44 px (mai sotto) e, sotto i 375 px, l'hero scende a 16 px di margine interno */
-.voce{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 8px 8px 13px;border-radius:15px;border:1px solid var(--linea-2);background:var(--e2)}
+/* 8 px tra i bottoni del segmentato (SPEC §8); sotto i 375 px l'hero scende a 16 px di margine interno. Il segmentato non si
+   stringe sotto il suo contenuto (6 px ai lati del testo: a 360 «Voce», segmentato e ▶ stanno in riga con 7 px d'avanzo):
+   dove la riga non basta (320 px) ▶ o il segmentato vanno a capo, a destra, invece di finire uno sotto l'altro («Media»
+   sotto ▶) o di tagliare «Bassa» e «Seduta» */
+.voce{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:8px 8px 8px 13px;border-radius:15px;border:1px solid var(--linea-2);background:var(--e2)}
 .voce>span{flex:1;font-size:14px;font-weight:700}
-.voce .seg{display:flex;flex:0 1 auto;min-width:0;background:var(--e0);border:1px solid var(--linea);border-radius:12px;padding:3px;gap:8px}
-.voce .seg button{flex:1 1 auto;min-height:var(--tocco);min-width:var(--tocco);padding:0 8px;border-radius:9px;font-size:12.5px;font-weight:900;
+.voce .seg{display:flex;flex:none;margin-left:auto;background:var(--e0);border:1px solid var(--linea);border-radius:12px;padding:3px;gap:8px}
+.voce .seg button{flex:1 1 auto;min-height:var(--tocco);min-width:var(--tocco);padding:0 6px;border-radius:9px;font-size:12.5px;font-weight:900;
   color:var(--testo-2);transition:transform var(--dur-tocco) var(--ease)}
 .voce .seg button:active,.voce .prova:active{transform:scale(var(--premuto))}
 .voce .seg button.on{background:var(--acc);color:var(--inchiostro)}
-.voce .prova{flex:none;width:var(--tocco);height:var(--tocco);border-radius:12px;border:1px solid var(--linea-2);background:var(--e3);color:var(--acc);font-size:14px;
+.voce .prova{flex:none;margin-left:auto;width:var(--tocco);height:var(--tocco);border-radius:12px;border:1px solid var(--linea-2);background:var(--e3);color:var(--acc);font-size:14px;
   transition:transform var(--dur-tocco) var(--ease)}
 .schermo .limite{margin:6px 4px 0;font-size:11.5px;line-height:1.4;color:var(--testo-2)}
 
@@ -122,6 +127,7 @@
 .ex .head{display:flex;align-items:flex-start;gap:12px;padding:15px 15px 12px 17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ex.chiuso .head{align-items:center;padding:12px 14px 12px 17px}
 .ex:not(.chiuso){animation:apri .35s var(--ease)}
+.ex[data-visto]{animation:none}   /* aperta anche prima del ridisegno completo (vista.ts): non rifà l'ingresso */
 @keyframes apri{from{opacity:.4;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .ex .miniring{flex:none;width:42px;height:42px;position:relative}
 .ex.chiuso .miniring{width:36px;height:36px}
@@ -136,11 +142,12 @@
 .ex.chiuso h3{font-size:15.5px}
 .ex.active h3{color:var(--exc,var(--acc))}
 .ex .tgt{font-size:var(--t-piccolo);color:var(--testo-2);font-weight:var(--p-semi);margin-top:3px;letter-spacing:.01em}
-/* sotto i 375 px il bottone figura (88 px) va su una riga sua, sotto il testo e allineato al titolo (42 dell'anello + 12):
-   accanto all'anello e a 🔍 la colonna del testo resta ≈ 184 px a 360 (≈ 160 in un superset, ≈ 144 a 320) invece di ≈ 84,
-   dove il titolo andava su 5 righe sillabate. Il margine destro porta il bottone, margini compresi, alla larghezza piena
-   della testa, così va a capo da solo senza toccare il markup; il gap di 12 px lo separa dal testo sopra */
-@media (max-width:374px){.ex .head{flex-wrap:wrap}.ex .figbtn{margin:0 calc(100% - 142px) 0 54px}}
+/* sui telefoni (sotto i 500 px) il bottone figura (88 px) va su una riga sua, sotto il testo e allineato al titolo (42
+   dell'anello + 12): accanto all'anello e a 🔍 la colonna del testo resta ≈ 214 px a 390 (≈ 190 in un superset), ≈ 184 a
+   360, ≈ 144 a 320, invece di ≈ 114 / 90 / 84, dove titolo, attrezzo e target andavano a capo parola per parola. Da 500 px
+   in su la colonna accanto al bottone ha già più di 200 px. Il margine destro porta il bottone, margini compresi, alla
+   larghezza piena della testa, così va a capo da solo senza toccare il markup; il gap di 12 px lo separa dal testo sopra */
+@media (max-width:499px){.ex .head{flex-wrap:wrap}.ex .figbtn{margin:0 calc(100% - 142px) 0 54px}}
 .ex .att{font-size:12px;color:var(--testo-2);font-weight:var(--p-semi);margin-top:4px;line-height:1.35}
 .ex .sum{display:none;margin-top:4px;font-size:12.5px;font-weight:800;color:var(--testo-2);letter-spacing:-.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -163,7 +170,10 @@
 .sethead.tempo,.serie.tempo{grid-template-columns:28px 1fr 56px}
 .sethead span:nth-child(n+2){text-align:center}
 .serie{display:grid;grid-template-columns:28px 1fr 1fr 56px;gap:8px;align-items:center;min-height:52px;
-  padding:5px 15px 5px 17px;scroll-margin-bottom:524px}   /* cassetto (≈ 508 px, bp-3 §7.1) + 16 */
+  padding:5px 15px 5px 17px}
+/* solo col cassetto aperto (tastierino.ts mette la classe prima di scorrere alla riga): cassetto (≈ 508 px, bp-3 §7.1) + 16.
+   Sempre attivo spostava anche lo scrollIntoView centrato del tutorial, che a 360×640 portava la riga sotto la testata */
+body.cassetto-aperto .serie{scroll-margin-bottom:524px}
 .serie .n{font-size:16px;font-weight:var(--p-pieno);color:var(--testo-2);text-align:center;font-variant-numeric:tabular-nums;font-family:var(--num)}
 .serie .n .mx{display:block;font-style:normal;font-size:var(--t-micro);font-weight:900;letter-spacing:.04em;color:var(--acc);margin-top:2px}
 .serie.next{background:linear-gradient(90deg,color-mix(in srgb,var(--exc,var(--acc)) 9%,transparent),transparent 70%)}
@@ -308,6 +318,7 @@
 .rtbox .crono{font-size:40px;font-weight:var(--p-pieno);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--testo);font-family:var(--num)}
 .rtbox .crono.run{color:var(--ciano)}   /* serie a tempo = ciano (SPEC §1.4) */
 .rtbox .row{margin-top:12px}
+.rtbox .row .row{margin-top:0}   /* lo span.grow.row di ▶ Parti è annidato: senza, stava 6 px sotto «RT fatte» */
 .rtbox .val.rtnum{flex:none;min-width:150px;min-height:var(--tocco-ok);border-radius:var(--r2);border:1px solid var(--linea-2);
   background:var(--e2);font-size:var(--t-serie);font-weight:var(--p-forte);font-family:var(--num);transition:transform var(--dur-tocco) var(--ease)}
 .rtbox .val.rtnum:active{transform:scale(.97)}

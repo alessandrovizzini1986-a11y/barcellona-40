@@ -110,3 +110,20 @@ describe('cassetto: CTA in alto (SPEC §4.6)', () => {
     expect(host.querySelector('.cs-conferma')?.textContent).toMatch(/^✓ Conferma & Recupera · /);
   });
 });
+
+describe('«Tocca lo schermo per tenerlo acceso» visibile nei timer (bp-2 §7.4; cancello finale P14, giro 1)', () => {
+  it('serve-tocco: .fb--tocca su recupero, scaduto e plank (il CSS mostra il sotto-titolo in riga 2); altrimenti nulla', () => {
+    const plank: StatoFocusBar = { tipo: 'plank', info: infoTimer({ tipo: 'plank' }) };
+    const scaduto: StatoFocusBar = { tipo: 'scaduto', info: infoTimer({ restanteMs: 0 }), prossima: null };
+    for (const st of [recupero(), plank, scaduto]) {
+      const el = dom(renderFocusBar(st, 'serve-tocco'));
+      expect(el.querySelector('.fb')?.classList.contains('fb--tocca')).toBe(true);
+      expect(el.querySelector('.fb-sotto')?.textContent).toBe('Tocca lo schermo per tenerlo acceso');
+      for (const s of ['libero', 'attivo', 'non-supportato'] as const) {
+        expect(dom(renderFocusBar(st, s)).querySelector('.fb')?.classList.contains('fb--tocca')).toBe(false);
+      }
+    }
+    expect(partiFocusBar({ tipo: 'seduta', minuti: 3, fatte: 1, tot: 4, prossima: null }, 'serve-tocco').classe).toBe('fb fb--seduta');
+    expect(partiFocusBar({ tipo: 'rt', label: 'Push up', secondi: 5 }, 'serve-tocco').classe).toBe('fb fb--rt');
+  });
+});

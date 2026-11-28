@@ -117,6 +117,29 @@ function rattoppa(vecchio: Element, nuovo: Element): void {
   }
 }
 
+/** Ciò che è già sullo schermo prima di un ridisegno completo (innerHTML della lista o della modalità trainer): le card
+ *  aperte e il testo di ogni medaglia NEW PR, per esercizio e serie. */
+interface Visti { aperte: Set<string>; pr: Map<string, string> }
+
+function chiavePr(m: Element): string {
+  return (m.closest<HTMLElement>('[data-ex]')?.dataset['ex'] ?? '') + '|' + (m.closest<HTMLElement>('.serie[data-i]')?.dataset['i'] ?? '');
+}
+
+function visti(radice: Element): Visti {
+  return {
+    aperte: new Set($$('article.ex:not(.chiuso)', radice).map((a) => a.dataset['ex'] ?? '')),
+    pr: new Map($$('[data-testid="live-pr"]', radice).map((m) => [chiavePr(m), m.textContent ?? ''])),
+  };
+}
+
+/** SPEC Forge §4.4 e §5 anche nei ridisegni completi (aprire o chiudere un'altra card, la voce, la rampa): ciò che c'era
+ *  già non rifà l'ingresso. La card aperta anche prima non rifà «apri» e la medaglia con lo stesso testo sulla stessa
+ *  serie non rifà pr-entra (data-visto, attributo solo visivo, come in rattoppa). */
+function segnaVisti(radice: Element, v: Visti): void {
+  for (const a of $$('article.ex:not(.chiuso)', radice)) if (v.aperte.has(a.dataset['ex'] ?? '')) a.setAttribute('data-visto', '');
+  for (const m of $$('[data-testid="live-pr"]', radice)) if (v.pr.get(chiavePr(m)) === m.textContent) m.setAttribute('data-visto', '');
+}
+
 /** SPEC Forge §4.1, §5: arco e conteggio dell'hero in 900 ms con easeOutCubic (la stessa curva per tutti e due). */
 const DURATA_ANELLO = 900;
 const ESCE = 'cubic-bezier(.33,1,.68,1)';
@@ -242,10 +265,13 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
       ['#prossimo', prossimoHtml(m.prossimo)], ['#warmup', riscaldamentoHtml(m.warm)], ['#dayChips', chipHtml(m.chip)],
       ['#workoutList', listaHtml(m.card, amb)], ['#stretch', stretchingHtml(m.stretch)],
     ];
+    const lista = $('#workoutList', host);
+    const prima = lista ? visti(lista) : null;
     for (const [sel, h] of blocchi) {
       const el = $(sel, host);
       if (el) el.innerHTML = h;
     }
+    if (lista && prima) segnaVisti(lista, prima);
     const note = $<HTMLTextAreaElement>('#noteSeduta', host);
     if (note && doc.activeElement !== note) note.value = m.note;
     dopo(m);
@@ -263,7 +289,9 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
       return;
     }
     const top = corpo.scrollTop;
+    const prima = visti(fh);
     scriviTenendoInterruttore(fh, focusHtml(fm, amb));
+    segnaVisti(fh, prima);
     const c = $<HTMLElement>('.fx-body', fh);
     if (c) c.scrollTop = top;
   }

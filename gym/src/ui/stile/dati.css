@@ -2,7 +2,7 @@
    §5.3). Colori SOLO da var(--…) e color-mix() (token.css di P07, valori Forge di P14); livelli solo dai token; bottoni ≥ 44 px. */
 
 /* ---------------- sezione Dati in #datiHost (sostituisce r.956–985) ---------------- */
-.dati-bottoni{flex-wrap:wrap;gap:10px}
+.dati-bottoni{flex-wrap:wrap;gap:10px;align-items:stretch}   /* stessa altezza anche quando un testo va a capo */
 .dati-nota{margin-top:9px}
 .dati-testo{margin:8px 0 12px}
 .dati-avviso{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:var(--testo);
