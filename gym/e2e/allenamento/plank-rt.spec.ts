@@ -52,12 +52,14 @@ test.describe('plank (INV-126…129)', () => {
 
 test.describe('push up a tempo (INV-130, INV-131)', () => {
   test('Parti → il cronometro corre; Pausa; Chiudi e salva → «30 RT in 0\' 20"» e il riepilogo sotto gli 8 minuti', async ({ page }) => {
-    await apri(page, { ora: ORA_S1 });
+    await apri(page, { ora: ORA_S1, fermo: true });                                     // Parti a ORA_S1 al millisecondo
     await page.locator('#dayChips [data-g="B"]').click();
     const rt = card(page, 'push-up-ginocchia');
     await expect(rt.locator('.big')).toContainText('30');
     await expect(rt.locator('.big')).toContainText('ripetizioni totali');
     await rt.locator('[data-a="rtplay"]').click();
+    await expect(rt.locator('.crono')).toHaveClass(/run/);         // Parti eseguito: start e inizio scritti a ORA_S1
+    await page.clock.setSystemTime(new Date(ORA_S1));             // da qui il tempo riparte da ORA_S1 e corre: il cronometro conta
     await page.clock.runFor(12_000);
     await expect(rt.locator('.crono')).toHaveText(/^0:1[12]$/);
     await expect(rt.locator('.crono')).toHaveClass(/run/);

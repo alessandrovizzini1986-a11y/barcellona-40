@@ -18,7 +18,7 @@ test.describe('chiusura della seduta (INV-101, INV-102)', () => {
   });
 
   test('con due serie sotto target: chiusa con fine, festa del primo traguardo, toast finale; si resta sul giorno A', async ({ page }) => {
-    await apri(page, { ora: ORA_S2, stato: conDueSerie() });
+    await apri(page, { ora: ORA_S2, stato: conDueSerie(), fermo: true });                // fine = ORA_S2 al millisecondo
     await page.locator('#btnCloseSession').click();
     await expect(toast(page, /^Sessione salvata · 2 serie · 45 min/)).toBeVisible();
     await expect(page.locator('.medal')).toContainText('ALLENAMENTO N° 1');

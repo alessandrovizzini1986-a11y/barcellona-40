@@ -15,10 +15,14 @@ export const OGGI_S2 = '2026-11-16';
 export const ORA_S1 = '2026-09-07T18:00:00+02:00';
 export const OGGI_S1 = '2026-09-07';
 
-export async function apri(page: Page, o: { ora: string; stato?: object; piattaforma?: OpzioniPiattaforma }): Promise<void> {
+/** `fermo`: Date.now() resta su `ora` al millisecondo (setFixedTime), per gli spec che confrontano un istante esatto
+ *  scritto dall'app (inizio, fine: INV-071, 072, 101, 131); timer e frame corrono lo stesso. Senza, l'orologio parte da
+ *  `ora` e corre: fra goto e click passano alcune centinaia di ms. */
+export async function apri(page: Page, o: { ora: string; stato?: object; piattaforma?: OpzioniPiattaforma; fermo?: boolean }): Promise<void> {
   await serviArchivio(page.context(), { status: 404 });
   await piattaformaFinta(page, o.piattaforma);
-  await page.clock.install({ time: new Date(o.ora) });
+  if (o.fermo) await page.clock.setFixedTime(new Date(o.ora));
+  else await page.clock.install({ time: new Date(o.ora) });
   await page.addInitScript(([tut, noAuto]) => {
     localStorage.setItem(tut, '1');
     localStorage.setItem(noAuto, '1');

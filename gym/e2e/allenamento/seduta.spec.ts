@@ -79,7 +79,7 @@ test.describe('spunta di una serie', () => {
   });
 
   test('«▶ Inizia l\'allenamento»: «Si parte · 18:00 ⏱️», card «Prossimo» via, hero iniziato (INV-071)', async ({ page }) => {
-    await apri(page, { ora: ORA_S2 });
+    await apri(page, { ora: ORA_S2, fermo: true });                                     // inizio = ORA_S2 al millisecondo
     await page.locator('#prossimo [data-a="inizia"]').click();
     await expect(toast(page, 'Si parte · 18:00 ⏱️')).toBeVisible();
     await expect(page.locator('#prossimo .nxt')).toHaveCount(0);
