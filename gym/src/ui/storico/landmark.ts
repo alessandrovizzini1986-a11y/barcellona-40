@@ -1,5 +1,6 @@
 /* Riferimenti di volume RP (contratto §3.12, bp-4 §8.5, D-24): un <details> chiuso sotto la mappa, mai in vista
-   trainer, mai nel Report né in «Da sapere»/«Da valutare». Tono neutro: barra in grigi con le fasce MV/MEV/MAV/MRV,
+   trainer, mai nel Report né in «Da sapere»/«Da valutare». Testi neutri; barra con le fasce MV/MEV/MAV/MRV nella scala
+   della mappa, corallo oltre il massimo (P14, decisione 3: le classi z0…z4 restano, i colori stanno in storico.css),
    indicatore col numero di serie DIRETTE (stessa finestra della mappa), testo della zona, indirette a parte, badge
    «da verificare» sulle righe con verificato:false (glutei, deltoidi laterali). Nessuna azione: i landmark non cambiano
    target, suggerimenti, aderenza o segnali. Puro. */

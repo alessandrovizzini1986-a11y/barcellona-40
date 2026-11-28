@@ -2,20 +2,23 @@
    scheda compilata, r.606–617 gruppi, r.782–850 colpo d'occhio) coi token di bp-3 §3.8, più mappa muscolare
    (bp-3 §9.4–9.6), landmark (bp-4 §8.5), «Da sistemare» e foglio del briefing. Colori SOLO da var(--…) e color-mix().
    La scheda compilata (.sc…) non è sotto #view-history: la usa anche il report della giornata (P11, che ne cura la
-   stampa in stampa.css). Target ≥ 44 px (bp-3 §3.6). */
+   stampa in stampa.css). Target ≥ 44 px (bp-3 §3.6).
+   Forge (P14, SPEC §4.9 e §4.16): mappa con parti neutre, solchi, aloni come filtri SVG e contorno corallo «oltre il
+   massimo indicativo RP»; landmark nella scala della mappa (decisione 3); 8 px tra controlli adiacenti; animazioni solo
+   transform/opacity (via le transizioni di height e width di barre e tracce). */
 
 /* ---------------- tessere e volume per sessione (r.377–390) ---------------- */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
 .tile{background:linear-gradient(170deg,var(--e3),var(--e1));border:1px solid var(--linea);border-radius:15px;padding:13px 12px}
-.tile b{display:block;font-size:23px;font-weight:900;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.tile b{display:block;font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .tile span{display:block;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--testo-3);margin-top:6px}
-.tile:nth-child(1) b{color:var(--c1)}
+.tile:nth-child(1) b{color:var(--acc)}
 .tile:nth-child(2) b{color:var(--c2)}
 .tile:nth-child(3) b{color:var(--c4)}
 .bars{display:flex;align-items:flex-end;gap:5px;height:88px;margin-top:6px}
 .bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
 .bars .b i{width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc-2) 35%,transparent));
-  min-height:4px;transition:height .7s var(--ease)}
+  min-height:4px}
 .bars .b span{font-size:8.5px;color:var(--testo-3);font-weight:700;white-space:nowrap}
 
 /* ---------------- elenco sedute (r.391–398): details.card.sess ---------------- */
@@ -69,7 +72,7 @@
 .gbar .t span{color:var(--testo-3);font-weight:700;font-variant-numeric:tabular-nums;font-size:10.5px}
 .gbar .track{height:9px;border-radius:99px;background:color-mix(in srgb,var(--testo) 6%,transparent);overflow:hidden}
 .gbar .track i{display:block;height:100%;border-radius:99px;background:var(--gc,var(--acc));
-  transition:width .8s var(--ease);box-shadow:0 0 12px -2px var(--gc,var(--acc))}
+  box-shadow:0 0 12px -2px var(--gc,var(--acc))}
 
 /* ---------------- colpo d'occhio (r.784–850): i bagliori restano qui, identità (bp-3 §3.8) ---------------- */
 .glance{margin:16px 0 4px}
@@ -77,6 +80,9 @@
   background:radial-gradient(110% 90% at 0% 0%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 60%),var(--e1)}
 .gring{width:92px;height:92px}
 .gring .mid b{font-size:24px}
+/* «A TARGET» in smeraldo (SPEC §4.16): --ok regge 4,5:1 sul fondo del colpo d'occhio; spaziatura più stretta di .ring
+   perché nell'anello da 92 px la scritta non tocchi l'arco */
+.gring .mid i{color:var(--ok);letter-spacing:.08em}
 .gday{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:3px}
 .gday span{font-size:15px;color:var(--testo-2);font-weight:800;letter-spacing:-.01em}
 .gchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -101,7 +107,7 @@
 .gt .ges{color:var(--gc);background:color-mix(in srgb,var(--gc) 14%,transparent)}
 .gst .gmx{color:var(--c4);background:color-mix(in srgb,var(--c4) 13%,transparent)}
 .gst .grir{color:var(--c5);background:color-mix(in srgb,var(--c5) 14%,transparent)}
-.gst .gpr{background:color-mix(in srgb,var(--c4) 18%,transparent)}
+.gst .gpr{background:color-mix(in srgb,var(--ambra) 18%,transparent)}
 .gsig{margin-top:10px;padding:13px 15px;border-radius:20px;background:var(--e1);border:1px solid var(--linea)}
 .gsig ul{list-style:none;margin-top:7px}
 .gsig li{position:relative;padding:6px 0 6px 20px;font-size:13px;line-height:1.4;color:var(--testo-2);border-top:1px solid var(--linea)}
@@ -111,7 +117,7 @@
 .gsig li.up::before{content:'▲';color:var(--c2)}
 .gsig li.down::before{content:'▼';color:var(--warn)}
 .gsig li.warn::before{content:'!';color:var(--err);left:4px}
-.gsig li.pr::before{content:'★';color:var(--c4)}
+.gsig li.pr::before{content:'★';color:var(--acc)}
 .gsig li.nota{padding-left:0}
 .gcard{margin-top:10px;padding:14px 15px;border-radius:20px;background:var(--e1);border:1px solid var(--linea)}
 .gval{border-color:color-mix(in srgb,var(--warn) 35%,transparent);
@@ -145,68 +151,92 @@
 .gpr-row em.su{color:var(--ok)}
 .gpr-row em.giu{color:var(--warn)}
 
-/* ---------------- badge «da verificare» (bp-3 §15) ---------------- */
-.badge-verifica{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 8px;
-  border-radius:99px;border:1px dashed color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn);vertical-align:1px}
+/* ---------------- badge «da verificare» (bp-3 §15): pillola --warn al 14 % (5,69:1 su L1) ---------------- */
+.badge-verifica{display:inline-block;font-size:var(--t-micro);font-weight:800;letter-spacing:.02em;padding:2px 8px;
+  border-radius:99px;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
 
-/* ---------------- scelta a segmenti (mappa, briefing): ≥ 44 px; .seg è del pannello voce (P08) ---------------- */
-.storico-seg{display:flex;gap:6px;margin-top:10px}
-.storico-seg button{flex:1;min-height:var(--tocco);padding:0 10px;border-radius:12px;border:1px solid var(--linea-2);background:var(--tasto);
-  color:var(--testo-2);font-weight:800;font-size:13px}
-.storico-seg button.on{background:color-mix(in srgb,var(--acc) 16%,var(--tasto));border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--testo)}
+/* ---------------- scelta a segmenti (mappa, briefing): ≥ 44 px, 8 px tra i segmenti; .seg è del pannello voce (P08) ------- */
+.storico-seg{display:flex;gap:8px;margin-top:10px;padding:3px;border-radius:12px;background:var(--e0);border:1px solid var(--linea)}
+.storico-seg button{flex:1;min-height:var(--tocco);padding:0 10px;border-radius:9px;color:var(--testo-2);font-weight:800;font-size:13px;line-height:1.2}
+.storico-seg button.on{background:var(--tasto-giu);color:var(--testo)}
 
 /* ---------------- mappa muscolare (bp-3 §9.4–9.6) ---------------- */
 .mappa-card .mtesta{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mper{font-size:12px;font-weight:700;color:var(--testo-2);margin-top:4px}
+.mper{font-size:12.5px;color:var(--testo-2);margin-top:2px}
 .mfig{display:flex;justify-content:center;margin-top:12px}
 svg.mappa{width:100%;max-width:420px;height:auto;display:block;touch-action:manipulation}
-.mappa .sagoma{fill:var(--e2);stroke:var(--linea-ui);stroke-width:1.5}
+.mappa .sagoma{fill:var(--e2);stroke:var(--linea-2);stroke-width:1}
+.mappa .neutro{fill:var(--m0)}
+.mappa .solco{fill:none;stroke:var(--m-bordo);stroke-width:1.4;stroke-linecap:round;pointer-events:none}
 .mappa .m{stroke:var(--m-bordo);stroke-width:2;stroke-linejoin:round;cursor:pointer}
 .mappa .m.f0,.mq.f0{fill:var(--m0);background:var(--m0)}
 .mappa .m.f1,.mq.f1{fill:var(--m1);background:var(--m1)}
 .mappa .m.f2,.mq.f2{fill:var(--m2);background:var(--m2)}
 .mappa .m.f3,.mq.f3{fill:var(--m3);background:var(--m3)}
+/* aloni: filtri SVG di mappaSVG (Safari non applica sempre filter:drop-shadow() ai figli SVG); il colore è qui */
+.mappa .m.f3{filter:url(#m-alone-3)}
+#m-alone-3 feFlood{flood-color:var(--ambra);flood-opacity:.55}
+#m-alone-rp feFlood{flood-color:var(--corallo);flood-opacity:.8}
+/* contorno «oltre il massimo indicativo RP» (decisione 3), sotto le regioni: ne resta un anello esterno (4,29:1 sulla
+   sagoma, 5,26 sul bordo tra regioni) */
+.mappa .mcont{fill:none;stroke:var(--corallo);stroke-width:5;stroke-linejoin:round;pointer-events:none;filter:url(#m-alone-rp)}
+/* selezione: bordo chiaro (regge sul lato esterno: 17,64 sul bordo, 16,08 su L1) e le altre regioni attenuate in 240 ms
+   (SPEC §5). La vista riscrive la figura a ogni scelta, quindi i poligoni sono nodi nuovi e una transition non partirebbe:
+   l'attenuazione è un'animazione che parte dall'opacità piena e arriva a quella della regola (shorthand col nome, D-P14-3) */
 .mappa .m.sel{stroke:var(--testo);stroke-width:2.5}
+svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-media) var(--ease)}
+@keyframes m-attenua{from{opacity:1}}
 .mappa .mlbl{fill:var(--testo-2);font-size:14px;font-weight:700}
 .mleg{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:11px;font-weight:800;color:var(--testo-2)}
 .mleg span{display:flex;align-items:center;gap:6px}
 .mq{display:inline-block;flex:none;width:14px;height:14px;border-radius:4px;border:1px solid var(--linea-ui)}
+.mleg-rp{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;font-weight:800;color:var(--testo-2)}
+.mleg-rp i{flex:none;width:14px;height:14px;border-radius:4px;border:2px solid var(--corallo);
+  box-shadow:0 0 6px color-mix(in srgb,var(--corallo) 60%,transparent)}
 .mdett{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--e2);font-size:13px;line-height:1.45;min-height:44px}
 .mdett:empty{display:none}
 .mdett ul{list-style:none;margin-top:6px}
 .mdett li{padding:3px 0;color:var(--testo-2);font-size:12.5px}
 .mvuota{margin-top:12px;color:var(--testo-2);font-size:13px}
 .melenco{margin-top:10px}
-.mgr{margin-top:10px}
-.mgr .eyebrow{margin-bottom:4px}
-.mriga{display:grid;grid-template-columns:18px 1fr auto 74px;align-items:center;gap:8px;width:100%;min-height:var(--tocco);padding:0 10px;
-  border:1px solid transparent;border-radius:12px;background:none;text-align:left;font-size:13px}
+.mgr + .mgr{margin-top:8px}
+.mgr .eyebrow{margin:4px 0 4px 2px}
+/* colonne: quadratino (14), nome, serie, fascia (58: «10 e oltre» a 11 px ne chiede 49). A 360 px il nome più lungo,
+   «Dorso alto (romboidi)» a 14 px (141,5), sta su una riga anche con un numero come «22,5» (restano 145) */
+.mriga{display:grid;grid-template-columns:14px 1fr auto 58px;align-items:center;gap:8px;width:100%;min-height:var(--tocco);padding:0 10px;
+  border:1px solid transparent;border-radius:10px;background:none;text-align:left;font-size:14px}
+.mriga + .mriga{margin-top:8px}
 .mriga.on{background:var(--e3);border-color:var(--linea-2)}
-.mriga .ms{font-weight:900;font-family:var(--num);color:var(--testo)}
+.mriga .ms{font-weight:800;font-family:var(--num);color:var(--testo)}
 .mriga .mf{font-size:11px;font-weight:800;color:var(--testo-3);text-align:right}
 /* le parole del nome accessibile che non si vedono («: », « serie, fascia »): fuori dalla griglia, nascoste alla vista */
 .mriga .parlato{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.mescl,.mnota{margin-top:8px;font-size:12px}
+.mescl{margin-top:8px;font-size:12px}
+.mnota{margin-top:10px;font-size:12px}
 
-/* ---------------- landmark RP (bp-4 §8.5): grigi neutri, niente rosso né verde ---------------- */
+/* ---------------- landmark RP (bp-4 §8.5): testi neutri, barra nella scala della mappa (decisione 3 di P14) ---------------- */
 .landmark summary{list-style:none;cursor:pointer;min-height:var(--tocco);display:flex;align-items:center;font-weight:800;font-size:13.5px}
 .landmark summary::-webkit-details-marker{display:none}
 .landmark summary::after{content:'▾';margin-left:auto;color:var(--testo-3)}
 .landmark[open] summary::after{content:'▴'}
+.landmark > p{font-size:12px}
 .lmriga{padding:10px 0;border-top:1px solid var(--linea)}
 .lmriga:first-of-type{border-top:none}
-.lmt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px}
-.lmn{margin-left:auto;font-size:11.5px;color:var(--testo-2);font-weight:700}
+.lmt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.lmt b{font-size:14px}
+.lmn{font-size:12.5px;color:var(--testo-2)}
 .lmbarra{position:relative;height:10px;margin-top:7px;border-radius:99px;overflow:hidden;background:var(--e3)}
 .lmbarra i{position:absolute;top:0;bottom:0}
-.lmbarra .z0{background:color-mix(in srgb,var(--testo) 6%,transparent)}
-.lmbarra .z1{background:color-mix(in srgb,var(--testo) 14%,transparent)}
-.lmbarra .z2{background:color-mix(in srgb,var(--testo) 26%,transparent)}
-.lmbarra .z3{background:color-mix(in srgb,var(--testo) 14%,transparent)}
-.lmbarra .z4{background:color-mix(in srgb,var(--testo) 6%,transparent)}
-.lmind{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--testo);border-radius:2px}
-.lmrif{font-size:11px;color:var(--testo-3);margin-top:5px}
-.lmnota{margin-top:10px;font-size:12px}
+/* sotto MEV con --linea-ui (4,13:1 su L1: con --m0 faceva 1,45 e la barra sembrava cominciare dal MEV), poi la rampa
+   della mappa e il corallo oltre il massimo (4,80); la zona resta scritta in .lmn */
+.lmbarra .z0{background:var(--linea-ui)}
+.lmbarra .z1{background:var(--m1)}
+.lmbarra .z2{background:var(--m2)}
+.lmbarra .z3{background:var(--m3)}
+.lmbarra .z4{background:var(--corallo)}
+.lmind{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--testo);border-radius:2px;box-shadow:0 0 0 2px var(--e1)}
+.lmrif{font-size:11.5px;color:var(--testo-3);margin-top:5px}
+.lmnota{margin-top:6px}
 
 /* ---------------- «Da sistemare» (bp-1 §6.2) ---------------- */
 .dasistemare ul{list-style:none;margin-top:8px}
