@@ -1,6 +1,6 @@
 /* Focus Bar (contratto §3.11, §5.3; bp-3 §8, bp-2 §9): host #focus-bar, implementa VistaTimer per gli effetti del
    motore (P05). Disegno incrementale: i nodi si rifanno solo quando cambia la forma (tipo, cavallo, bottoni, ☀,
-   prossima); a ogni secondo cambiano solo testi, anello e lampo, così un tocco su −15/+15/✕ non cade su un nodo
+   prossima); a ogni secondo cambiano solo testi, anello, barra e lampo, così un tocco su −15/+15/✕ non cade su un nodo
    appena sostituito.
    - prossima = s.motore.stato()?.annuncio?.testo ?? s.allenamento.testoProssima() (C-14, C-18);
    - «seduta» solo se s.allenamento.sedutaInCorso() != null (C-16);
@@ -12,7 +12,9 @@ import { giornoCorrente } from '../../dominio/esercizi.ts';
 import { secondiRT } from '../../dominio/rt.ts';
 import { delega } from '../dom.ts';
 import { testo } from '../testi.ts';
-import { formaFocusBar, partiFocusBar, renderFocusBar, statoFocusBar, testoDurata, type StatoFocusBar } from './focus-bar-stato.ts';
+import {
+  formaFocusBar, partiFocusBar, renderFocusBar, scalaBarra, statoFocusBar, testoDurata, type StatoFocusBar,
+} from './focus-bar-stato.ts';
 
 /** Evento sul documento quando il cassetto si apre o si chiude (tastierino.ts). */
 export const EVENTO_CASSETTO = 'ih-cassetto';
@@ -111,6 +113,13 @@ export function creaFocusBar(host: HTMLElement, s: () => Servizi): VistaTimer & 
     const prossima = host.querySelector<HTMLElement>('[data-testid="fb-prossima"]');
     if (prossima && p.prossima !== null && prossima.textContent !== p.prossima) prossima.textContent = p.prossima;
     host.querySelector('.fg')?.setAttribute('stroke-dashoffset', p.offset);
+    // barra (SPEC Forge §4.7): prima la durata, poi il valore, così la transizione nuova parte con la durata giusta;
+    // stesso valore → nessuna transizione nuova (un ridisegno fuori dal tick non la riavvia)
+    const barra = host.querySelector<HTMLElement>('.fb-barra i');
+    if (barra) {
+      barra.style.transitionDuration = String(p.barraMs) + 'ms';
+      barra.style.transform = scalaBarra(p.barra);
+    }
   }
 
   function fermaCronometro(): void {

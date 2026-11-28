@@ -147,6 +147,8 @@ function htmlCassetto(a: Aperto, timer: string): string {
       '<span class="cs-timer tnum" data-testid="cassetto-timer"' + (timer ? '' : ' hidden') + '>' + esc(timer) + '</span>' +
       '<button class="cs-x" data-a="chiudi-cassetto" aria-label="Chiudi il tastierino">✕</button></div>' +
     '<p class="cs-msg" data-testid="cassetto-messaggio" role="status"' + (a.messaggio ? '' : ' hidden') + '>' + esc(a.messaggio) + '</p>' +
+    // CTA in alto, subito sotto il messaggio (SPEC Forge §4.6): sticky in testa al cassetto, sopra campi e tasti
+    '<button class="cs-conferma" data-a="conferma">' + esc(etichettaConferma(rt ? { rt: true } : a.cella)) + '</button>' +
     '<div class="cs-campi' + (a.campi.length === 1 ? ' uno' : '') + '">' + campi + '</div>' +
     '<div class="cs-rapidi">' + rapidi.map((t) => {
       const e = etichettaRapido(t, ex, campo, rt, neg);
@@ -164,8 +166,7 @@ function htmlCassetto(a: Aperto, timer: string): string {
       // WCAG 2.5.3: il nome comincia col testo visibile «Avanti → Rip» (la freccia non si legge)
       (altro ? '<button class="cs-tasto cs-avanti" data-tasto="avanti" aria-label="' +
         (altro === 'kg' ? 'Avanti Kg: passa al carico' : 'Avanti Rip: passa alle ripetizioni') + '">Avanti → ' + (altro === 'kg' ? 'Kg' : 'Rip') + '</button>' : '') +
-    '</div>' +
-    '<button class="cs-conferma" data-a="conferma">' + esc(etichettaConferma(rt ? { rt: true } : a.cella)) + '</button>';
+    '</div>';
 }
 
 /** Tasto da un bottone [data-tasto] (§5.3). */
