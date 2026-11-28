@@ -3,7 +3,7 @@
 // 400 ms, conSuono (stesso booleano dell'aptica, 'tap' solo dal tastierino, Dati solo aptica).
 import { describe, expect, it } from 'vitest';
 import {
-  ATTESA_RIPRESA_MS, FINESTRA_MS, PRIORITA, RAFFICA_TASTO_MS, SUONO_DI, VOLUME, ZONE_ALLENAMENTO, conSuono, creaMotoreSuono,
+  ATTESA_RIPRESA_MS, FINESTRA_MS, GESTO_MS, PRIORITA, RAFFICA_TASTO_MS, SUONO_DI, VOLUME, ZONE_ALLENAMENTO, conSuono, creaMotoreSuono,
 } from '../../src/feedback/suono.ts';
 import type { MotoreSuono } from '../../src/feedback/suono.ts';
 import type { Aptica, FirmaAptica, LivelloVoce } from '../../src/types.ts';
@@ -210,6 +210,54 @@ describe('suona: livello, visibilità, contesto fermo', () => {
     fermo.motore.suona('record');
     await attesa();
     expect(fermo.oscillatori).toHaveLength(0);
+  });
+});
+
+describe('livello al gesto (cancello finale P14, giro 2): «Off» vale anche per le feste di chiusura', () => {
+  // «✅ Chiudi e salva sessione» chiude la seduta (modifica('chiusura')) e solo dopo applica le feste: a quel punto
+  // livelloVoce non trova più la seduta e torna 'bassa' (INV-135). Il gesto in cattura ha letto il livello prima.
+  it('origine tocco: vale il livello letto al gesto, anche se nel gestore la seduta si chiude', () => {
+    const b = banco({ livello: 'off' });
+    b.gesto('click');
+    b.imposta('bassa');                                         // seduta chiusa: gym_voce non è più della seduta corrente
+    b.motore.suona('record', 'tocco');
+    b.avanti(FINESTRA_MS);
+    b.motore.suona('fine-seduta', 'tocco');
+    expect(b.oscillatori).toHaveLength(0);
+    const m = banco({ livello: 'media' });
+    m.gesto('touchend');
+    m.imposta('bassa');
+    m.motore.suona('fine-seduta', 'tocco');
+    expect(m.master().gain.value).toBe(0.7);
+    expect(m.oscillatori.length).toBeGreaterThan(0);
+  });
+
+  it('origine sistema, nessuna origine o gesto vecchio di 1 s: vale il livello di adesso', () => {
+    const b = banco({ livello: 'bassa' });
+    b.gesto('click');
+    b.imposta('off');                                           // il tocco su «Off» stesso: il gesto ha letto 'bassa'
+    b.motore.suona('fine-recupero', 'sistema');
+    b.motore.suona('fine-recupero');
+    expect(b.oscillatori).toHaveLength(0);
+    const v = banco({ livello: 'off' });
+    v.gesto('click');
+    v.imposta('bassa');
+    v.avanti(GESTO_MS);
+    v.motore.suona('serie', 'tocco');
+    expect(v.master().gain.value).toBe(0.35);
+    expect(v.oscillatori).toHaveLength(4);
+  });
+
+  it('conSuono passa al motore l\'origine dell\'aptica', () => {
+    const chiamate: [string, string | undefined][] = [];
+    const m: MotoreSuono = {
+      sblocca: () => undefined, disponibile: () => true, suona: (e, o) => { chiamate.push([e, o]); },
+      ultimoGestoIn: () => true,
+    };
+    const s = conSuono(apticaFinta(true).a, m);
+    s.vibra('sessione', 'tocco');
+    s.vibra('recupero', 'sistema');
+    expect(chiamate).toEqual([['fine-seduta', 'tocco'], ['fine-recupero', 'sistema']]);
   });
 });
 

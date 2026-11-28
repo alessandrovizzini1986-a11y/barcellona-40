@@ -5,6 +5,9 @@
 *{margin:0;padding:0;box-sizing:border-box}
 [hidden]{display:none!important}                                   /* INV-241: Focus Bar e banner dipendono da hidden */
 html{background:var(--e0);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* niente scroll anchoring (Chrome; Safari non lo ha): oltre 60 px la testata sticky si compatta di ≈ 64 px (body.scrolled),
+   Chrome riportava scrollY sotto 60, la classe si toglieva, la testata si riallungava e così a ogni fotogramma */
+html{overflow-anchor:none}
 body{background:var(--e0);color:var(--testo);
   font-family:var(--font);font-weight:var(--p-medio);
   font-size:var(--t-corpo);line-height:1.45;-webkit-font-smoothing:antialiased;
@@ -79,4 +82,6 @@ body.pausa *,body.pausa *::before,body.pausa *::after{animation-play-state:pause
   :root :is(.fx-pt,.dati-spunta) .sw::after{background:CanvasText}
   :root :is(.fx-pt,.dati-spunta) input:checked ~ .sw{background:Highlight;border-color:Highlight}
   :root :is(.fx-pt,.dati-spunta) input:checked ~ .sw::after{background:HighlightText}
+  /* con forced-color-adjust:none anche l'anello di fuoco dello .sw resterebbe ambra (2,15:1 su un Canvas bianco) */
+  :root :is(.fx-pt,.dati-spunta) input:focus-visible ~ .sw{outline-color:Highlight}
 }

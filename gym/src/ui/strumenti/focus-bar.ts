@@ -48,6 +48,18 @@ export function creaFocusBar(host: HTMLElement, s: () => Servizi): VistaTimer & 
   let cronometro: number | null = null;
   /** ☀ e «tocca lo schermo» seguono il lock: ci si iscrive al primo disegno, non alla creazione (binding tardivo, D-04) */
   let togliSchermo: (() => void) | null = null;
+  /** «Tocca lo schermo…» finché un tocco può servire (bp-2 §7.4): se la richiesta ripartita da 'serve-tocco' (il click che
+   *  wakelock.ts riprova dentro il gesto) torna rifiutata, il sistema dice di no comunque (risparmio energetico, batteria
+   *  bassa) e la riga 2 torna a «Prossima», come a lock libero. Un lock riuscito rimette l'invito. */
+  let ultimoSchermo: StatoSchermo | null = null;
+  let riprova = false;
+  let toccoInutile = false;
+  const seguiSchermo = (st: StatoSchermo): void => {
+    if (st === 'attivo') toccoInutile = false;
+    else if (st === 'serve-tocco' && riprova) toccoInutile = true;
+    riprova = st === 'richiesta' && ultimoSchermo === 'serve-tocco';
+    ultimoSchermo = st;
+  };
 
   function stato(sv: Servizi): StatoFocusBar {
     if (sv.modo === 'trainer') return { tipo: 'nascosta' };
@@ -138,8 +150,12 @@ export function creaFocusBar(host: HTMLElement, s: () => Servizi): VistaTimer & 
       fermaCronometro();
       return;
     }
-    togliSchermo ??= sv.schermo.suCambio(() => { disegna(); });
-    const schermo = sv.schermo.stato();
+    if (!togliSchermo) {
+      ultimoSchermo = sv.schermo.stato();
+      togliSchermo = sv.schermo.suCambio((x) => { seguiSchermo(x); disegna(); });
+    }
+    const reale = sv.schermo.stato();
+    const schermo: StatoSchermo = reale === 'serve-tocco' && toccoInutile ? 'libero' : reale;
     const f = formaFocusBar(st, schermo);
     host.hidden = false;
     if (f !== forma) {

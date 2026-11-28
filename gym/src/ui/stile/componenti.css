@@ -88,8 +88,11 @@ header.top .avatar{flex:none;width:40px;height:40px;border-radius:50%;object-fit
   border:2px solid color-mix(in srgb,var(--ambra) 55%,transparent);background:var(--e2)}
 header.top .hi{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* «Gio 19 nov · 18:40 · 40′ in corso» è ≈ 172 px e accanto a 📍 e «?» ne restano 152 a 390 e 122 a 360: la riga va a capo
-   invece di troncarsi in «18:40 · 4…», e «N′ in corso» resta intero sulla seconda riga (a 320 anche la data va su due righe) */
-header.top .when{font-size:11px;color:var(--testo-2);margin-top:2px;line-height:1.25}
+   invece di troncarsi in «18:40 · 4…», e «N′ in corso» resta intero sulla seconda riga (a 320, o a 300 con lo zoom della
+   pagina, sulla terza). Al massimo tre righe, poi si taglia: con lo zoom al 130–200 % la colonna scende a 20–45 px e la riga
+   andava a capo parola per parola (7 righe, testata sticky alta 135 px) e usciva sotto «📍 Rileva» */
+header.top .when{font-size:11px;color:var(--testo-2);margin-top:2px;line-height:1.25;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 header.top .when b{color:var(--acc);font-weight:800;white-space:nowrap}
 header.top .place{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;min-height:var(--tocco);padding:0 13px;
   border:1px solid var(--linea-2);border-radius:99px;font-size:12px;font-weight:800;color:var(--testo-2);

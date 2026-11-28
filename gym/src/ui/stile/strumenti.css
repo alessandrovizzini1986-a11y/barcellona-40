@@ -80,6 +80,9 @@ body.cassetto-aperto .fx-nav{visibility:hidden}
 /* passi negativi in corallo (5,86 su L2) */
 .cs-rapido[data-tasto=passo][data-d^="-"]{color:var(--corallo-chiaro)}
 .cs-rapido[data-tasto=dischi]{flex:1.35;color:var(--testo-2)}
+/* «Ultima: 17,5» (≈ 93 px a 15 px) nella stessa misura del quarto tasto 🧮 (101 px a 390, 92 a 360): dove non sta su una
+   riga va a capo («Ultima:» sopra, il valore sotto) invece di perdere il valore, che è l'informazione del tasto */
+.cs-rapido[data-tasto=ultima]{flex:1.35;white-space:normal;line-height:1.15}
 .cs-tasti{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 /* la prima dichiarazione resta min-height:var(--tasto-h) (test); rilievo leggero, tocco a scale(.95) */
 .cs-tasto{min-height:var(--tasto-h);border-radius:14px;background:var(--tasto);font-size:24px;font-weight:var(--p-pieno);color:var(--testo);
@@ -162,7 +165,8 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
 .fb--recupero .fb-titolo,.fb--recupero .fb-sotto,.fb--plank .fb-titolo,.fb--plank .fb-sotto,
 .fb--scaduto .fb-titolo,.fb--scaduto .fb-sotto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* ma «Tocca lo schermo per tenerlo acceso» (schermo 'serve-tocco', bp-2 §7.4) è un invito a toccare, non un sotto-titolo:
-   finché serve (un tocco qualsiasi e torna 'attivo', col ☀) prende il posto di «Prossima» nella riga 2, che resta nel DOM */
+   finché un tocco può servire prende il posto di «Prossima» nella riga 2, che resta nel DOM. Se il tocco non basta (rifiuto del
+   sistema) focus-bar.ts toglie .fb--tocca e la riga 2 torna a «Prossima» */
 .fb--tocca .fb-sotto{position:absolute;left:12px;right:12px;bottom:3px;width:auto;height:auto;clip-path:none;line-height:14px;font-size:12px;
   font-weight:var(--p-forte);color:var(--testo);text-overflow:ellipsis}
 .fb--tocca .fb-prossima{visibility:hidden}
@@ -196,6 +200,17 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
 .fb--plank .fb-tempo,.fb--rt .fb-tempo{color:var(--ciano)}
 .fb--plank .fb-barra i{background:var(--grad-ciano)}
 .fb--rt .fb-barra{display:none}
+/* zoom della pagina al 130 % (277 px CSS su un telefono da 360, 300 su uno da 390): conto da 44 px, ☀ e −15 · +15 · ✕ non
+   stavano più in una riga sotto i 316 px, i bottoni andavano a capo e la barra passava da 76 a 132 px con la riga 1 quasi
+   vuota. Fino a 269 px la riga resta una: il ☀ scende in fondo alla riga 2 (accanto a «Prossima», che gli lascia posto) e
+   il conto si stringe quanto serve (44 px fino a 298, 34 a 277, 30 a 269); più stretto (zoom al 150 % e oltre) torna a 44 e
+   i bottoni vanno a capo come col testo ingrandito */
+@media (min-width:269px) and (max-width:315px){
+  .fb--recupero .fb-tempo,.fb--plank .fb-tempo{font-size:min(var(--t-timer),calc((100vw - 206px) / 2.1))}
+  .fb--scaduto .fb-tempo{font-size:min(40px,calc((100vw - 206px) / 2.1))}
+  .fb:is(.fb--recupero,.fb--plank,.fb--scaduto) .fb-sole{position:absolute;right:10px;bottom:1px;margin:0}
+  .fb:has(.fb-sole) .fb-prossima{right:34px}
+}
 
 /* ---------------- foglio dei dischi (bp-3 §10.4–§10.5; SPEC §4.8): sopra il cassetto (.sheet.alto) ---------------- */
 .dischi-nota{font-size:13px;color:var(--testo-2);line-height:1.5;margin:4px 0 10px}

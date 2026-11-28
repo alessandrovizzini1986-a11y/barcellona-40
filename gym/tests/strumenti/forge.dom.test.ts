@@ -127,3 +127,55 @@ describe('«Tocca lo schermo per tenerlo acceso» visibile nei timer (bp-2 §7.4
     expect(partiFocusBar({ tipo: 'rt', label: 'Push up', secondi: 5 }, 'serve-tocco').classe).toBe('fb fb--rt');
   });
 });
+
+describe('«Tocca lo schermo…» solo finché un tocco può servire (cancello finale P14, giro 2)', () => {
+  let host: HTMLElement;
+  let f: Finti;
+  let fb: ReturnType<typeof creaFocusBar>;
+  beforeEach(() => {
+    document.body.innerHTML = '<aside id="focus-bar"></aside><div id="annunci" aria-live="polite"></div>';
+    host = document.getElementById('focus-bar')!;
+    f = serviziFinti({ stato: stato([]) });
+    fb = creaFocusBar(host, () => f.s);
+  });
+  afterEach(async () => {
+    fb.distruggi();
+    document.body.innerHTML = '';
+    await senzaErrori(f);
+  });
+  const tocca = (): boolean => host.querySelector('.fb')?.classList.contains('fb--tocca') ?? false;
+  const sotto = (): string | null | undefined => host.querySelector('.fb-sotto')?.textContent;
+
+  it('rifiuto anche dopo il tocco (risparmio energetico): via l\'invito, torna «Prossima»; un lock riuscito lo rimette', () => {
+    fb.timer(infoTimer());
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');                 // primo rifiuto (fuori da un gesto su iOS): l'invito si vede
+    expect(tocca()).toBe(true);
+    expect(sotto()).toBe('Tocca lo schermo per tenerlo acceso');
+    f.schermo.cambia('richiesta');                   // il tocco: wakelock.ts riprova dentro il gesto…
+    f.schermo.cambia('serve-tocco');                 // …e il sistema rifiuta ancora
+    expect(tocca()).toBe(false);
+    expect(sotto()).toBe('riposa, poi la prossima serie');
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(false);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('attivo');
+    expect(host.querySelector('.fb-sole')).not.toBeNull();
+    f.schermo.cambia('libero');                      // rilascio del sistema (pagina nascosta): al rientro si riprova
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(true);
+  });
+
+  it('il tocco che basta (iOS, primo lock fuori dal gesto): l\'invito fino al lock, poi il ☀', () => {
+    fb.timer(infoTimer());
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(true);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('attivo');
+    expect(tocca()).toBe(false);
+    expect(host.querySelector('.fb-sole')).not.toBeNull();
+  });
+});

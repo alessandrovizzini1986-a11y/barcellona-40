@@ -36,9 +36,10 @@
 .sprog .t b{color:var(--testo)}
 /* badge tattico dello stato della scheda («{scheda} · seduta N di M», testo di hero.ts) e striscia delle settimane piene.
    inline-block e non inline-flex (SPEC §4.1): in un flex i nodi di testo e il <b> diventano colonne separate, ognuna col suo
-   a capo, e a 320 px la pillola si spezzava in tre («Scheda 2 · / seduta» | «5» | «di / 12»). Resta su una riga: se accanto
-   non c'è posto è «🔥 N sett. piene» ad andare a capo */
-.sprog .t>span:first-child{display:inline-block;white-space:nowrap;padding:2px 10px 3px;border-radius:99px;
+   a capo, e a 320 px la pillola si spezzava in tre («Scheda 2 · / seduta» | «5» | «di / 12»). Resta su una riga finché da
+   sola ci sta (se accanto non c'è posto è «🔥 N sett. piene» ad andare a capo); più stretta dell'hero (zoom della pagina al
+   200 %) va a capo invece di uscire tagliata da overflow:hidden */
+.sprog .t>span:first-child{display:inline-block;padding:2px 10px 3px;border-radius:99px;
   border:1px solid var(--bordo-attivo-ui);background:color-mix(in srgb,var(--ambra) 8%,transparent);
   font-size:11.5px;font-weight:var(--p-pieno);letter-spacing:.04em;color:var(--testo)}
 .sprog .t>span:last-child{color:var(--ok);font-weight:var(--p-forte)}
@@ -171,9 +172,6 @@
 .sethead span:nth-child(n+2){text-align:center}
 .serie{display:grid;grid-template-columns:28px 1fr 1fr 56px;gap:8px;align-items:center;min-height:52px;
   padding:5px 15px 5px 17px}
-/* solo col cassetto aperto (tastierino.ts mette la classe prima di scorrere alla riga): cassetto (≈ 508 px, bp-3 §7.1) + 16.
-   Sempre attivo spostava anche lo scrollIntoView centrato del tutorial, che a 360×640 portava la riga sotto la testata */
-body.cassetto-aperto .serie{scroll-margin-bottom:524px}
 .serie .n{font-size:16px;font-weight:var(--p-pieno);color:var(--testo-2);text-align:center;font-variant-numeric:tabular-nums;font-family:var(--num)}
 .serie .n .mx{display:block;font-style:normal;font-size:var(--t-micro);font-weight:900;letter-spacing:.04em;color:var(--acc);margin-top:2px}
 .serie.next{background:linear-gradient(90deg,color-mix(in srgb,var(--exc,var(--acc)) 9%,transparent),transparent 70%)}
