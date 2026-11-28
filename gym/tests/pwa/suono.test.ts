@@ -220,7 +220,7 @@ describe('sintesi (SPEC §6.3)', () => {
       ['serie', [987.8, 1975.6, 1318.5 * 2 ** (-15 / 1200), 2637]],
       ['fine-recupero', [880, 1760, 968, 1936]],
       ['record', [523.25, 523.25 * 2 ** (4 / 1200), 659.25, 659.25 * 2 ** (4 / 1200), 783.99, 783.99 * 2 ** (4 / 1200), 1046.5, 1046.5 * 2 ** (4 / 1200)]],
-      ['fine-seduta', [174.6, 349.23, 440, 523.25, 698.46]],
+      ['fine-seduta', [174.6, 349.23, 349.23 * 2 ** (4 / 1200), 440, 440 * 2 ** (4 / 1200), 523.25, 523.25 * 2 ** (4 / 1200), 698.46, 698.46 * 2 ** (4 / 1200)]],
     ];
     for (const [e, attese] of casi) {
       const b = banco();
@@ -235,6 +235,10 @@ describe('sintesi (SPEC §6.3)', () => {
     r.motore.suona('fine-recupero');
     expect(r.oscillatori.map((o) => o.type)).toEqual(['triangle', 'sine', 'triangle', 'sine']);
     expect(r.oscillatori[2]!.avviato).toBeCloseTo(10.165, 6);   // secondo ping a 160 ms
+    const s = banco();
+    s.gesto('click');
+    s.motore.suona('fine-seduta');                                 // come record (sine + triangle per nota) + sub sine F3
+    expect(s.oscillatori.map((o) => o.type)).toEqual(['sine', ...Array<string[]>(4).fill(['sine', 'triangle']).flat()]);
     const t = banco();
     t.gesto('click');
     t.motore.suona('tasto');

@@ -174,10 +174,13 @@ export function creaMotoreSuono(d: {
         nota(c, bus, { f: f * 2 ** (4 / 1200), tipo: 'triangle', da: k * 0.07, att: 0.008, dec: 0.6, picco: 0.05, taglio: 6000 });
       });
     },
+    /** «come record + sub sine F3»: ogni nota sine più triangle a +4 cent, nello stesso rapporto del record (0,05 su 0,14). */
     'fine-seduta'(c, bus) {
       nota(c, bus, { f: 174.6, att: 0.01, tieni: 1.1, dec: 0.5, picco: 0.1 });
       [349.23, 440, 523.25, 698.46].forEach((f, k) => {
-        nota(c, bus, { f, da: k * 0.09, att: 0.01, tieni: 1.1 - k * 0.09, dec: 0.5, picco: 0.12, taglio: 6000 });
+        const tempi = { da: k * 0.09, att: 0.01, tieni: 1.1 - k * 0.09, dec: 0.5, taglio: 6000 };
+        nota(c, bus, { f, ...tempi, picco: 0.12 });
+        nota(c, bus, { f: f * 2 ** (4 / 1200), tipo: 'triangle', ...tempi, picco: 0.043 });
       });
     },
   };
