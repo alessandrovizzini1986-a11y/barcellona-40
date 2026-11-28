@@ -1,13 +1,15 @@
 /* Avvio del proprietario (P12; contratto §4.2, §4.6; INV-011, INV-013, INV-014, INV-205, C-29) sulla build reale:
    dal mirror della 1.0, solo la vista Allenamento disegnata, il giorno della seduta di oggi, il toast di ripresa dopo
    700 ms, la sentinella spenta; la copia di sicurezza della 1.0; il ripristino automatico dal sito su un telefono vuoto
-   con la chiave salvata. serviArchivio sempre attivo (C-11); dati solo sintetici. */
+   con la chiave salvata; «Copia dettagli» col nome dell'app una volta sola. serviArchivio sempre attivo (C-11); dati
+   solo sintetici. */
 import { expect, test } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva } from '../aiuti/busta-node.ts';
 import { leggiIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato, statoV3 } from '../aiuti/fixture.ts';
-import { apri, sedute, toast } from './aiuti.ts';
+import { registroPiattaforma } from '../aiuti/piattaforma.ts';
+import { apri, sedute, tab, toast } from './aiuti.ts';
 
 const ORA = '2026-11-16T18:30:00+01:00';
 const OGGI = '2026-11-16';
@@ -75,4 +77,14 @@ test('dopo un azzeramento (meta.noAutoRipristino) niente ripristino automatico, 
   await page.clock.runFor(2000);
   expect(richieste).toEqual([]);
   expect(await sedute(page)).toEqual([]);
+});
+
+test('«Copia dettagli»: la riga della versione è «IronHorse 2.0», col nome una volta sola (main.ts, impostaVersione)', async ({ page }) => {
+  await apri(page, { ora: ORA, mirror: v3() });
+  await tab(page, 'history');
+  await page.locator('#btnDiagnostica').click();
+  await page.locator('#sheetHost [data-a="diag-copia"]').click();
+  // il SW è bloccato negli E2E: resta la versione di main.ts, senza «· <versione SW>»
+  await expect.poll(async () => (await registroPiattaforma(page)).appunti?.split('\n').find((r) => r.startsWith('IronHorse')))
+    .toBe('IronHorse 2.0');
 });

@@ -1,16 +1,26 @@
 // Avvio del proprietario (contratto §4.2; INV-013, INV-014, INV-215, INV-228; C-30, C-35): con IndexedDB finto
 // (fake-indexeddb, nuovo per test) e il mirror della 1.0 seminato. Si disegna solo la vista Allenamento; giorno del
 // boot; toast di ripresa dopo 700 ms; nessuna scrittura dopo apriArchivio (nemmeno col GPS silenzioso); tutorial dopo
-// 900 ms al primo avvio e con «?»; data-ih-avvio = 'ok'. Più toastAvvio e ripristinoAutomatico su servizi finti.
+// 900 ms al primo avvio e con «?»; data-ih-avvio = 'ok'; la versione del SW in diagnostica. Più toastAvvio e
+// ripristinoAutomatico su servizi finti.
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { avviaProtetto } from '../../src/errori/confine.ts';
+import { testoDiagnostica } from '../../src/errori/diagnostica.ts';
+import { versioneSW } from '../../src/pwa/registra.ts';
+import type * as Registra from '../../src/pwa/registra.ts';
 import { testo } from '../../src/ui/testi.ts';
 import { TESTO_RICONCILIATE, avviaProprietario, ripristinoAutomatico, toastAvvio } from '../../src/app/avvio.ts';
 import { creaServizi } from '../../src/app/servizi.ts';
 import { S, seduta, stato, statoV3 } from '../fabbrica/sintetico.ts';
 import { archivioFinto, montaGuscio, toastMostrati } from './aiuti.ts';
+
+// in happy-dom non c'è SW: versioneSW resta quella vera (null) tranne dove un test le fa rispondere una versione
+vi.mock('../../src/pwa/registra.ts', async (originale) => {
+  const vero = await originale<typeof Registra>();
+  return { ...vero, versioneSW: vi.fn(vero.versioneSW) };
+});
 
 const ORA = new Date('2026-11-16T18:30:00+01:00');
 const OGGI = '2026-11-16';
@@ -78,6 +88,15 @@ describe('§4.2: avvio del proprietario', () => {
     expect(document.querySelector('#tutHost .tut')).toBeNull();
     (document.querySelector('#btnHelp') as HTMLElement).click();
     await vi.waitFor(() => { expect(document.querySelector('#tutHost .tut')).not.toBeNull(); }, { timeout: 1500 });
+  });
+
+  it('diagnostica: dopo la registrazione del SW la riga è «IronHorse 2.0 · <versione SW>», col nome una volta sola', async () => {
+    vi.mocked(versioneSW).mockResolvedValueOnce('ab12cd34');
+    localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    await avviaProprietario();
+    await vi.waitFor(() => {
+      expect(testoDiagnostica({ ua: 'prova', standalone: false, modalita: 'idb' }).split('\n')[0]).toBe('IronHorse 2.0 · ab12cd34');
+    });
   });
 
   it('con avviaProtetto (main.ts): data-ih-avvio = ok; un errore prima del disegno → «errore» e schermata', async () => {

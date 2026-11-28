@@ -53,9 +53,11 @@ import { creaCassetto } from '../ui/strumenti/tastierino.ts';
 import { testo } from '../ui/testi.ts';
 import { creaContestoVivo, type ContestoVivo } from './contesto-vivo.ts';
 
-/** Versione dichiarata dell'app (meta degli snapshot, backup, diagnostica). Quella del SW, quando c'è, si aggiunge
- *  in diagnostica dopo la registrazione (bp-2 §6.4). */
-export const VERSIONE_APP = 'IronHorse 2.0';
+/** Numero di versione per la diagnostica (impostaVersione): testoDiagnostica scrive già «IronHorse » davanti. Quella
+ *  del SW, quando c'è, si aggiunge dopo la registrazione (bp-2 §6.4). */
+export const VERSIONE = '2.0';
+/** Versione dichiarata dell'app (meta degli snapshot, backup). */
+export const VERSIONE_APP = 'IronHorse ' + VERSIONE;
 
 /** Testi di §4.4 e bp-1 §8.4 che il catalogo di ui/testi.ts non ha (rapporto P12). */
 export const T = {

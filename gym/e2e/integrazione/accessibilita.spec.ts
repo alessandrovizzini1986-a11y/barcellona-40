@@ -18,8 +18,16 @@ const dati = (): object => stato([
   seduta({ id: '2026-11-12-b', data: '2026-11-12', scheda: 2, settimana: 5, giorno: 'B', esercizi: { 'dip-assistiti': [S(-35, 6), S(-35, 6)] } }),
 ]);
 
+/** §4.6: i grafici dello Storico e del Report arrivano in un frame successivo, i corpi delle sedute del trainer a blocchi
+ *  in idle. axe deve vedere la vista finita, non il primo disegno: si aspetta che nella vista visibile non resti nulla
+ *  in sospeso (ogni .chartwrap ha il suo grafico, nessun <details> in attesa del corpo). */
+const finita = (page: Page): Promise<unknown> => page.waitForFunction(() =>
+  Array.from(document.querySelectorAll('.view.on .chartwrap')).every((el) => el.childElementCount > 0)
+  && document.querySelector('.view.on details.sess[data-attesa]') === null);
+
 /** Violazioni gravi di axe-core, una riga per regola con i primi elementi. */
 async function gravi(page: Page, dove: string): Promise<string[]> {
+  await finita(page);
   const r = await new AxeBuilder({ page }).analyze();
   return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => dove + ' · ' + v.id + ' (' + String(v.impact) + '): ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | '));
@@ -86,6 +94,7 @@ test('bp-3 §12, §11: vista trainer senza violazioni gravi', async ({ page, con
   await expect(page.locator('#sessList details.sess')).toHaveCount(2);
   const problemi = [...await gravi(page, 'Trainer · Storico'), ...await piccoli(page, 'Trainer · Storico')];
   await page.locator('nav.tabs button[data-v="report"]').click();
+  await expect(page.locator('#view-report')).toHaveClass(/\bon\b/);
   problemi.push(...await gravi(page, 'Trainer · Report'));
   expect(problemi).toEqual([]);
 });
