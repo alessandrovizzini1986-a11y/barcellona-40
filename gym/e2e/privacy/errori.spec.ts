@@ -83,7 +83,13 @@ test('E-PQ-10 (a): riquadro d\'errore, le altre tab funzionano, «Riprova» e «
 test('E-PQ-10 (b): throw asincrono e promessa rifiutata → un solo toast generico, due voci di diagnostica', async ({ page }) => {
   await apri(page);
   await page.evaluate(() => {
-    setTimeout(() => { throw new Error('prova asincrona'); }, 0);
+    // bp-5 §9.8 dice setTimeout, ma qui setTimeout è quello finto di page.clock: l'orologio raccoglie l'eccezione del
+    // callback (la rilancia da runFor o la stampa con console.error) e l'evento 'error' della finestra non parte mai.
+    // MessageChannel l'orologio non lo finge: il throw nel suo onmessage è un throw asincrono vero, in un task suo,
+    // che il browser riporta alla finestra come quello di un setTimeout reale.
+    const canale = new MessageChannel();
+    canale.port1.onmessage = () => { throw new Error('prova asincrona'); };
+    canale.port2.postMessage(0);
     void Promise.reject(new Error('prova rifiutata'));
   });
   await page.clock.runFor(100);
