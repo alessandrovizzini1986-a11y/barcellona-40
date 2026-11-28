@@ -341,3 +341,34 @@ describe('medaglia NEW PR: data-visto mentre resta uguale (SPEC §4.4)', () => {
     expect(pr()?.outerHTML).toBe('<span class="livepr" data-testid="live-pr" data-visto="">PR</span>');
   });
 });
+
+describe('ridisegno completo: ciò che c\'era già non rifà l\'ingresso (SPEC §4.4, §5; cancello finale P14, giro 1)', () => {
+  const prima = seduta({ data: '2026-11-09', giorno: 'A', scheda: 2, settimana: 5,
+    esercizi: { 'leg-curl-mono': [S(15, 12), S(17.5, 10), S(20, 8)] } });
+
+  it('medaglia con lo stesso testo e card già aperta → data-visto; card aperta adesso → niente data-visto', () => {
+    const b = banco({ sessioni: [prima] });
+    b.s.ui.attivoPrima = 'hack-squat';
+    b.s.ui.aperti.add('leg-curl-mono');
+    b.stato.sessioni.push(aperta({ data: OGGI, giorno: 'A', scheda: 2, settimana: 6,
+      esercizi: { 'leg-curl-mono': [S(22.5, null, false), S(null, null, false), S(null, null, false)] } }));
+    const v = creaVistaAllenamento(b.s, host);
+    v.disegna();
+    const card = (id: string): HTMLElement | null => host.querySelector('#workoutList article.ex[data-ex="' + id + '"]');
+    const pr = (): HTMLElement | null => host.querySelector('.ex[data-ex="leg-curl-mono"] .serie[data-i="0"] [data-testid="live-pr"]');
+    expect(pr()?.hasAttribute('data-visto')).toBe(false);
+    expect(card('leg-curl-mono')?.hasAttribute('data-visto')).toBe(false);
+    const chiusa = [...host.querySelectorAll<HTMLElement>('#workoutList article.ex.chiuso')].find((a) => a.dataset['ex'] !== 'leg-curl-mono');
+    expect(chiusa).toBeDefined();
+    const altra = chiusa?.dataset['ex'] ?? '';
+    b.s.ui.aperti.add(altra);
+    v.disegna();
+    expect(pr()?.textContent).toBe('PR');
+    expect(pr()?.hasAttribute('data-visto')).toBe(true);
+    expect(card('leg-curl-mono')?.hasAttribute('data-visto')).toBe(true);
+    expect(card(altra)?.classList.contains('chiuso')).toBe(false);
+    expect(card(altra)?.hasAttribute('data-visto')).toBe(false);
+    // il markup letto dai test resta quello di riga-serie più l'attributo visivo
+    expect(pr()?.outerHTML).toBe('<span class="livepr" data-testid="live-pr" data-visto="">PR</span>');
+  });
+});

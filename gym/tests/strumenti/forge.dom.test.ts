@@ -1,7 +1,8 @@
 // Redesign Forge degli strumenti (SPEC Forge §4.6–§4.7, §9): CTA del cassetto in alto, barra di avanzamento della Focus
 // Bar (decorativa, aria-hidden, valore al prossimo tick del motore e durata fino al tick), bottoni invariati.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { BersaglioCassetto } from '../../src/types.ts';
+import { creaControlloSchermo } from '../../src/schermo/wakelock.ts';
+import type { BersaglioCassetto, StatoSchermo } from '../../src/types.ts';
 import { renderFocusBar, partiFocusBar, scalaBarra, type StatoFocusBar } from '../../src/ui/strumenti/focus-bar-stato.ts';
 import { creaFocusBar } from '../../src/ui/strumenti/focus-bar.ts';
 import { creaCassetto } from '../../src/ui/strumenti/tastierino.ts';
@@ -108,5 +109,141 @@ describe('cassetto: CTA in alto (SPEC §4.6)', () => {
     expect(figli).toEqual(['cs-maniglia', 'cs-testa', 'cs-msg', 'cs-conferma', 'cs-campi', 'cs-rapidi', 'cs-tasti']);
     expect(host.querySelector('.cs-conferma')?.getAttribute('data-a')).toBe('conferma');
     expect(host.querySelector('.cs-conferma')?.textContent).toMatch(/^✓ Conferma & Recupera · /);
+  });
+});
+
+describe('«Tocca lo schermo per tenerlo acceso» visibile nei timer (bp-2 §7.4; cancello finale P14, giro 1)', () => {
+  it('serve-tocco: .fb--tocca su recupero, scaduto e plank (il CSS mostra il sotto-titolo in riga 2); altrimenti nulla', () => {
+    const plank: StatoFocusBar = { tipo: 'plank', info: infoTimer({ tipo: 'plank' }) };
+    const scaduto: StatoFocusBar = { tipo: 'scaduto', info: infoTimer({ restanteMs: 0 }), prossima: null };
+    for (const st of [recupero(), plank, scaduto]) {
+      const el = dom(renderFocusBar(st, 'serve-tocco'));
+      expect(el.querySelector('.fb')?.classList.contains('fb--tocca')).toBe(true);
+      expect(el.querySelector('.fb-sotto')?.textContent).toBe('Tocca lo schermo per tenerlo acceso');
+      for (const s of ['libero', 'attivo', 'non-supportato'] as const) {
+        expect(dom(renderFocusBar(st, s)).querySelector('.fb')?.classList.contains('fb--tocca')).toBe(false);
+      }
+    }
+    expect(partiFocusBar({ tipo: 'seduta', minuti: 3, fatte: 1, tot: 4, prossima: null }, 'serve-tocco').classe).toBe('fb fb--seduta');
+    expect(partiFocusBar({ tipo: 'rt', label: 'Push up', secondi: 5 }, 'serve-tocco').classe).toBe('fb fb--rt');
+  });
+});
+
+describe('«Tocca lo schermo…» solo finché un tocco può servire (cancello finale P14, giri 2 e 3)', () => {
+  let host: HTMLElement;
+  let f: Finti;
+  let fb: ReturnType<typeof creaFocusBar>;
+  beforeEach(() => {
+    document.body.innerHTML = '<aside id="focus-bar"></aside><div id="annunci" aria-live="polite"></div>';
+    host = document.getElementById('focus-bar')!;
+    f = serviziFinti({ stato: stato([]) });
+    fb = creaFocusBar(host, () => f.s);
+  });
+  afterEach(async () => {
+    fb.distruggi();
+    document.body.innerHTML = '';
+    delete (navigator as { userActivation?: unknown }).userActivation;
+    await senzaErrori(f);
+  });
+  const tocca = (): boolean => host.querySelector('.fb')?.classList.contains('fb--tocca') ?? false;
+  const sotto = (): string | null | undefined => host.querySelector('.fb-sotto')?.textContent;
+  /** navigator.userActivation (happy-dom non lo ha): dentro o fuori da un gesto dell'utente */
+  const gesto = (attivo: boolean): void => {
+    Object.defineProperty(navigator, 'userActivation', { value: { isActive: attivo, hasBeenActive: true }, configurable: true });
+  };
+
+  it('rifiuto anche dentro il gesto (risparmio energetico): via l\'invito, torna «Prossima»; un lock riuscito lo rimette', () => {
+    fb.timer(infoTimer());
+    gesto(false);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');                 // primo rifiuto (fuori da un gesto su iOS): l'invito si vede
+    expect(tocca()).toBe(true);
+    expect(sotto()).toBe('Tocca lo schermo per tenerlo acceso');
+    gesto(true);
+    f.schermo.cambia('richiesta');                   // il tocco: wakelock.ts riprova dentro il gesto…
+    f.schermo.cambia('serve-tocco');                 // …e il sistema rifiuta ancora
+    expect(tocca()).toBe(false);
+    expect(sotto()).toBe('riposa, poi la prossima serie');
+    gesto(false);
+    f.schermo.cambia('richiesta');                   // un rientro senza gesto non dice niente di nuovo
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(false);
+    gesto(true);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('attivo');
+    expect(host.querySelector('.fb-sole')).not.toBeNull();
+    f.schermo.cambia('libero');                      // rilascio del sistema (pagina nascosta): al rientro si riprova
+    gesto(false);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(true);
+  });
+
+  it('il tocco che basta (iOS, primo lock fuori dal gesto): l\'invito fino al lock, poi il ☀', () => {
+    fb.timer(infoTimer());
+    gesto(false);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(true);
+    gesto(true);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('attivo');
+    expect(tocca()).toBe(false);
+    expect(host.querySelector('.fb-sole')).not.toBeNull();
+  });
+
+  it('primo tentativo già nel tocco del ✓ e rifiutato: niente invito, «Prossima» dal primo recupero', () => {
+    fb.timer(infoTimer());
+    gesto(true);
+    f.schermo.cambia('richiesta');
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(false);
+    expect(sotto()).toBe('riposa, poi la prossima serie');
+  });
+
+  it('la richiesta nel gesto che apre la barra (iscrizione al primo disegno) conta anche lei', () => {
+    fb.distruggi();
+    f = serviziFinti({ stato: stato([]), schermo: 'richiesta' });
+    fb = creaFocusBar(host, () => f.s);
+    gesto(true);
+    fb.timer(infoTimer());
+    f.schermo.cambia('serve-tocco');
+    expect(tocca()).toBe(false);
+  });
+
+  it('senza userActivation (prima di Safari 16.4) l\'invito resta, come prima del giro 2', () => {
+    fb.timer(infoTimer());
+    for (let i = 0; i < 3; i++) {
+      f.schermo.cambia('richiesta');
+      f.schermo.cambia('serve-tocco');
+    }
+    expect(tocca()).toBe(true);
+  });
+
+  it('wakelock.ts vero, modello WebKit: i rientri senza gesto lasciano l\'invito, il tocco prende il lock', async () => {
+    const attendi = (): Promise<void> => new Promise((r) => { setTimeout(r, 0); });
+    let nelGesto = false;
+    const api = {
+      request: (): Promise<EventTarget & { released: boolean; release(): Promise<void> }> => (nelGesto
+        ? Promise.resolve(Object.assign(new EventTarget(), { released: false, release: () => Promise.resolve() }))
+        : Promise.reject(new DOMException('serve un gesto', 'NotAllowedError'))),
+    };
+    const ctl = creaControlloSchermo({ api, doc: document });
+    const storia: StatoSchermo[] = [];
+    ctl.suCambio((x) => { storia.push(x); f.schermo.cambia(x); });
+    fb.timer(infoTimer());
+    gesto(false);
+    for (let i = 0; i < 3; i++) {                    // gestore.aggiorna() al rientro, a fine recupero: fuori dal gesto
+      ctl.imposta(true);
+      await attendi();
+      expect(tocca()).toBe(true);
+    }
+    gesto(true);
+    nelGesto = true;
+    document.body.click();                           // il tocco: wakelock.ts riprova nel click
+    await attendi();
+    expect(storia.at(-1)).toBe('attivo');
+    expect(tocca()).toBe(false);
+    ctl.distruggi();
   });
 });

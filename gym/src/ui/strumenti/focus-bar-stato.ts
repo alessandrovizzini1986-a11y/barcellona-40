@@ -107,6 +107,9 @@ export function partiFocusBar(st: Exclude<StatoFocusBar, { tipo: 'nascosta' }>, 
   const sole = schermo === 'attivo';
   const prossima = (p: string | null): string | null => (p === null ? null : testo('fb.prossima', { testoProssima: p }));
   const sotto = (base: string): string => (schermo === 'serve-tocco' ? SERVE_TOCCO : base);
+  // con «Tocca lo schermo…» il sotto-titolo si vede (riga 2, al posto di «Prossima»): nei timer gli altri sono solo per i
+  // lettori di schermo (SPEC Forge §4.7), questo è l'unico avviso che lo schermo si può spegnere (bp-2 §7.4)
+  const tocca = schermo === 'serve-tocco' ? ' fb--tocca' : '';
   switch (st.tipo) {
     case 'seduta': {
       const pct = st.tot > 0 ? Math.min(1, st.fatte / st.tot) : 0;
@@ -115,15 +118,15 @@ export function partiFocusBar(st: Exclude<StatoFocusBar, { tipo: 'nascosta' }>, 
         barra: pct, barraMs: 0 };
     }
     case 'recupero':
-      return { classe: 'fb fb--recupero', tempo: testoMss(st.info.restanteMs), titolo: titoloTimer(st.info.tipo, st.info.label),
+      return { classe: 'fb fb--recupero' + tocca, tempo: testoMss(st.info.restanteMs), titolo: titoloTimer(st.info.tipo, st.info.label),
         sotto: sotto(SOTTO.recupero), prossima: prossima(st.prossima), offset: (CIRC * (1 - st.info.frazione)).toFixed(1),
         bottoni: true, menoAttivo: true, sole, ...barraTimer(st.info) };
     case 'scaduto':
-      return { classe: 'fb fb--scaduto' + (st.info.lampo ? ' lampo' : ''), tempo: st.info.cavallo ? 'VAI<i>CAVALLO</i>' : 'VAI!',
+      return { classe: 'fb fb--scaduto' + (st.info.lampo ? ' lampo' : '') + tocca, tempo: st.info.cavallo ? 'VAI<i>CAVALLO</i>' : 'VAI!',
         titolo: titoloTimer(st.info.tipo, st.info.label), sotto: sotto(SOTTO.scaduto), prossima: prossima(st.prossima),
         offset: '0', bottoni: true, menoAttivo: false, sole, barra: 0, barraMs: 0 };
     case 'plank':
-      return { classe: 'fb fb--plank', tempo: testoMss(st.info.restanteMs), titolo: titoloTimer('plank', st.info.label),
+      return { classe: 'fb fb--plank' + tocca, tempo: testoMss(st.info.restanteMs), titolo: titoloTimer('plank', st.info.label),
         sotto: sotto(SOTTO.plank), prossima: null, offset: (CIRC * (1 - st.info.frazione)).toFixed(1), bottoni: true,
         menoAttivo: !st.info.scaduto, sole, ...barraTimer(st.info) };
     case 'rt':
@@ -145,8 +148,9 @@ export function formaFocusBar(st: StatoFocusBar, schermo: StatoSchermo): string 
     p.prossima === null ? '' : 'prossima', p.menoAttivo ? 'meno' : ''].join('|');
 }
 
-/** Markup di .fb dentro #focus-bar (§5.3): corpo [data-a=fb-vai] → s.allenamento.vaiAllaSerie(); −15/+15/✕ ≥ 44×44; in
- *  coda la barra di avanzamento, decorativa (aria-hidden, non è un bottone: la riga 2 è «Prossima: …»). */
+/** Markup di .fb dentro #focus-bar (§5.3): corpo [data-a=fb-vai] → s.allenamento.vaiAllaSerie(); −15/+15/✕ ≥ 44×44,
+ *  insieme in .fb-btns (col testo ingrandito vanno a capo tutti e tre, sotto il conto); in coda la barra di avanzamento,
+ *  decorativa (aria-hidden, non è un bottone: la riga 2 è «Prossima: …»). */
 export function renderFocusBar(st: StatoFocusBar, schermo: StatoSchermo): string {
   if (st.tipo === 'nascosta') return '';
   const p = partiFocusBar(st, schermo);
@@ -164,9 +168,10 @@ export function renderFocusBar(st: StatoFocusBar, schermo: StatoSchermo): string
       '</span>' +
     '</button>' +
     (p.bottoni
-      ? '<button class="fb-btn tnum" data-a="fb-meno15" aria-label="Meno 15 secondi"' + (p.menoAttivo ? '' : ' disabled') + '>−15</button>' +
+      ? '<span class="fb-btns">' +
+        '<button class="fb-btn tnum" data-a="fb-meno15" aria-label="Meno 15 secondi"' + (p.menoAttivo ? '' : ' disabled') + '>−15</button>' +
         '<button class="fb-btn tnum" data-a="fb-piu15" aria-label="Più 15 secondi">+15</button>' +
-        '<button class="fb-btn" data-a="fb-stop" aria-label="Chiudi il recupero">✕</button>'
+        '<button class="fb-btn" data-a="fb-stop" aria-label="Chiudi il recupero">✕</button></span>'
       : '') +
     '<span class="fb-barra" aria-hidden="true"><i style="transform:' + scalaBarra(p.barra) + '"></i></span>' +
     '</div>';

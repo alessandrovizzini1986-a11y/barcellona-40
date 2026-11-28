@@ -6,7 +6,9 @@
      'interrupted' dopo il background o una chiamata). Gli eventi sintetici (isTrusted false, come il click della label
      di aptica.ts) non contano.
    - Volume dalla preferenza della voce (gym_voce, per seduta): off → silenzio, bassa 0,35, media 0,70. Nessuna modifica a
-     navigator.audioSession (come voce.ts: 'playback' fermerebbe la musica in cuffia).
+     navigator.audioSession (come voce.ts: 'playback' fermerebbe la musica in cuffia). Per i suoni nati da un tocco vale il
+     livello letto al gesto, prima che il gesto cambi lo stato: «✅ Chiudi e salva sessione» chiude la seduta prima delle
+     feste, e a seduta chiusa livelloVoce torna 'bassa' (INV-135) anche se la seduta era su «Off».
    - Pagina nascosta: nessun suono (un suono tardivo è peggio del silenzio); se il contesto non torna 'running' entro
      150 ms il suono si scarta.
    - Decisione 7: suonano solo allenamento, timer e feste. La sezione Dati (Storico e fogli) resta solo aptica.
@@ -19,8 +21,9 @@ export type EventoSuono = 'tasto' | 'serie' | 'fine-recupero' | 'record' | 'fine
 export interface MotoreSuono {
   /** Crea o riprende l'AudioContext; va chiamata dentro un gesto che dà attivazione. Idempotente. */
   sblocca(): void;
-  /** Niente se livello 'off', pagina nascosta, contesto assente o non 'running' entro 150 ms. */
-  suona(e: EventoSuono): void;
+  /** Niente se livello 'off', pagina nascosta, contesto assente o non 'running' entro 150 ms. Con origine 'tocco' e un
+   *  gesto da meno di 1 s il livello è quello del gesto; altrimenti quello di adesso. */
+  suona(e: EventoSuono, origine?: OrigineAptica): void;
   disponibile(): boolean;
   /** true se l'ultimo gesto (click, touchend, pointerup, keydown) è avvenuto dentro `selettore` da meno di 1 s. */
   ultimoGestoIn(selettore: string): boolean;
@@ -70,7 +73,7 @@ export function creaMotoreSuono(d: {
   let rumore: AudioBuffer | null = null;
   /** L'ultimo gesto con gli antenati del bersaglio fissati in quel momento: la vista si ridisegna (innerHTML) prima che
    *  arrivi l'aptica della spunta, e il bottone toccato a quel punto non sta più dentro #view-workout o #cassetto. */
-  let gesto: { percorso: readonly Element[]; t: number } = { percorso: [], t: -Infinity };
+  let gesto: { percorso: readonly Element[]; t: number; livello: LivelloVoce } = { percorso: [], t: -Infinity, livello: 'bassa' };
   let ultimo: { t: number; e: EventoSuono; bus: GainNode } | null = null;
   let ultimoTasto = -Infinity;
 
@@ -106,7 +109,7 @@ export function creaMotoreSuono(d: {
     if (!e.isTrusted) return;
     const percorso: Element[] = [];
     for (let n = e.target as Element | null; n && typeof n.matches === 'function'; n = n.parentElement) percorso.push(n);
-    gesto = { percorso, t: ora() };
+    gesto = { percorso, t: ora(), livello: d.livello() };
     sblocca();
   };
   const opz: AddEventListenerOptions = { capture: true, passive: true };
@@ -186,7 +189,7 @@ export function creaMotoreSuono(d: {
   };
 
   /** Raffica e precedenze (SPEC §6.2), poi la sintesi su un GainNode proprio dell'evento. */
-  const esegui = (c: Contesto, e: EventoSuono): void => {
+  const esegui = (c: Contesto, e: EventoSuono, livello: LivelloVoce): void => {
     const adesso = ora();
     if (e === 'tasto') {
       if (adesso - ultimoTasto < RAFFICA_TASTO_MS) return;
@@ -196,25 +199,26 @@ export function creaMotoreSuono(d: {
       ultimo.bus.gain.setTargetAtTime(0.0001, c.currentTime, 0.005);          // il precedente si spegne in ≈ 15 ms
     }
     if (!master) return;
-    master.gain.value = VOLUME[d.livello()];
+    master.gain.value = VOLUME[livello];
     const bus = c.createGain();
     bus.connect(master);
     if (e !== 'tasto') ultimo = { t: adesso, e, bus };
     SINTESI[e](c, bus);
   };
 
-  const puoSuonare = (): boolean => d.livello() !== 'off' && doc.visibilityState === 'visible';
+  const livello = (o?: OrigineAptica): LivelloVoce => (o === 'tocco' && ora() - gesto.t < GESTO_MS ? gesto.livello : d.livello());
+  const puoSuonare = (l: LivelloVoce): boolean => l !== 'off' && doc.visibilityState === 'visible';
 
   return {
     sblocca,
-    suona(e) {
-      const c = ctx;
-      if (!c || !puoSuonare()) return;
+    suona(e, o) {
+      const c = ctx, l = livello(o);
+      if (!c || !puoSuonare(l)) return;
       try {
-        if (c.state === 'running') { esegui(c, e); return; }
+        if (c.state === 'running') { esegui(c, e, l); return; }
         const t0 = ora();
         c.resume().then(() => {
-          if (c.state === 'running' && ora() - t0 <= ATTESA_RIPRESA_MS && puoSuonare()) esegui(c, e);
+          if (c.state === 'running' && ora() - t0 <= ATTESA_RIPRESA_MS && puoSuonare(l)) esegui(c, e, l);
         }, (err: unknown) => { annota('debug', 'suono', err); });
       } catch (err) {
         annota('debug', 'suono', err);
@@ -245,7 +249,7 @@ export function conSuono(a: Aptica, s: MotoreSuono): Aptica {
     vibra(f, o) {
       const e = evento(f, o);
       const esito = a.vibra(f, o);
-      if (e) s.suona(e);
+      if (e) s.suona(e, o);
       return esito;
     },
   };

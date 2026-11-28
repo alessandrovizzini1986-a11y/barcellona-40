@@ -2,15 +2,15 @@
    r.627–637, r.743–744 e r.890 della 1.0 con i token di bp-3 §3.8). La stampa sta in stampa.css.
    Correzioni di bp-3 §3.5–3.6: nessun testo sotto 10,5 px; le tendine («Tutte le settimane», archivio) alte 44 px.
    Le regole condivise con l'Allenamento (.ssgrp) sono ristrette a #view-plan: il resto lo disegna P08.
-   «Tactical Dark Forge» (P14, SPEC §4.16): settimane fatte in smeraldo, quella in corso in ambra piena (--glow-ambra come
-   da SPEC: su una tacca alta 8 px resta solo l'anello di 1 px, niente alone), badge «Settimana N» a gradiente ambra,
+   «Tactical Dark Forge» (P14, SPEC §4.16): settimane fatte in smeraldo, quella in corso in ambra piena con un alone di
+   10 px (di --glow-ambra, su una tacca alta 8 px, resta solo l'anello di 1 px), badge «Settimana N» a gradiente ambra,
    KPI del report 20 px/800 e numeri tabellari in tutte le tabelle (§3). */
 
 /* ---------------- SCHEDA: testata e settimane (r.555–558) ---------------- */
 .wkbar{display:flex;gap:6px;margin:10px 0 4px}
 .wkbar div{flex:1;height:8px;border-radius:99px;background:var(--e4)}
 .wkbar div.done{background:var(--smeraldo)}
-.wkbar div.now{background:var(--ambra);box-shadow:var(--glow-ambra)}
+.wkbar div.now{background:var(--ambra);box-shadow:var(--glow-ambra),0 0 10px color-mix(in srgb,var(--ambra) 55%,transparent)}
 .consigli ul{margin:10px 0 0;padding-left:18px}
 .consigli li{font-size:13px;line-height:1.5;color:var(--testo-2);margin-bottom:7px}
 
@@ -49,13 +49,20 @@
 .pwk tr.now td,.pwk tr.now th{color:var(--acc);font-weight:900}
 
 /* ---------------- SCHEDA: archivio (r.578–581) ---------------- */
-.arch summary{cursor:pointer;min-height:var(--tocco);font-weight:900;font-size:14.5px;list-style:none}
-.arch summary::-webkit-details-marker{display:none}
-.arch summary span{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:var(--testo-3)}
+/* solo il summary dell'archivio (>): quelli annidati delle schede archiviate («▸ Tutte le settimane») restano come .pall */
+.arch>summary{cursor:pointer;min-height:var(--tocco);font-weight:900;font-size:14.5px;list-style:none}
+.arch>summary::-webkit-details-marker{display:none}
+.arch>summary span{display:block;margin-top:3px;font-size:11.5px;font-weight:700;color:var(--testo-3)}
 .arch .card{background:transparent;border:none;box-shadow:none;padding:6px 0 0}
 
 /* ---------------- REPORT (r.627–637, r.399, r.890) ---------------- */
 #printhead{display:none}
+/* periodo e «🖨️ Salva PDF»: la select chiede 240 px perché le voci («Ultime 12 settimane», «ven 20 nov · A · 16 serie»)
+   restino intere con padding e freccia; dove accanto al bottone non c'è posto (viste sotto ≈ 450 px) il bottone va a capo
+   e prende la riga intera. Sulla stessa riga lo spazio in più va alla select (flex-grow 999) */
+#view-report .noprint>.row{flex-wrap:wrap}
+#repPeriod{flex:999 1 240px}
+#btnPrint{flex:1 0 auto}
 #view-report .rex{page-break-inside:avoid;break-inside:avoid}
 #view-report .chartwrap{margin-top:12px}
 #view-report table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
@@ -64,7 +71,9 @@
 #view-report td{font-variant-numeric:tabular-nums}
 #view-report th{color:var(--testo-3);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:900}
 #view-report .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-#view-report .kpi span{flex:1;min-width:88px;background:color-mix(in srgb,var(--e0) 72%,transparent);border:1px solid var(--linea);
+/* la tessera non è mai più stretta del suo contenuto (min-content): «27.5+27.5 kg» o «MIGLIORI RIPETIZIONI» a 20 px non si
+   spezzano, e a 360 px uscivano dalla tessera fino sopra la vicina; dove non stanno in tre, l'ultima va a capo */
+#view-report .kpi span{flex:1 1 88px;min-width:min-content;background:color-mix(in srgb,var(--e0) 72%,transparent);border:1px solid var(--linea);
   border-radius:12px;padding:9px 11px;font-size:10.5px;font-weight:800;letter-spacing:.1em;
   text-transform:uppercase;color:var(--testo-3)}
 #view-report .kpi b{display:block;color:var(--acc);font-size:var(--t-kpi);font-weight:var(--p-pieno);letter-spacing:-.03em;

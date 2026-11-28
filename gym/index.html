@@ -63,9 +63,13 @@
   <button type="button" data-v="report"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span>Report</button>
 </nav>
 
-<!-- Gradienti dell'anello (#rg) e dei grafici (#ag): i colori degli stop vengono da componenti.css (token, C-27). -->
+<!-- Gradienti dell'anello (#rg) e dei grafici (#ag): i colori degli stop vengono da componenti.css (token, C-27).
+     #rg nel riquadro del cerchio prima della rotazione di .ring svg (-90°): l'arco parte da (1; 0,5), ore 12 a schermo, e
+     gira in senso orario. Il vettore da x=1 a x=0 mette l'ambra piena all'inizio dell'arco e lo smeraldo pieno a metà giro,
+     in basso (SPEC §1.4: ambra = anello, inizio; smeraldo = anello, fine); in diagonale da (0,0) a (1,1) l'arco partiva al
+     75 % smeraldo. Un gradiente lineare non segue il cerchio: oltre metà giro la punta torna verso l'ambra. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient>
+  <linearGradient id="rg" x1="1" y1="0" x2="0" y2="0"><stop offset="0"/><stop offset="1"/></linearGradient>
   <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient>
 </defs></svg>
 
