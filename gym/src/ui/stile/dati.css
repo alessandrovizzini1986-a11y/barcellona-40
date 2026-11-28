@@ -1,5 +1,5 @@
 /* IronHorse 2.0 · sezione Dati, fogli di condivisione e backup, riquadro d'errore delle viste (P06, contratto §1.2,
-   §5.3). Colori SOLO da var(--…) e color-mix() (token.css di P07); livelli solo dai token; bottoni ≥ 44 px. */
+   §5.3). Colori SOLO da var(--…) e color-mix() (token.css di P07, valori Forge di P14); livelli solo dai token; bottoni ≥ 44 px. */
 
 /* ---------------- sezione Dati in #datiHost (sostituisce r.956–985) ---------------- */
 .dati-bottoni{flex-wrap:wrap;gap:10px}
@@ -21,8 +21,23 @@
 .dati-campo input,.dati-link{width:100%;min-height:var(--tocco);padding:0 12px;border-radius:12px;font:inherit;font-size:15px;
   color:var(--testo);background:var(--e0);border:1px solid var(--linea-ui)}
 .dati-campo input:focus-visible,.dati-link:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.dati-spunta{display:flex;align-items:flex-start;gap:10px;min-height:var(--tocco);margin-top:12px;font-size:14px;color:var(--testo)}
+/* «L'ho salvata» come interruttore (SPEC §7, «Tactical Dark Forge»): con <input type="checkbox" switch> e, dopo l'input,
+   <span class="sw" aria-hidden="true"> (markup di ui/dati/fogli.ts) l'input resta il bersaglio del tocco, 52×44 a opacità 0
+   sopra l'interruttore disegnato (su iOS vibra da solo; .check() degli E2E funziona uguale); senza lo .sw resta la casella.
+   Input e .sw senza :has (Firefox lo ha solo dalla 121): sotto :has solo allineamento e altezza, che degradano in silenzio. */
+.dati-spunta{position:relative;display:flex;align-items:flex-start;gap:10px;min-height:var(--tocco);margin-top:12px;font-size:14px;color:var(--testo)}
 .dati-spunta input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--acc)}
+.dati-spunta:has(.sw){align-items:center;gap:12px;min-height:60px;cursor:pointer}
+.dati-spunta input[switch]{position:absolute;right:0;top:50%;width:52px;height:var(--tocco);margin:-22px 0 0;opacity:0;cursor:pointer}
+.dati-spunta .sw{position:relative;order:1;flex:none;margin-left:auto;width:52px;height:32px;border-radius:16px;background:var(--e4);
+  border:1px solid var(--linea-ui);pointer-events:none}   /* bordo 3,32:1 sul foglio L3 */
+.dati-spunta .sw::before{content:'';position:absolute;inset:-1px;border-radius:inherit;background:var(--grad-smeraldo);opacity:0;
+  transition:opacity var(--dur-rapida)}
+.dati-spunta .sw::after{content:'';position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--testo);
+  box-shadow:0 2px 6px color-mix(in srgb,black 45%,transparent);transition:transform var(--dur-media) var(--ease-molla)}
+.dati-spunta input:checked ~ .sw::before{opacity:1}
+.dati-spunta input:checked ~ .sw::after{transform:translateX(20px)}
+.dati-spunta input:focus-visible ~ .sw{outline:2px solid var(--acc);outline-offset:2px}
 .dati-errore{margin-top:10px;font-size:13px;font-weight:700;color:var(--err)}
 .dati-righe{margin:0;padding-left:18px}
 .dati-righe li{margin:4px 0;color:var(--testo)}

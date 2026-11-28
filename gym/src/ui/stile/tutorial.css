@@ -8,12 +8,20 @@
 .tut .veil{position:absolute;inset:0;pointer-events:auto;background:color-mix(in srgb,var(--e0) 86%,transparent);
   transition:clip-path .45s var(--ease)}
 .tut .ringlight{position:absolute;border-radius:16px;border:2px solid var(--acc);pointer-events:none;
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent),0 0 30px color-mix(in srgb,var(--acc) 35%,transparent);
-  transition:all .45s var(--ease);animation:tutpulse 2.2s ease-out infinite}
-@keyframes tutpulse{
-  0%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent),0 0 30px color-mix(in srgb,var(--acc) 35%,transparent)}
-  70%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent),0 0 30px color-mix(in srgb,var(--acc) 15%,transparent)}
-  100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 0%,transparent),0 0 30px color-mix(in srgb,var(--acc) 35%,transparent)}}
+  box-shadow:0 0 30px color-mix(in srgb,var(--acc) 35%,transparent);
+  transition:all .45s var(--ease)}
+/* l'alone che pulsa (P14, SPEC §5: solo opacità). Prima lo spread di box-shadow passava da 4 a 14 px svanendo, con un
+   ridisegno a ogni fotogramma; una scala non va bene, perché sui riquadri larghi e bassi allargherebbe solo i lati.
+   Ora due anelli fermi, concentrici e uguali su tutti i lati: quello interno (0–4 px fuori dal bordo, lo stato di
+   partenza di prima) svanisce, quello esterno (4–14 px, la fascia che lo spread spazzava) si accende e si spegne
+   subito dopo, così l'alone si allarga e svanisce come prima. Con «riduci movimento» resta fermo l'anello interno. */
+.tut .ringlight::before,.tut .ringlight::after{content:'';position:absolute;
+  border:solid color-mix(in srgb,var(--acc) 18%,transparent)}
+.tut .ringlight::after{inset:-6px;border-width:4px;border-radius:20px;animation:tutpulse 2.2s ease-out infinite}
+.tut .ringlight::before{inset:-16px;border-width:10px;border-radius:30px;opacity:0;
+  animation:tutpulse2 2.2s ease-out infinite}
+@keyframes tutpulse{0%{opacity:1}70%,100%{opacity:0}}
+@keyframes tutpulse2{0%{opacity:0}25%{opacity:.4}70%,100%{opacity:0}}
 .tut .box{position:absolute;left:14px;right:14px;max-width:632px;margin:0 auto;pointer-events:auto;
   background:var(--e4);border:1px solid var(--linea-2);border-radius:20px;padding:17px 18px;
   box-shadow:0 18px 40px -18px color-mix(in srgb,black 80%,transparent);

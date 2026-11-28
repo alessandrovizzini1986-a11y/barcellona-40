@@ -1,6 +1,7 @@
-// Design system (contratto §3.9, §5.1, bp-3 §3.2, §14.1; INV-234…241, N-01): token.css alla lettera più i due colori
-// d'identità; nessun colore fuori da token.css in tutta gym/src/ui (anche nei CSS e nei .ts degli altri pacchetti, che
-// arrivano dopo); livelli solo dai token; le preferenze di sistema in base.css.
+// Design system (contratto §3.9, §5.1, bp-3 §3.2, §14.1; INV-234…241, N-01): token.css coi nomi di bp-3, i due colori
+// d'identità e in coda i token nuovi di «Tactical Dark Forge» (P14, SPEC §1, §9); nessun colore fuori da token.css in tutta
+// gym/src/ui (anche nei CSS e nei .ts degli altri pacchetti, che arrivano dopo); livelli solo dai token; le preferenze di
+// sistema in base.css.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,27 +37,35 @@ const TOKEN_BP3 = [
   'fb-h', 'num', 'ease', 'z-header', 'z-nav', 'z-fb', 'z-foglio', 'z-toast', 'z-focus', 'z-cassetto', 'z-foglio-alto',
   'z-festa', 'z-tut',
 ];
+/** SPEC Forge §1.2: i token nuovi, in coda a :root e in quest'ordine. */
+const TOKEN_FORGE = [
+  'ambra', 'ambra-chiaro', 'smeraldo', 'smeraldo-chiaro', 'ciano-el', 'ciano-el-chiaro', 'corallo', 'corallo-chiaro',
+  'grad-ambra', 'grad-smeraldo', 'grad-ciano', 'grad-corallo', 'glow-ambra', 'glow-smeraldo', 'glow-ciano', 'glow-corallo',
+  'ombra-l1', 'ombra-l3', 'bordo-attivo', 'bordo-attivo-ui', 'canvas-testata', 'font', 't-micro', 't-piccolo', 't-corpo',
+  't-titolo', 't-sezione', 't-kpi', 't-serie', 't-display', 't-timer', 'p-medio', 'p-semi', 'p-forte', 'p-pieno', 'p-nero',
+  'dur-tocco', 'dur-rapida', 'dur-media', 'dur-foglio', 'dur-anello', 'ease-esce', 'ease-molla', 'premuto',
+];
 
-describe('token.css (bp-3 §3.2 alla lettera + C-27)', () => {
+describe('token.css (nomi di bp-3 §3.2 + C-27 + token nuovi di Forge, valori Forge)', () => {
   const css = senzaCommenti(leggi(join(STILE, 'token.css')));
   const [radice = ''] = css.split('@media');
   const nomi = [...radice.matchAll(/--([\w-]+)\s*:/g)].map((m) => m[1]!);
 
-  it('ha esattamente i token di bp-3 più --lime-id e --ciano-id', () => {
-    expect(nomi.filter((n) => n !== 'lime-id' && n !== 'ciano-id')).toEqual(TOKEN_BP3);
+  it('ha esattamente i token di bp-3, poi i nuovi di Forge nell\'ordine di SPEC §1.2, più --lime-id e --ciano-id', () => {
+    expect(nomi.filter((n) => n !== 'lime-id' && n !== 'ciano-id')).toEqual([...TOKEN_BP3, ...TOKEN_FORGE]);
     expect(nomi).toContain('lime-id');
     expect(nomi).toContain('ciano-id');
     expect(new Set(nomi).size).toBe(nomi.length);
   });
 
-  it('valori chiave: superfici, accenti, palette nello stesso ordine della 1.0, identità piena', () => {
+  it('valori chiave Forge: superfici, palette nelle stesse posizioni della 1.0, identità piena ambra → smeraldo (SPEC §1.1)', () => {
     const v = (n: string): string | undefined => new RegExp('--' + n + ':\\s*([^;]+);').exec(radice)?.[1]?.trim();
-    expect([v('e0'), v('e1'), v('e2'), v('e3'), v('e4')]).toEqual(['#121212', '#1E1E1E', '#232323', '#252525', '#272727']);
+    expect([v('e0'), v('e1'), v('e2'), v('e3'), v('e4')]).toEqual(['#0B0E13', '#141922', '#1C2330', '#232B3B', '#2A3346']);
     expect([1, 2, 3, 4, 5, 6, 7, 8].map((i) => v('c' + String(i))))
-      .toEqual(['#CDEF65', '#60CEF0', '#F86EA8', '#FDA164', '#B48CF5', '#63D49D', '#F8D462', '#F1716D']);
-    expect(v('lime-id')).toBe('#D6FF3E');
-    expect(v('ciano-id')).toBe('#33D6FF');
-    expect(v('inchiostro')).toBe('#111A00');
+      .toEqual(['#67E8F9', '#38BDF8', '#E879F9', '#F9A8D4', '#A78BFA', '#34D399', '#A3E635', '#FB7185']);
+    expect(v('lime-id')).toBe('#F59E0B');
+    expect(v('ciano-id')).toBe('#10B981');
+    expect(v('inchiostro')).toBe('#0B0E13');
     expect(v('tocco')).toBe('44px');
     expect(css).toMatch(/color-scheme:\s*dark/);
   });
@@ -73,7 +82,7 @@ describe('token.css (bp-3 §3.2 alla lettera + C-27)', () => {
   });
 
   it('prefers-contrast: more ridefinisce testi secondari e linee (INV-236)', () => {
-    expect(css).toMatch(/@media \(prefers-contrast:more\)\{[^}]*--testo-2:#C2C2C2; --testo-3:#ABABAB;/);
+    expect(css).toMatch(/@media \(prefers-contrast:more\)\{[^}]*--testo-2:#CBD5E1; --testo-3:#B6C2D2;/);
   });
 });
 
