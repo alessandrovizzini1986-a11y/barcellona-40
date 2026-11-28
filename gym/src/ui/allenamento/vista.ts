@@ -1,0 +1,296 @@
+/* Vista «Allenamento» (contratto §3.10, §4.3, §5.3–5.4; inventario §8, §10–§12; bp-3 §5–§6) in #view-workout.
+   - disegna() è in sola lettura (C-30, INV-015): costruisce il modello e assegna innerHTML; mai modifica,
+     assicuraSessione, motore.avvia, voce.impostaLivello né localStorage. Lo scheletro (note, chiusura) si scrive una
+     volta: i ridisegni rifanno i blocchi, così le note non perdono il fuoco (INV-107).
+   - aggiorna(motivo): per le digitazioni e i piccoli interruttori riscrive solo testi, zone [data-z] e KPI senza
+     innerHTML della lista (il cassetto resta sul suo bottone, §4.3); se la struttura è cambiata → false (ridisegno).
+   - Un solo delega per host (#view-workout e #focusHost); ogni azione che scrive passa da s.esegui (C-03). */
+import type { MotivoRidisegno, Rir, Servizi, Vista } from '../../types.ts';
+import { secondiRT, testoMSS } from '../../dominio/rt.ts';
+import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
+import { apriComeSiFa } from '../componenti/come-si-fa.ts';
+import { azioni, spuntaSerie } from './azioni.ts';
+import { ambienteDi, cardEsercizio, listaHtml } from './card.ts';
+import { apriFocus, chiudiFocus, disegnaFocus, focusHtml, focusVai, modelloFocus } from './focus.ts';
+import { heroHtml } from './hero.ts';
+import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
+import { pannelloSchermo, pannelloVoce } from './pannello-voce.ts';
+import { prossimoHtml } from './prossimo.ts';
+import { riscaldamentoHtml, stretchingHtml } from './riscaldamento.ts';
+
+const MIRATI: ReadonlySet<MotivoRidisegno> = new Set<MotivoRidisegno>(['serie-valore', 'serie-passo', 'rir', 'warm', 'nota-seduta', 'pt', 'rt']);
+
+function scheletro(): string {
+  return '<p class="testata-seduta" hidden></p>' +
+    '<div id="prossimo"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
+    '<div class="chips" id="dayChips" role="group" aria-label="Giorni della scheda"></div>' +
+    '<div id="workoutList"></div><div id="stretch"></div>' +
+    '<div class="card notebox noprint"><div class="eyebrow">Note della seduta</div>' +
+    '<textarea id="noteSeduta" data-a="nota" aria-label="Note della seduta" placeholder="Come è andata? Dolori, sensazioni, macchine occupate…"></textarea></div>' +
+    '<div class="row noprint chiusura"><button class="btn grow" id="btnCloseSession" data-a="chiudi-seduta">✅ Chiudi e salva sessione</button>' +
+    '<button class="btn icon" id="btnCancelSession" data-a="annulla-seduta" title="Annulla la sessione in corso" aria-label="Annulla sessione">🗑</button></div>';
+}
+
+/** INV-066: id grande e nome piccolo; «on» sul corrente, «sugg» sul consigliato (il CSS aggiunge CONSIGLIATO). */
+export function chipHtml(chip: readonly ModelloChip[]): string {
+  return chip.map((c) => '<button data-a="giorno" data-g="' + esc(c.id) + '" class="' + (c.on ? 'on ' : '') + (c.sugg ? 'sugg' : '') +
+    '" aria-pressed="' + String(c.on) + '">' + esc(c.id) + '<small>' + esc(c.nome) + '</small></button>').join('');
+}
+
+/** Riscrive in `vecchio` ciò che è cambiato in `nuovo` senza sostituire i bottoni-valore (il cassetto li tiene). */
+function rattoppa(vecchio: Element, nuovo: Element): void {
+  for (const z of $$('[data-z]', nuovo)) {
+    const v = $(`[data-z="${z.dataset['z'] ?? ''}"]`, vecchio);
+    if (v && v.innerHTML !== z.innerHTML) v.innerHTML = z.innerHTML;
+  }
+  const vecchie = new Map($$('.serie[data-i]', vecchio).map((r) => [r.dataset['i'], r]));
+  for (const n of $$('.serie[data-i]', nuovo)) {
+    const v = vecchie.get(n.dataset['i']);
+    if (!v) continue;
+    v.className = n.className;
+    for (const sel of ['[data-f="kg"]', '[data-f="reps"]', '.ck']) {
+      const a = $(sel, v), b = $(sel, n);
+      if (!a || !b) continue;
+      a.className = b.className;
+      for (const at of ['aria-label', 'aria-pressed']) {
+        const val = b.getAttribute(at);
+        if (val !== null) a.setAttribute(at, val);
+      }
+      if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+    }
+    $('.sotto', v)?.remove();
+    const s = $('.sotto', n);
+    if (s) v.appendChild(s.cloneNode(true));
+  }
+  const ra = $('[data-a="rtnum"]', vecchio), rb = $('[data-a="rtnum"]', nuovo);
+  if (ra && rb) {
+    ra.className = rb.className;
+    ra.setAttribute('aria-label', rb.getAttribute('aria-label') ?? '');
+    ra.innerHTML = rb.innerHTML;
+  }
+}
+
+function daHtml(doc: Document, h: string): Element | null {
+  const t = doc.createElement('template');
+  t.innerHTML = h;
+  return t.content.firstElementChild;
+}
+
+export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
+  const doc = host.ownerDocument, win = doc.defaultView;
+  let firma = '';
+  let scorriAlPrimo = false;
+  let tick: number | null = null;
+
+  const pannelli = (): string => pannelloVoce(s.voce.disponibile(), s.voce.livello()) + pannelloSchermo(s.schermo.modalita());
+
+  /** INV-130: il cronometro RT avanza ogni secondo mentre corre (r.2620–2626), senza ridisegnare. */
+  function cronometro(m: ModelloAllenamento): void {
+    const corre = m.card.some((c) => c.rt?.corre);
+    if (!win) return;
+    if (corre && tick === null) {
+      tick = win.setInterval(() => {
+        const ses = corrente(s).sessione;
+        for (const el of $$('[data-crono]', doc)) {
+          const d = ses?.rt?.[el.dataset['crono'] ?? ''];
+          if (d?.start) el.textContent = testoMSS(secondiRT(d, s.adesso()));
+        }
+      }, 1000);
+    } else if (!corre && tick !== null) {
+      win.clearInterval(tick);
+      tick = null;
+    }
+  }
+
+  function scorri(el: Element | null | undefined): void {
+    if (!el) return;
+    el.scrollIntoView({ behavior: win && riduciMovimento(win) ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  /** Dopo ogni disegno: scelte manuali azzerate al cambio d'esercizio, scorrimento al successivo (INV-074/075). */
+  function dopo(m: ModelloAllenamento): void {
+    const lista = $('#workoutList', host);
+    if (m.cambioAttivo) {
+      s.ui.aperti.clear();
+      s.ui.chiusi.clear();
+      rampeManuali(s.ui).clear();
+      if (m.attivo && s.ui.attivoPrima !== null && !s.ui.focus.aperto && s.router.visibile() === 'allenamento' && lista) {
+        const el = $$('article.ex', lista).find((x) => x.dataset['ex'] === m.attivo);
+        const tgt = el?.closest('.ssgroup') ?? el;
+        win?.setTimeout(() => { scorri(tgt); }, 380);
+      }
+    }
+    s.ui.attivoPrima = m.attivo;
+    if (scorriAlPrimo) {
+      scorriAlPrimo = false;
+      scorri(lista ? $('.ex', lista) : null);
+    }
+    firma = firmaStruttura(m);
+    cronometro(m);
+  }
+
+  function disegna(): void {
+    const m = costruisciModelloAllenamento(s);
+    const amb = ambienteDi(s);
+    if (!$('#workoutList', host)) host.innerHTML = scheletro();
+    const testata = $('.testata-seduta', host);
+    if (testata) {
+      testata.textContent = m.testata ?? '';
+      testata.hidden = m.testata === null;
+    }
+    const hero = $('#hero', host);
+    if (hero) {
+      hero.innerHTML = heroHtml(m.hero, pannelli());
+      hero.hidden = m.hero === null;
+    }
+    const blocchi: [string, string][] = [
+      ['#prossimo', prossimoHtml(m.prossimo)], ['#warmup', riscaldamentoHtml(m.warm)], ['#dayChips', chipHtml(m.chip)],
+      ['#workoutList', listaHtml(m.card, amb)], ['#stretch', stretchingHtml(m.stretch)],
+    ];
+    for (const [sel, h] of blocchi) {
+      const el = $(sel, host);
+      if (el) el.innerHTML = h;
+    }
+    const note = $<HTMLTextAreaElement>('#noteSeduta', host);
+    if (note && doc.activeElement !== note) note.value = m.note;
+    dopo(m);
+    disegnaFocus(s);
+  }
+
+  function aggiorna(motivo: MotivoRidisegno): boolean {
+    if (!MIRATI.has(motivo) || !$('#workoutList', host)) return false;
+    const m = costruisciModelloAllenamento(s);
+    if (firmaStruttura(m) !== firma) return false;
+    if (motivo === 'nota-seduta') return true;
+    const amb = ambienteDi(s);
+    const hero = $('#hero', host);
+    if (hero) hero.innerHTML = heroHtml(m.hero, pannelli());
+    const warm = $('#warmup', host), stretch = $('#stretch', host);
+    if (warm) warm.innerHTML = riscaldamentoHtml(m.warm);
+    if (stretch) stretch.innerHTML = stretchingHtml(m.stretch);
+    const lista = $('#workoutList', host);
+    if (lista) {
+      const card = new Map($$('article.ex', lista).map((el) => [el.dataset['ex'], el]));
+      for (const c of m.card) {
+        const v = card.get(c.ex.id), n = daHtml(doc, cardEsercizio(c, amb));
+        if (v && n) rattoppa(v, n);
+      }
+    }
+    const fh = s.ui.focus.aperto ? $('#focusHost', doc) : null;
+    const fm = fh ? modelloFocus(s) : null;
+    const fv = fh ? $('.focus', fh) : null;
+    if (fm && fv) {
+      if (fv.dataset['ex'] !== fm.card.ex.id) disegnaFocus(s);
+      else {
+        const n = daHtml(doc, focusHtml(fm, amb));
+        if (n) rattoppa(fv, n);
+      }
+    }
+    cronometro(m);
+    return true;
+  }
+
+  /** Gestore unico dei clic (lista e modalità trainer). */
+  function clic(azione: string, el: HTMLElement): void {
+    const exId = el.dataset['ex'] ?? el.closest<HTMLElement>('[data-ex]')?.dataset['ex'] ?? '';
+    const riga = el.closest<HTMLElement>('.serie[data-i]');
+    const i = riga ? Number(riga.dataset['i']) : -1;
+    switch (azione) {
+      case 'giorno': s.esegui('giorno', () => { azioni.cambiaGiorno(s, el.dataset['g'] ?? ''); }); break;
+      case 'inizia':
+        scorriAlPrimo = true;
+        s.esegui('inizia', () => azioni.inizia(s, false));
+        break;
+      case 'inizia-focus': s.esegui('inizia', () => azioni.inizia(s, true)); break;
+      case 'testa': {
+        // INV-074: il tocco sull'intestazione (non sui bottoni) apre o chiude; niente scritture
+        const card = el.closest('.ex');
+        if (!card || !exId) return;
+        if (card.classList.contains('chiuso')) {
+          s.ui.aperti.add(exId);
+          s.ui.chiusi.delete(exId);
+        } else {
+          s.ui.aperti.delete(exId);
+          s.ui.chiusi.add(exId);
+        }
+        s.aptica.vibra('tap', 'tocco');
+        s.router.invalida('ui');
+        break;
+      }
+      case 'num':
+        if (exId && i >= 0) s.cassetto.apri({ exId, i, campo: el.dataset['f'] === 'kg' ? 'kg' : 'reps' });
+        break;
+      case 'rtnum': if (exId) s.cassetto.apri({ exId, i: -1, campo: 'reps' }); break;
+      case 'ck': {
+        if (!exId || i < 0) return;
+        // INV-099: il ✓ di una serie già fatta la toglie
+        const fatta = !!corrente(s).sessione?.esercizi[exId]?.[i]?.fatta;
+        if (fatta) s.esegui('togli-spunta', () => azioni.togliSpunta(s, exId, i));
+        else s.esegui('spunta', () => spuntaSerie(s, exId, i));
+        break;
+      }
+      case 'rir': {
+        const v = Number(el.dataset['v']);
+        if (v === 0 || v === 1 || v === 2 || v === 3) s.esegui('rir', () => azioni.rir(s, exId, v satisfies Rir));
+        break;
+      }
+      case 'pt': s.esegui('pt', () => azioni.pt(s)); break;
+      case 'ptex': s.esegui('ptex', () => azioni.ptEx(s, exId)); break;
+      case 'warm': s.esegui('warm', () => azioni.warm(s, Number(el.dataset['i']))); break;
+      case 'warmgo': s.esegui('warmgo', () => azioni.warmGo(s, Number(el.dataset['i']))); break;
+      case 'warmapri': s.esegui('warmapri', () => azioni.warmApri(s)); break;
+      case 'stretch': s.esegui('stretch', () => azioni.stretch(s)); break;
+      case 'stretchgo': s.esegui('stretchgo', () => azioni.stretchGo(s)); break;
+      case 'plank': s.esegui('plank', () => azioni.plank(s, exId)); break;
+      case 'rtplay': s.esegui('rtplay', () => azioni.rtParti(s, exId)); break;
+      case 'rtpausa': s.esegui('rtpausa', () => azioni.rtPausa(s, exId)); break;
+      case 'rtchiudi': s.esegui('rtchiudi', () => azioni.rtChiudi(s, exId)); break;
+      case 'rampa-apri':
+        rampeManuali(s.ui).set(exId, el.getAttribute('aria-expanded') !== 'true');
+        s.aptica.vibra('tap', 'tocco');
+        s.router.invalida('ui');
+        break;
+      case 'rampa-ck': s.esegui('rampa', () => azioni.rampaSpunta(s, exId, Number(el.dataset['k']))); break;
+      case 'focus': {
+        const g = corrente(s).giorno;
+        apriFocus(s, g ? g.esercizi.findIndex((e) => e.id === exId) : 0);
+        break;
+      }
+      case 'come': {
+        const ex = corrente(s).giorno?.esercizi.find((e) => e.id === exId);
+        if (ex) apriComeSiFa(s, ex);
+        break;
+      }
+      case 'voce': {
+        const v = el.dataset['v'];
+        if (v === 'off' || v === 'bassa' || v === 'media') s.esegui('voce', () => { azioni.livelloVoce(s, v); });
+        break;
+      }
+      case 'voceprova': s.esegui('voce', () => { azioni.provaVoce(s); }); break;
+      case 'schermo': {
+        const v = el.dataset['v'];
+        if (v === 'seduta' || v === 'timer' || v === 'mai') s.esegui('schermo', () => { azioni.modalitaSchermo(s, v); });
+        break;
+      }
+      case 'chiudi-seduta': s.esegui('chiudi-seduta', () => azioni.chiudiSeduta(s)); break;
+      case 'annulla-seduta': s.esegui('annulla-seduta', () => azioni.annullaSeduta(s)); break;
+      case 'fx-prec': focusVai(s, -1); break;
+      case 'fx-succ': focusVai(s, 1); break;
+      case 'fx-chiudi':
+        chiudiFocus(s);
+        s.router.invalida('ui');
+        break;
+    }
+  }
+
+  delega(host, 'click', clic);
+  delega(host, 'input', (azione, el) => {
+    if (azione !== 'nota' || !(el instanceof HTMLTextAreaElement)) return;
+    const t = el.value;
+    s.esegui('nota', () => azioni.nota(s, t));
+  });
+  const fh = doc.getElementById('focusHost');
+  if (fh) delega(fh, 'click', clic);
+
+  return { id: 'allenamento', host, genDisegnata: -1, disegna, aggiorna };
+}

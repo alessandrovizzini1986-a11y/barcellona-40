@@ -1,0 +1,197 @@
+// Riga della serie e card (P08; bp-3 §6, §14.1 «riga-serie.test.ts»; INV-076, 077, 080, 083, 225): niente <input>,
+// aria-label completi, prefisso «A» per gli assistiti, niente colonna kg per il plank, esc() su tutto ciò che viene dai
+// dati. Pure, in node.
+import { describe, expect, it } from 'vitest';
+import { FIG } from '../../src/catalogo/catalogo.ts';
+import type { EsercizioPiatto } from '../../src/types.ts';
+import { cardEsercizio, listaHtml } from '../../src/ui/allenamento/card.ts';
+import { costruisciModelloAllenamento, corrente, type ModelloCard } from '../../src/ui/allenamento/modello.ts';
+import { badgeLive, etichettaKg, intestazioneColonne, rigaSerie, type ModelloRiga } from '../../src/ui/allenamento/riga-serie.ts';
+import { ORA_S1, S, banco } from './aiuti.ts';
+
+const b2 = banco(), bB = banco({ giorno: 'B' }), b1 = banco({ ora: ORA_S1 }), b1B = banco({ ora: ORA_S1, giorno: 'B' });
+const ex = (b: ReturnType<typeof banco>, id: string): EsercizioPiatto => {
+  const e = corrente(b.s).giorno?.esercizi.find((x) => x.id === id);
+  if (!e) throw new Error('manca ' + id);
+  return e;
+};
+const riga = (e: EsercizioPiatto, extra: Partial<ModelloRiga> = {}): ModelloRiga => ({
+  ex: e, i: 1, kg: { valore: 22.5, origine: 'target' }, reps: { valore: 6, origine: 'target' }, fatta: false, pr: false,
+  next: false, max: false, sola: false, ultimaReps: null, prec: null, live: null, ...extra,
+});
+const AMB = { plankInCorso: null, schermoSupportato: true, fig: FIG };
+
+describe('rigaSerie (bp-3 §6.1)', () => {
+  it('bottoni-valore e ✓, mai un <input>; aria-label completi; valore proposto marcato', () => {
+    const h = rigaSerie(riga(ex(b2, 'hack-squat'), { next: true }));
+    expect(h).not.toMatch(/<input/i);
+    expect(h).toContain('<div class="serie next" data-i="1" role="group" aria-labelledby="sr-hack-squat-1">');
+    expect(h).toContain('<span class="n tnum" id="sr-hack-squat-1">2</span>');
+    expect(h).toContain('<button class="val proposto" data-a="num" data-f="kg" aria-haspopup="dialog" aria-label="Serie 2, carico: 22,5 chili per lato, proposto. Modifica"><b class="tnum">22,5</b></button>');
+    expect(h).toContain('<button class="val proposto" data-a="num" data-f="reps" aria-haspopup="dialog" aria-label="Serie 2, ripetizioni: 6, proposto. Modifica"><b class="tnum">6</b></button>');
+    expect(h).toContain('<button class="ck" data-a="ck" aria-pressed="false" aria-label="Serie 2 fatta">✓</button>');
+  });
+
+  it('prefisso dell\'id per la modalità trainer: niente id doppi con la lista dietro', () => {
+    const h = rigaSerie({ ...riga(ex(b2, 'hack-squat')), prefissoId: 'fx-' });
+    expect(h).toContain('role="group" aria-labelledby="fx-sr-hack-squat-1">');
+    expect(h).toContain('<span class="n tnum" id="fx-sr-hack-squat-1">2</span>');
+  });
+
+  it('valore scritto senza «proposto»; classi fatta, pr, in-modifica', () => {
+    const h = rigaSerie(riga(ex(b2, 'leg-curl-mono'), { kg: { valore: 25, origine: 'scritto' }, reps: { valore: 8, origine: 'scritto' },
+      fatta: true, pr: true, inModifica: true }));
+    expect(h).toContain('class="serie fatta pr in-modifica"');
+    expect(h).toContain('<button class="val" data-a="num" data-f="kg" aria-haspopup="dialog" aria-label="Serie 2, carico: 25 chili per gamba. Modifica">');
+    expect(h).toContain('aria-pressed="true"');
+  });
+
+  it('assistiti: valore assoluto col prefisso «A», «35 chili di assistenza»; zavorra col «+»', () => {
+    const e = ex(bB, 'dip-assistiti');
+    const h = rigaSerie(riga(e, { kg: { valore: -35, origine: 'scritto' } }));
+    expect(h).toContain('<b class="tnum"><small class="pre">A</small>35</b>');
+    expect(h).toContain('aria-label="Serie 2, carico: 35 chili di assistenza. Modifica"');
+    expect(rigaSerie(riga(e, { kg: { valore: 10, origine: 'scritto' } }))).toContain('<small class="pre">+</small>10');
+  });
+
+  it('plank (tempo): niente colonna kg, «Secondi», «sec» se vuoto (INV-083)', () => {
+    const e = ex(b1, 'plank');
+    const h = rigaSerie(riga(e, { kg: { valore: 0, origine: 'target' }, reps: { valore: null, origine: 'vuoto' } }));
+    expect(h).not.toContain('data-f="kg"');
+    expect(h).toContain('class="serie tempo"');
+    expect(h).toContain('aria-label="Serie 2, secondi: vuoto. Modifica"><b class="tnum">sec</b>');
+    expect(intestazioneColonne(e)).toBe('<div class="sethead tempo"><span>#</span><span>Secondi</span><span>Fatta</span></div>');
+  });
+
+  it('serie MAX: etichetta MAX, «max (9)» con l\'ultima volta, «max» senza (r.2316)', () => {
+    const e = ex(b2, 'hack-squat');
+    const vuoto = { valore: null, origine: 'vuoto' } as const;
+    const h = rigaSerie(riga(e, { i: 3, max: true, reps: vuoto, ultimaReps: 9 }));
+    expect(h).toContain('class="serie maxset"');
+    expect(h).toContain('4<i class="mx">MAX</i>');
+    expect(h).toContain('aria-label="Serie 4, ripetizioni: al massimo. Modifica"><b class="tnum">max (9)</b>');
+    expect(rigaSerie(riga(e, { i: 3, max: true, reps: vuoto }))).toContain('<b class="tnum">max</b>');
+  });
+
+  it('corpo libero / elastico: cella di sola lettura col testo del corpo, escapato', () => {
+    const e = ex(b2, 'chin-up');
+    expect(rigaSerie(riga(e))).toContain('<div class="fld ro"><span>Elastico arancione + giallo</span></div>');
+    const cattivo = { ...e, id: 'x"y', corpo: '<img src=x onerror=alert(1)>' };
+    const h = rigaSerie(riga(cattivo));
+    expect(h).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(h).not.toContain('<img');
+    expect(h).toContain('id="sr-x&quot;y-1"');
+  });
+
+  it('la volta scorsa con la freccia e il Live PR sulla seconda linea (bp-4 §9.1, §9.3)', () => {
+    const e = ex(b2, 'leg-curl-mono');
+    const h = rigaSerie(riga(e, {
+      i: 0, kg: { valore: 22.5, origine: 'scritto' },
+      prec: { testo: 'prima 15 × 12', dKg: 7.5, dRip: -6, segno: 'su' },
+      live: { carico: true, e1rm: false, rip: false, e1rmNuovo: null, e1rmRecord: null, deltaKg: 2.5 },
+    }));
+    // il testo visibile è aria-hidden, la forma parlata (senza serie: il testo con le parole intere) è nascosta alla vista
+    expect(h).toContain('<div class="sotto"><span class="prec su"><span data-testid="prec-leg-curl-mono-0" aria-hidden="true">prima 15 × 12 <i>▲</i></span>' +
+      '<span class="parlato">la volta scorsa 15 × 12</span></span><span class="livepr" data-testid="live-pr">PR</span></div>');
+    // a serie fatta il Live PR non serve più (c'è la classe pr)
+    expect(rigaSerie(riga(e, { fatta: true, live: { carico: true, e1rm: false, rip: false, e1rmNuovo: null, e1rmRecord: null, deltaKg: 1 } })))
+      .not.toContain('live-pr');
+  });
+
+  it('forma parlata della volta scorsa (bp-4 §9.1): chili per lato, assistenza, corpo libero, tempo, MAX', () => {
+    const parlato = (e: EsercizioPiatto, precSerie: ReturnType<typeof S>, extra: Partial<ModelloRiga> = {}): string | undefined =>
+      /<span class="parlato">([^<]*)<\/span>/.exec(rigaSerie(riga(e, {
+        prec: { testo: 'prima x', dKg: null, dRip: null, segno: null }, precSerie, ...extra,
+      })))?.[1];
+    expect(parlato(ex(b2, 'hack-squat'), S(17.5, 10))).toBe('la volta scorsa 17,5 chili per lato per 10');
+    expect(parlato(ex(b2, 'leg-curl-mono'), S(15, 12))).toBe('la volta scorsa 15 chili per gamba per 12');
+    expect(parlato(ex(bB, 'dip-assistiti'), S(-35, 8))).toBe('la volta scorsa 35 chili di assistenza per 8');
+    expect(parlato(ex(b2, 'chin-up'), S(null, 6))).toBe('la volta scorsa 6 ripetizioni');
+    expect(parlato(ex(b1, 'plank'), S(0, 35))).toBe('la volta scorsa 35 secondi');
+    expect(parlato(ex(b2, 'hack-squat'), S(20, 9), { max: true })).toBe('la volta scorsa al massimo 9');
+  });
+
+  it('badge unico: carico > rip > 1RM stimato (bp-4 §9.3)', () => {
+    const l = { carico: false, e1rm: false, rip: false, e1rmNuovo: 24.2, e1rmRecord: 23, deltaKg: null };
+    expect(badgeLive(null)).toBeNull();
+    expect(badgeLive(l)).toBeNull();
+    expect(badgeLive({ ...l, e1rm: true })).toBe('PR 1RM 24,2');
+    expect(badgeLive({ ...l, e1rm: true, rip: true })).toBe('PR RIP');
+    expect(badgeLive({ ...l, e1rm: true, rip: true, carico: true })).toBe('PR');
+  });
+
+  it('sola lettura: nessun bottone; il ✓ è un\'immagine col suo nome (un span generico non può averlo)', () => {
+    const h = rigaSerie(riga(ex(b2, 'hack-squat'), { sola: true, fatta: true }));
+    expect(h).not.toContain('<button');
+    expect(h).not.toContain('data-a=');
+    expect(h).toContain('<span class="ck" role="img" aria-label="Serie 2 fatta">✓</span>');
+  });
+});
+
+describe('intestazione delle colonne (INV-077)', () => {
+  it('Attrezzo, Assist. kg, Kg per lato|mano, Kg per gamba|braccio, Kg a mano, Carico kg', () => {
+    expect(etichettaKg(ex(b2, 'chin-up'))).toBe('Attrezzo');
+    expect(etichettaKg(ex(bB, 'dip-assistiti'))).toBe('Assist. kg');
+    expect(etichettaKg(ex(b2, 'hack-squat'))).toBe('Kg per lato');
+    expect(etichettaKg(ex(b2, 'distensioni-manubri'))).toBe('Kg per mano');
+    expect(etichettaKg(ex(b2, 'leg-curl-mono'))).toBe('Kg per gamba');
+    expect(etichettaKg(ex(bB, 'lat-monobraccio'))).toBe('Kg per braccio');
+    expect(etichettaKg(ex(b1B, 'curl-manubri'))).toBe('Kg a mano');
+    expect(etichettaKg(ex(b1, 'leg-press'))).toBe('Carico kg');
+    expect(intestazioneColonne(ex(b2, 'hack-squat'))).toBe('<div class="sethead"><span>#</span><span>Kg per lato</span><span>Ripetizioni</span><span>Fatta</span></div>');
+  });
+});
+
+describe('card (INV-076, INV-081, INV-126)', () => {
+  const m = costruisciModelloAllenamento(b2.s);
+  const hs = m.card[0] as ModelloCard;
+
+  it('intestazione: mini-anello, titolo, riga target, attrezzo, modo, 🔍 e pittogramma', () => {
+    const h = cardEsercizio(hs, AMB);
+    expect(h).toMatch(/^<article class="card ex active" data-ex="hack-squat" style="--exc:var\(--c\d\)">/);
+    expect(h).toContain('<div class="head" data-a="testa">');
+    expect(h).toContain('<i>0/4</i>');
+    expect(h).toContain('<div class="tgt tnum">4 serie · rec 2&#39;–3&#39; · Gambe</div>');
+    expect(h).toContain('<button class="focusbtn" data-a="focus" data-ex="hack-squat" aria-label="Modalità trainer">🔍</button>');
+    expect(h).toContain('<button class="figbtn" data-a="come" data-ex="hack-squat" aria-label="Come si fa"><svg class="fig "');
+    expect(h).toContain('<div class="tgline">Target settimana 6 · 3× 10+10 kg×6 · 10+10 kg×max</div>');
+    expect(h).toContain('<b>📈 Regola del trainer</b>');
+    expect(h.match(/class="serie/g)).toHaveLength(4);
+    expect(h).not.toMatch(/<input/i);
+  });
+
+  it('il nome passa da esc() (INV-225)', () => {
+    const cattivo: ModelloCard = { ...hs, ex: { ...hs.ex, nome: '<img src=x onerror=alert(1)>' } };
+    const h = cardEsercizio(cattivo, AMB);
+    expect(h).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(h).not.toContain('<img src=x');
+  });
+
+  it('card chiusa: sommario, chevron, nessuna riga (§4.6)', () => {
+    const h = cardEsercizio(m.card[1] as ModelloCard, AMB);
+    expect(h).toContain('class="card ex chiuso"');
+    expect(h).toContain('<span class="chev" aria-hidden="true"></span>');
+    expect(h).not.toContain('class="serie');
+  });
+
+  it('plank: «▶ Avvia serie 1 · 35"» con la nota; «■ Ferma il plank» se è in corso; schermo acceso solo dove c\'è', () => {
+    const mp = costruisciModelloAllenamento(b1.s);
+    const p = mp.card.find((c) => c.ex.id === 'plank') as ModelloCard;
+    const aperta = { ...p, aperto: true, righe: [] };
+    expect(cardEsercizio(aperta, AMB)).toContain('<div class="plankrow"><button class="btn pri" data-a="plank">▶ Avvia serie 1 · 35"</button>' +
+      '<span class="muted">Parte il countdown: a fine tempo vibra e segna la serie da sola. Lo schermo resta acceso.</span></div>');
+    expect(cardEsercizio(aperta, { ...AMB, plankInCorso: 'plank', schermoSupportato: false })).toContain('>■ Ferma il plank</button>' +
+      '<span class="muted">Parte il countdown: a fine tempo vibra e segna la serie da sola.</span>');
+  });
+
+  it('RT: «30 ripetizioni totali», cronometro, «▶ Parti», campo «RT fatte», «■ Chiudi e salva» (INV-130)', () => {
+    const mr = costruisciModelloAllenamento(b1B.s);
+    const h = listaHtml(mr.card, AMB);
+    expect(h).toContain('<article class="card ex rtbox" data-ex="push-up-ginocchia"');
+    expect(h).toContain('<div class="big"><b class="tnum">30</b><span>ripetizioni totali</span></div>');
+    expect(h).toContain('data-crono="push-up-ginocchia">0:00</div>');
+    expect(h).toContain('<button class="btn pri grow" data-a="rtplay">▶ Parti</button>');
+    expect(h).toContain('data-a="rtnum" data-f="reps" aria-haspopup="dialog" aria-label="RT fatte: vuoto. Modifica"><b class="tnum">RT fatte</b>');
+    expect(h).toContain('<button class="btn grow" data-a="rtchiudi">■ Chiudi e salva</button>');
+  });
+});
