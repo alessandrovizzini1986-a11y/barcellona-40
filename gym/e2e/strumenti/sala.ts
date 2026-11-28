@@ -63,6 +63,10 @@ export async function serieIDB(page: Page, exId: string, i: number): Promise<Ser
 
 /** Ogni bottone visibile dentro il contenitore misura almeno 44×44 px (bp-3 §3.6, §12.2). */
 export async function tocchiAlmeno44(contenitore: Locator): Promise<void> {
+  // si misura il contenitore fermo: a metà dell'apertura (translateY del foglio o del cassetto) Chromium dà rettangoli
+  // in virgola mobile, 44 px diventano 43,9999; si attendono le animazioni finite (non il cursore, che lampeggia sempre)
+  await contenitore.evaluate((el) => Promise.all(el.getAnimations({ subtree: true })
+    .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))));
   const piccoli = await contenitore.evaluate((el) => [...el.querySelectorAll('button')].filter((b) => b.offsetParent !== null)
     .map((b) => ({ b, r: b.getBoundingClientRect() })).filter(({ r }) => r.width < 44 || r.height < 44)
     .map(({ b, r }) => (b.dataset['tasto'] ?? b.dataset['a'] ?? b.textContent ?? '') + ' ' + String(Math.round(r.width)) + '×' + String(Math.round(r.height))));

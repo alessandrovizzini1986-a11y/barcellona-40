@@ -85,18 +85,21 @@ function passoCampo(ex: EsercizioPiatto, campo: Campo, rt: boolean): number {
   return rt || ex.tipo === 'tempo' ? 5 : 1;
 }
 
+/** WCAG 2.5.3 (axe label-content-name-mismatch): ogni aria-label contiene le parole del testo visibile, nello stesso
+ *  ordine, e ci aggiunge solo l'unità («Ultima: 6» → «Ultima: 6 ripetizioni»). */
 function etichettaRapido(t: Tasto, ex: EsercizioPiatto, campo: Campo, rt: boolean, negativo: boolean): { testo: string; aria: string; attr: string } {
   if (t.tipo === 'dischi') return { testo: '🧮 Dischi', aria: 'Dischi sul bilanciere', attr: 'data-tasto="dischi"' };
+  const unita = (v: number, assistenza: boolean): string => campo === 'kg' ? (ex.assist ? (assistenza ? ' chili di assistenza' : ' chili di zavorra') : ' chili')
+    : rt ? ' RT' : ex.tipo === 'tempo' ? ' secondi' : Math.abs(v) === 1 ? ' ripetizione' : ' ripetizioni';
   if (t.tipo === 'ultima') {
-    return { testo: 'Ultima: ' + (campo === 'kg' && ex.assist && t.v < 0 ? 'A ' : '') + fmtNum(Math.abs(t.v)),
-      aria: 'Come l\'ultima volta: ' + fmtNum(Math.abs(t.v)), attr: 'data-tasto="ultima" data-v="' + String(t.v) + '"' };
+    const testoUltima = 'Ultima: ' + (campo === 'kg' && ex.assist && t.v < 0 ? 'A ' : '') + fmtNum(Math.abs(t.v));
+    return { testo: testoUltima, aria: testoUltima + unita(t.v, t.v < 0), attr: 'data-tasto="ultima" data-v="' + String(t.v) + '"' };
   }
   const d = t.tipo === 'passo' ? t.d : 0;
   const n = fmtNum(Math.abs(d));
-  const unita = campo === 'kg' ? (ex.assist ? (negativo ? ' chili di assistenza' : ' chili di zavorra') : ' chili') : rt ? ' RT' : ex.tipo === 'tempo' ? ' secondi'
-    : Math.abs(d) === 1 ? ' ripetizione' : ' ripetizioni';
-  return { testo: (d < 0 ? '−' : '+') + n + (campo === 'kg' && ex.assist ? ' assist.' : ''),
-    aria: (d < 0 ? 'Meno ' : 'Più ') + n + unita, attr: 'data-tasto="passo" data-d="' + String(d) + '"' };
+  const assist = campo === 'kg' && ex.assist;
+  return { testo: (d < 0 ? '−' : '+') + n + (assist ? ' assist.' : ''),
+    aria: (d < 0 ? 'Meno ' : 'Più ') + n + (assist ? ' assist.,' : '') + unita(d, negativo), attr: 'data-tasto="passo" data-d="' + String(d) + '"' };
 }
 
 function htmlDisplay(a: Aperto, campo: Campo): string {
@@ -135,7 +138,7 @@ function htmlCassetto(a: Aperto, timer: string): string {
     htmlDisplay(a, c) + '</div>').join('');
   const cifra = (c: string): string => '<button class="cs-tasto" data-tasto="' + c + '">' + c + '</button>';
   const sinistro = assist
-    ? '<button class="cs-tasto cs-fn" data-tasto="segno" aria-label="Assistito o zavorra">± Assist.</button>'
+    ? '<button class="cs-tasto cs-fn" data-tasto="segno" aria-label="Assist.: assistito o zavorra">± Assist.</button>'
     : '<button class="cs-tasto cs-fn" data-tasto="ripristina" aria-label="Torna al valore proposto">↺</button>';
   const altro = a.campi.find((c) => c !== campo);
   return '<div class="cs-maniglia" aria-hidden="true"></div>' +
@@ -158,8 +161,9 @@ function htmlCassetto(a: Aperto, timer: string): string {
       '<button class="cs-tasto cs-fn" data-tasto="virgola" aria-label="Virgola"' + (r.decimali ? '' : ' disabled') + '>,<sup>.</sup></button>' +
       sinistro +
       '<button class="cs-tasto' + (altro ? '' : ' largo') + '" data-tasto="0">0</button>' +
+      // WCAG 2.5.3: il nome comincia col testo visibile «Avanti → Rip» (la freccia non si legge)
       (altro ? '<button class="cs-tasto cs-avanti" data-tasto="avanti" aria-label="' +
-        (altro === 'kg' ? 'Passa al carico' : 'Passa alle ripetizioni') + '">Avanti → ' + (altro === 'kg' ? 'Kg' : 'Rip') + '</button>' : '') +
+        (altro === 'kg' ? 'Avanti Kg: passa al carico' : 'Avanti Rip: passa alle ripetizioni') + '">Avanti → ' + (altro === 'kg' ? 'Kg' : 'Rip') + '</button>' : '') +
     '</div>' +
     '<button class="cs-conferma" data-a="conferma">' + esc(etichettaConferma(rt ? { rt: true } : a.cella)) + '</button>';
 }
