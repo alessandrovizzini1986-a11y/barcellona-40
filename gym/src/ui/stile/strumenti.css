@@ -259,3 +259,24 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
 @media (forced-colors:active){
   .cs-tasto,.cs-rapido,.fb-btn,.cs-display{border:1px solid ButtonText}
 }
+
+/* ---------------- cronometro EMOM / AMRAP (Scheda 3, ui/allenamento/blocco.ts) ----------------
+   Pannello nel foglio, leggibile a un metro di distanza: tempo grande, minuto o ripetizioni, l'esercizio di adesso e
+   quello dopo; bottoni ≥ 44 px (il «+1 round» alto quanto un tasto del tastierino). Barra con transform (niente width). */
+.sheet.blocco .pan{text-align:center}
+.blk{display:flex;flex-direction:column;gap:12px}
+.blk-et{font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.14em;text-transform:uppercase;color:var(--testo-2)}
+.blk-et b{color:var(--acc);font-size:var(--t-corpo)}
+.blk-tempo{font-family:var(--num);font-size:68px;font-weight:var(--p-pieno);line-height:1;letter-spacing:-.03em;color:var(--testo)}
+.blk-bar{height:8px;border-radius:99px;background:var(--e3);overflow:hidden}
+.blk-bar i{display:block;height:100%;background:var(--grad-ambra);transform-origin:left center;transform:scaleX(var(--blk-p,0))}
+.blk-ora{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:var(--r2);background:var(--e2);border:1px solid var(--bordo-attivo)}
+.blk-ora b{font-size:var(--t-titolo);font-weight:var(--p-pieno)}
+.blk-ora span{font-size:var(--t-corpo);color:var(--acc);font-weight:var(--p-forte)}
+.blk-poi{font-size:var(--t-piccolo);color:var(--testo-2)}
+.blk-nota{font-size:var(--t-piccolo)}
+.blk-conto b{display:block;font-family:var(--num);font-size:56px;font-weight:var(--p-pieno);line-height:1;color:var(--acc)}
+.blk-conto span{font-size:var(--t-piccolo);color:var(--testo-2)}
+.blk-round{min-height:var(--tasto-h);font-size:var(--t-titolo)}
+.blk-azioni{display:flex;gap:8px}
+.blk-azioni .btn{flex:1;min-height:var(--tocco)}

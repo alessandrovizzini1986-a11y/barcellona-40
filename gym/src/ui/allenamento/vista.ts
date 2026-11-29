@@ -11,9 +11,11 @@
 import type { MotivoRidisegno, Rir, Servizi, Vista } from '../../types.ts';
 import { secondiRT, testoMSS } from '../../dominio/rt.ts';
 import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
+import { tenta } from '../../errori/diagnostica.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
 import { azioni, spuntaSerie } from './azioni.ts';
 import { ambienteDi, cardEsercizio, listaHtml, type Ambiente } from './card.ts';
+import { creaControlloBlocco, type ControlloBlocco } from './blocco.ts';
 import { apriFocus, chiudiFocus, disegnaFocus, focusHtml, focusVai, modelloFocus } from './focus.ts';
 import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
@@ -153,6 +155,10 @@ function daHtml(doc: Document, h: string): Element | null {
 
 export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
   const doc = host.ownerDocument, win = doc.defaultView;
+  /** Cronometro EMOM/AMRAP (Scheda 3): solo per il proprietario, nel foglio di #sheetHost. */
+  const blocco: ControlloBlocco | null = s.modo === 'proprietario' && win
+    ? creaControlloBlocco(s, { win, doc, host: doc.getElementById('sheetHost') ?? doc.body, storage: tenta('blocco', () => win.localStorage) ?? null })
+    : null;
   let firma = '';
   let scorriAlPrimo = false;
   let tick: number | null = null;
@@ -379,6 +385,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
       case 'stretch': s.esegui('stretch', () => azioni.stretch(s)); break;
       case 'stretchgo': s.esegui('stretchgo', () => azioni.stretchGo(s)); break;
       case 'plank': s.esegui('plank', () => azioni.plank(s, exId)); break;
+      case 'blocco': s.esegui('blocco', () => { blocco?.avvia(exId); }); break;
       case 'rtplay': s.esegui('rtplay', () => azioni.rtParti(s, exId)); break;
       case 'rtpausa': s.esegui('rtpausa', () => azioni.rtPausa(s, exId)); break;
       case 'rtchiudi': s.esegui('rtchiudi', () => azioni.rtChiudi(s, exId)); break;

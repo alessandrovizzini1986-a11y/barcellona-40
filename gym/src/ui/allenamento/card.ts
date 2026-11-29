@@ -5,20 +5,56 @@ import { esc } from '../dom.ts';
 import { colorEx } from '../colori.ts';
 import { ringSVG } from '../componenti/anello.ts';
 import { figuraSVG } from '../componenti/figure.ts';
-import type { Figure, Servizi } from '../../types.ts';
+import type { BloccoDef, Figure, Servizi } from '../../types.ts';
+import { tenta } from '../../errori/diagnostica.ts';
+import { bloccoSalvato, type StatoBlocco } from '../../dominio/blocco.ts';
 import type { ModelloCard } from './modello.ts';
 import { rampaHtml } from './rampa.ts';
 import { intestazioneColonne, rigaSerie } from './riga-serie.ts';
 import { cardRT } from './rt.ts';
 
 /** Ciò che il modello puro non sa: plank in corso (motore) e schermo acceso disponibile (bp-2 §7.4). */
-export interface Ambiente { readonly plankInCorso: string | null; readonly schermoSupportato: boolean; readonly fig: Figure }
+export interface Ambiente {
+  readonly plankInCorso: string | null; readonly schermoSupportato: boolean; readonly fig: Figure;
+  /** Cronometro EMOM/AMRAP (Scheda 3): il blocco dell'esercizio nel catalogo e quello in corso (CHIAVI_LS.blocco). */
+  readonly blocco?: { readonly def: (exId: string) => BloccoDef | null; readonly inCorso: StatoBlocco | null };
+}
 
 /** Letture (mai scritture) di motore, schermo e catalogo per il disegno. */
 export function ambienteDi(s: Pick<Servizi, 'motore' | 'schermo' | 'cat'>): Ambiente {
   const t = s.motore.stato();
   const plank = t && (t.tipo === 'plank' || t.modo === 'plank') ? t.exId ?? null : null;
-  return { plankInCorso: plank, schermoSupportato: s.schermo.stato() !== 'non-supportato', fig: s.cat.fig };
+  return {
+    plankInCorso: plank, schermoSupportato: s.schermo.stato() !== 'non-supportato', fig: s.cat.fig,
+    blocco: {
+      def: (exId) => s.cat.defById(exId)?.blocco ?? null,
+      inCorso: bloccoSalvato(tenta('blocco', () => globalThis.localStorage) ?? null, Date.now()),
+    },
+  };
+}
+
+/** Il bottone del cronometro EMOM/AMRAP sulla card (Scheda 3): «⏱ Avvia EMOM 8′ · …» o «⏱ Riapri il cronometro · 3:12». */
+export function rigaBlocco(c: ModelloCard, a: Ambiente): string {
+  const bd = a.blocco?.def(c.ex.id);
+  if (!bd || c.finito) return '';
+  const corre = a.blocco?.inCorso ?? null;
+  const min = bd.min[c.settimana - 1] ?? bd.min[bd.min.length - 1] ?? 0;
+  let testoBtn: string, spiega: string;
+  if (corre && corre.ex.includes(c.ex.id)) {
+    testoBtn = '⏱ Riapri il cronometro';
+    spiega = 'Il blocco sta andando: le serie si segnano da sole.';
+  } else if (bd.tipo === 'emom') {
+    testoBtn = '⏱ Avvia EMOM ' + String(min) + '′';
+    spiega = (bd.alterna ? 'Minuti alternati col secondo esercizio del superset. ' : 'Una serie a ogni inizio minuto. ') +
+      'Voce e vibrazione a ogni minuto; a minuto finito la serie si segna da sola.';
+  } else {
+    const r = bd.ripRound?.[c.settimana - 1] ?? 1;
+    testoBtn = '⏱ Avvia AMRAP ' + String(min) + '′';
+    spiega = 'Conto alla rovescia: tocca «+1 round» (' + String(r) + (r === 1 ? ' ripetizione' : ' ripetizioni') +
+      ') a ogni giro; a fine tempo il totale va nella serie.';
+  }
+  return '<div class="plankrow bloccorow"><button class="btn pri" data-a="blocco" data-ex="' + esc(c.ex.id) + '">' + esc(testoBtn) +
+    '</button><span class="muted">' + esc(spiega) + (a.schermoSupportato ? ' Lo schermo resta acceso.' : '') + '</span></div>';
 }
 
 export function titoloCard(c: ModelloCard): string {
@@ -42,7 +78,7 @@ export function rigaAttrezzo(c: ModelloCard): string {
 
 /** INV-126: «▶ Avvia serie N · S"» o «■ Ferma il plank», con la nota. */
 export function rigaPlank(c: ModelloCard, a: Ambiente): string {
-  if (!c.plank) return '';
+  if (!c.plank) return rigaBlocco(c, a);
   const inCorso = a.plankInCorso === c.ex.id;
   return '<div class="plankrow"><button class="btn pri" data-a="plank">' +
     (inCorso ? '■ Ferma il plank' : '▶ Avvia serie ' + String(c.plank.idx + 1) + ' · ' + String(c.plank.sec) + '"') + '</button>' +

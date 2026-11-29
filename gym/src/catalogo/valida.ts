@@ -186,6 +186,20 @@ function validaEsercizio(e: Oggetto, pe: string, settimane: number, errore: Segn
     if (!testo(e.regola)) avviso(pe + ' › regola', 'progressione senza regola scritta');
   }
 
+  // Regola 12: blocco a tempo (EMOM/AMRAP)
+  if (e.blocco !== undefined) {
+    const b = e.blocco, pb = pe + ' › blocco';
+    const elenco = (v: unknown, min: number): boolean => Array.isArray(v) && v.length === settimane && v.every((x) => intero(x) && x >= min && x <= 60);
+    if (!oggetto(b)) errore(pb, 'deve essere un oggetto { tipo, min }');
+    else {
+      if (b.tipo !== 'emom' && b.tipo !== 'amrap') errore(pb + '.tipo', 'deve essere emom o amrap');
+      if (!elenco(b.min, 1)) errore(pb + '.min', 'un intero fra 1 e 60 per ogni settimana');
+      if (b.ripRound !== undefined && !elenco(b.ripRound, 1)) errore(pb + '.ripRound', 'un intero ≥ 1 per ogni settimana');
+      if (b.alterna !== undefined && (b.alterna !== true || e.ssPos !== 1 || b.tipo !== 'emom')) errore(pb + '.alterna', 'solo true, su un EMOM primo di un superset');
+      if (e.tipo !== 'carico' || !Array.isArray(e.w)) errore(pb, 'solo per esercizi a carico con w');
+    }
+  }
+
   // Regola 8
   if (e.passo !== undefined && (!numero(e.passo) || e.passo <= 0)) errore(pe + ' › passo', 'deve essere > 0');
   if (e.doppio !== undefined && e.doppio !== 'lato' && e.doppio !== 'mano') errore(pe + ' › doppio', 'deve essere lato o mano');

@@ -34,6 +34,17 @@ export interface ProgDip {
 }
 export type Prog = ProgKgMax | ProgDip;
 
+/** Blocco a tempo (Scheda 3): EMOM = una serie a ogni inizio minuto per `min` minuti (con `alterna` il superset di cui
+ *  l'esercizio è il primo: minuti dispari lui, pari il partner); AMRAP = conto alla rovescia di `min` minuti in cui si
+ *  contano le ripetizioni, `ripRound` per ogni round. Un valore per settimana della scheda. Lo usa il cronometro dei
+ *  blocchi (dominio/blocco.ts); le serie restano quelle di `w`. */
+export interface BloccoDef {
+  readonly tipo: 'emom' | 'amrap';
+  readonly min: readonly number[];
+  readonly ripRound?: readonly number[];
+  readonly alterna?: true;
+}
+
 export interface EsercizioComune {
   readonly id: string; readonly n: string; readonly gruppo: IdGruppo;
   readonly rec: number; readonly recTxt: string;
@@ -43,6 +54,7 @@ export interface EsercizioComune {
   readonly corpo?: string; readonly corpoBreve?: string;
   readonly ss?: string; readonly ssPos?: 1 | 2; readonly giri?: number;
   readonly ssRec?: number; readonly ssRecTxt?: string;
+  readonly blocco?: BloccoDef;
 }
 export interface EsCarico extends EsercizioComune { readonly tipo: 'carico'; readonly w?: Settimane; readonly prog?: Prog }
 export interface EsTempo extends EsercizioComune { readonly tipo: 'tempo'; readonly w: Settimane }

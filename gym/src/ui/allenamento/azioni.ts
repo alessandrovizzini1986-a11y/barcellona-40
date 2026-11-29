@@ -87,6 +87,32 @@ export function spuntaSerie(s: Servizi, exId: string, i: number): Promise<void> 
   return p;
 }
 
+/** Cronometro dei blocchi (EMOM/AMRAP, dominio/blocco.ts): segna fatta la serie i di exId nel giorno `giorno`, con i valori
+ *  che la spunta proporrebbe (scritto, altrimenti target, altrimenti l'ultima volta) o con le ripetizioni contate
+ *  dall'AMRAP. Niente effetti della spunta: niente recupero (il ritmo lo dà il cronometro), niente toast; voce e
+ *  vibrazione le dà il cronometro. Una serie già fatta resta com'è. La seduta nasce qui, come per ogni scrittura. */
+export function segnaDaBlocco(s: Servizi, giorno: string, exId: string, i: number, reps: number | null): Promise<void> {
+  const c = corrente(s), g = c.ctx.schedaSettimana.giorni.find((x) => x.id === giorno) ?? null, ex = esercizio(g, exId);
+  if (!g || !ex || ex.tipo === 'rt' || i < 0) return nulla();
+  const prima = c.giorno?.id === giorno ? c.sessione : null;
+  const serie = prima?.esercizi[exId]?.[i];
+  if (serie?.fatta) return nulla();
+  const tg = ex.target[i], ultima = ultimaSerie(s.dominio, exId, i);
+  const kg = ex.corpo ? null : valoreMostrato(serie, tg, ultima, 'kg').valore;
+  const rip = reps ?? valoreMostrato(serie, tg, ultima, 'reps').valore;
+  const p = suSeduta(s, { ...c, giorno: g }, g, 'serie-fatta', (x) => {
+    const r = riga(x, exId, i);
+    if (r.fatta) return;
+    r.kg = kg;
+    r.reps = rip;
+    r.fatta = true;
+    if (x.inizio == null) x.inizio = c.adesso;
+  });
+  s.avvisoPerso.chiudi();
+  gesto(s);
+  return p;
+}
+
 /** Scrittura continua dal cassetto (INV-086, bp-3 §7.6): null svuota; valore uguale a quello salvato → niente.
  *  i = -1 è il campo «RT fatte» (modifica('rt')). La seduta nasce qui, mai all'apertura del cassetto. */
 export function impostaValore(s: Servizi, b: BersaglioCassetto, valore: number | null): Promise<void> {

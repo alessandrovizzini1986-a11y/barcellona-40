@@ -282,7 +282,11 @@ perché. Le schede del trainer (`gym/src/data/scheda-*.json`) sono estratte dall
     (= round) fatte. I minuti di ogni settimana e il cambio di elastico dei dip (viola → nero dalla 4ª) stanno nel
     testo della regola, non nel target. Il carico è 0 perché la forma `[null, 'max']` non è ammessa dal validatore.
   - **EMOM**: push up alla sbarra = una serie per minuto (8×5, 10×5, 7×6, 9×6, 6×7, 8×7). Alzate laterali e curl
-    hammer = superset di 4 giri (8' alternati); recupero 45" come «il resto del minuto».
+    hammer = superset di 4 giri (8' alternati). Il cronometro EMOM (`blocco` nella scheda, `dominio/blocco.ts`) dà voce
+    e vibrazione a ogni inizio minuto e segna la serie a ogni minuto finito coi valori proposti (si correggono dopo).
+  - **Cronometro AMRAP**: conto alla rovescia coi minuti della settimana, «+1 round» = 1 ripetizione (chin up) o 3/2
+    (dip, sett. 1–3 / 4–6: il valore basso del range 3/4 e 2/3, da confermare); a fine tempo il totale va nella serie
+    a max. Da provare sul telefono vero: voce e vibrazione con lo schermo acceso, ripresa dopo un ricaricamento.
   - **Hyperextension**: 0, 10, 20 kg come da scheda (il carico è un disco tenuto addosso, non scritto nel PDF).
   - **Side plank**: target in secondi per lato.
   - **Contributi muscolari** dei 13 esercizi nuovi (`contributi.json`): stimati per analogia con quelli della Scheda 2.

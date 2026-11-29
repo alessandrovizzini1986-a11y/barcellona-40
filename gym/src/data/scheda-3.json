@@ -242,7 +242,26 @@
                 "max"
               ]
             ]
-          ]
+          ],
+          "blocco": {
+            "tipo": "amrap",
+            "min": [
+              10,
+              12,
+              15,
+              10,
+              12,
+              15
+            ],
+            "ripRound": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
         },
         {
           "id": "hyperextension",
@@ -344,8 +363,8 @@
           "id": "push-up-sbarra-emom",
           "n": "Push up alla sbarra (EMOM)",
           "gruppo": "petto",
-          "rec": 45,
-          "recTxt": "il resto del minuto",
+          "rec": 0,
+          "recTxt": "il resto del minuto (cronometro EMOM)",
           "tipo": "carico",
           "corpo": "Corpo libero",
           "corpoBreve": "corpo",
@@ -557,7 +576,18 @@
                 7
               ]
             ]
-          ]
+          ],
+          "blocco": {
+            "tipo": "emom",
+            "min": [
+              8,
+              10,
+              7,
+              9,
+              6,
+              8
+            ]
+          }
         },
         {
           "id": "rematore-bilanciere",
@@ -997,7 +1027,26 @@
                 "max"
               ]
             ]
-          ]
+          ],
+          "blocco": {
+            "tipo": "amrap",
+            "min": [
+              10,
+              12,
+              15,
+              10,
+              12,
+              15
+            ],
+            "ripRound": [
+              3,
+              3,
+              3,
+              2,
+              2,
+              2
+            ]
+          }
         },
         {
           "id": "chin-up-box",
@@ -1277,8 +1326,8 @@
           "id": "alzate-laterali-emom",
           "n": "Alzate laterali (EMOM)",
           "gruppo": "spalle",
-          "rec": 45,
-          "recTxt": "il resto del minuto, poi il curl hammer",
+          "rec": 0,
+          "recTxt": "il resto del minuto (cronometro EMOM)",
           "tipo": "carico",
           "doppio": "mano",
           "passo": 1,
@@ -1286,8 +1335,8 @@
           "ss": "B5",
           "ssPos": 1,
           "giri": 4,
-          "ssRec": 45,
-          "ssRecTxt": "il resto del minuto",
+          "ssRec": 0,
+          "ssRecTxt": "il resto del minuto (cronometro EMOM)",
           "modo": "EMOM 8': minuti dispari alzate laterali, minuti pari curl hammer",
           "w": [
             [
@@ -1422,14 +1471,26 @@
                 10
               ]
             ]
-          ]
+          ],
+          "blocco": {
+            "tipo": "emom",
+            "min": [
+              8,
+              8,
+              8,
+              8,
+              8,
+              8
+            ],
+            "alterna": true
+          }
         },
         {
           "id": "curl-hammer",
           "n": "Curl hammer con manubri (EMOM)",
           "gruppo": "braccia",
-          "rec": 45,
-          "recTxt": "il resto del minuto",
+          "rec": 0,
+          "recTxt": "il resto del minuto (cronometro EMOM)",
           "tipo": "carico",
           "doppio": "mano",
           "passo": 2,

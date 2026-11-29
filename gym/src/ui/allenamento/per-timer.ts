@@ -5,7 +5,8 @@
    (C-13, N-11). */
 import type { AllenamentoPerTimer, EffettoSpunta, EpochMs, EsitoPlank, ProssimaSerie, Servizi, Sessione } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
-import { annota, tentaAsync } from '../../errori/diagnostica.ts';
+import { annota, tenta, tentaAsync } from '../../errori/diagnostica.ts';
+import { bloccoSalvato } from '../../dominio/blocco.ts';
 import { sessioneInCorso } from '../../persistenza/bonifica.ts';
 import { fraseProssima, prossimaSerie, testoProssima } from '../../dominio/prossima.ts';
 import { esitoSpunta } from '../../dominio/spunta.ts';
@@ -89,10 +90,13 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
       return p ? testoProssima(p) : null;
     },
     segnaPlank,
+    /** RT in corsa, o un blocco EMOM/AMRAP che sta andando (Scheda 3): per schermo, tour e banner d'aggiornamento è
+     *  la stessa cosa, un esercizio a tempo che non va interrotto. */
     rtInCorsa() {
       const sv = s();
       const x = sessioneInCorso(sv.archivio.stato, sv.adesso());
-      return !!x && Object.values(x.rt ?? {}).some((d) => d.start != null);
+      if (x && Object.values(x.rt ?? {}).some((d) => d.start != null)) return true;
+      return sv.modo === 'proprietario' && bloccoSalvato(tenta('blocco', () => doc?.defaultView?.localStorage ?? null) ?? null, sv.adesso()) !== null;
     },
     /** Tab Allenamento, scorrimento alla card attiva (o pagina del focus), cassetto sulla prossima serie. */
     vaiAllaSerie() {
