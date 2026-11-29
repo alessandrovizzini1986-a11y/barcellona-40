@@ -272,3 +272,19 @@ perché. Le schede del trainer (`gym/src/data/scheda-*.json`) sono estratte dall
 - **Chiavi del tour** (`tour_athlete_v2_done`, `tour_trainer_v2_done`, D-T2): i nomi li impone la missione e non hanno
   il prefisso `gym_` delle altre chiavi, su un'origine `*.github.io` condivisa con altre app; salvagente e sentinella
   non le copiano (sono solo «guida già vista»).
+- **Scheda 3** (`gym/src/data/scheda-3.json`, dal PDF di Stefano del 29/11/2026: 23/11/2026 – 03/01/2027, 6 settimane,
+  giorni A e B). Il modello dati della 2.0 non ha ramping, AMRAP ed EMOM: sono resi coi tipi che ci sono. Da confermare
+  con Stefano:
+  - **Ramping** (vertical leg press 130 kg +10, stacchi rumeni con bilanciere 40 kg +5): 5 serie proposte; ci si ferma
+    a RPE 8 o 9 e le serie che avanzano restano vuote. Per l'app una serie non fatta rende l'esercizio «incompleto»
+    (◐). Il carico di arrivo vero si legge nelle serie fatte.
+  - **AMRAP** (chin up alla fronte, dip con elastico): una serie «a max» per AMRAP, dove si segnano le ripetizioni
+    (= round) fatte. I minuti di ogni settimana e il cambio di elastico dei dip (viola → nero dalla 4ª) stanno nel
+    testo della regola, non nel target. Il carico è 0 perché la forma `[null, 'max']` non è ammessa dal validatore.
+  - **EMOM**: push up alla sbarra = una serie per minuto (8×5, 10×5, 7×6, 9×6, 6×7, 8×7). Alzate laterali e curl
+    hammer = superset di 4 giri (8' alternati); recupero 45" come «il resto del minuto».
+  - **Hyperextension**: 0, 10, 20 kg come da scheda (il carico è un disco tenuto addosso, non scritto nel PDF).
+  - **Side plank**: target in secondi per lato.
+  - **Contributi muscolari** dei 13 esercizi nuovi (`contributi.json`): stimati per analogia con quelli della Scheda 2.
+  - **Riscaldamento, stretching e consigli**: uguali alla Scheda 2, come nel PDF.
+  - Niente pittogrammi né guide «come si fa» per gli esercizi nuovi (facoltativi).

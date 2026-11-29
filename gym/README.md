@@ -38,19 +38,19 @@ gira in UTC e il browser in `Europe/Rome`: negli spec le ore si scrivono con lo 
 
 ## Aggiungere una scheda
 
-La Scheda 2 è finita il 22/11/2026: oggi l'app è in stato «Periodo concluso». Aggiungere la Scheda 3 non richiede
-codice:
+La Scheda 3 (23/11/2026 – 03/01/2027) è in `gym/src/data/scheda-3.json` (scelte di resa in `DA_VERIFICARE.md`).
+Aggiungere la Scheda 4 non richiede codice:
 
-1. creare `gym/src/data/scheda-3.json` con la forma `SchedaDef` (`gym/src/types.ts`): `id: 3`, `inizio`/`fine`/
+1. creare `gym/src/data/scheda-4.json` con la forma `SchedaDef` (`gym/src/types.ts`): `id: 4`, `inizio`/`fine`/
    `settimane`, giorni ed esercizi con id **mai usati** nelle schede precedenti (lo storico li usa come chiave);
 2. se servono pittogrammi o guide nuove, aggiungere **chiavi nuove** a `figure.json`/`guida.json` (quelle della 1.0
    non si cambiano: `gym:valida` lo controlla);
 3. aggiungere i contributi muscolari dei nuovi esercizi a `gym/src/data/contributi.json` (senza, la mappa li elenca fra
    gli esclusi «senza mappa») e le righe «da verificare» in `DA_VERIFICARE.md`;
 4. `npm run test:gym` (`validaCatalogo`, unicità degli id, nome del file = id) e `npm run gym:valida`;
-5. commit `feat(gym): scheda 3` (per il changelog vale D-23, domanda 1 del contratto).
+5. commit `feat(gym): scheda 4` (per il changelog vale D-23, domanda 1 del contratto).
 
-`scheda-1.json` e `scheda-2.json` non si toccano mai: lo storico chiuso ne dipende.
+`scheda-1.json`, `scheda-2.json` e `scheda-3.json` non si toccano dopo le prime sedute: lo storico chiuso ne dipende.
 
 ## Collaudo sul telefono
 

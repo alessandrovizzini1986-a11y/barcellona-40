@@ -28,5 +28,18 @@
   "shoulder-press": { "deltoidi-ant": 1, "deltoidi-lat": 0.5, "tricipiti": 0.5 },
   "rematore-inclinata": { "dorso-alto": 1, "dorsali": 0.5, "deltoidi-post": 0.5, "bicipiti": 0.5 },
   "push-down-corda": { "tricipiti": 1 },
-  "curl-cavo-basso": { "bicipiti": 1, "avambracci": 0.5 }
+  "curl-cavo-basso": { "bicipiti": 1, "avambracci": 0.5 },
+  "vertical-leg-press": { "quadricipiti": 1, "glutei": 0.5 },
+  "chin-up-fronte-amrap": { "dorsali": 1, "bicipiti": 0.5 },
+  "hyperextension": { "lombari": 1, "glutei": 0.5, "femorali": 0.5 },
+  "push-up-sbarra-emom": { "pettorali": 1, "tricipiti": 0.5, "deltoidi-ant": 0.5 },
+  "rematore-bilanciere": { "dorso-alto": 1, "dorsali": 0.5, "deltoidi-post": 0.5, "bicipiti": 0.5 },
+  "push-down-mono": { "tricipiti": 1 },
+  "stacchi-rumeni-bilanciere": { "femorali": 1, "glutei": 0.5, "lombari": 0.5 },
+  "dip-elastico-amrap": { "pettorali": 1, "tricipiti": 0.5, "deltoidi-ant": 0.5 },
+  "chin-up-box": { "dorsali": 1, "bicipiti": 0.5 },
+  "distensioni-inclinata": { "pettorali": 1, "deltoidi-ant": 0.5, "tricipiti": 0.5 },
+  "alzate-laterali-emom": { "deltoidi-lat": 1 },
+  "curl-hammer": { "bicipiti": 1, "avambracci": 0.5 },
+  "side-plank": { "obliqui": 1, "addominali": 0.5 }
 }

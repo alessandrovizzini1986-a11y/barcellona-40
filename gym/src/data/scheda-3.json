@@ -1,0 +1,1673 @@
+{
+  "id": 3,
+  "nome": "Scheda 3",
+  "obiettivo": "Primo approccio pull up",
+  "sedute": 2,
+  "inizio": "2026-11-23",
+  "fine": "2027-01-03",
+  "settimane": 6,
+  "riscaldamento": [
+    {
+      "n": "Aerobico",
+      "min": 8,
+      "d": "7–8' su tappeto o cyclette a basso impatto: serve solo a portare il corpo alla temperatura giusta per lavorare."
+    },
+    {
+      "n": "Mobilità",
+      "min": 7,
+      "d": "7–8' di mobilità e allungamento delle articolazioni e dei tendini di oggi: polsi, gomiti e spalle per la parte alta; caviglie, ginocchia e anca per la parte bassa; la schiena sempre."
+    }
+  ],
+  "stretching": {
+    "min": 10,
+    "d": "Dedica 10' allo stretching a fine allenamento."
+  },
+  "consigli": [
+    "Riscaldamento di 15': 7–8' di aerobico a basso impatto (tappeto o cyclette) solo per portare il corpo alla temperatura giusta, poi 7–8' di mobilità e allungamento di articolazioni e tendini che lavorano nella seduta — polsi, gomiti e spalle per la parte alta; caviglie, ginocchia e anca per la parte bassa; la schiena sempre.",
+    "Stretching di 10' a fine allenamento.",
+    "Anche se nella scheda non sono scritte, tieni a mente e concentrati su tutte le correzioni fatte durante le sedute insieme.",
+    "Non trascurare la tecnica: 10 ripetizioni fatte bene non sono uguali a 10 ripetizioni fatte male o con l'aiuto di qualcuno.",
+    "A fine scheda farete un resoconto generale del mesociclo e nuovi test. Appuntati criticità e punti di forza, i carichi usati quando non erano specificati e le ripetizioni fatte nelle serie a max.",
+    "Il trainer è a disposizione per qualsiasi chiarimento, anche con dei video se ti senti insicuro su un esercizio. Mandagli feedback durante le settimane per limare le criticità e chiarire i dubbi."
+  ],
+  "giorni": [
+    {
+      "id": "A",
+      "nome": "Giorno A",
+      "esercizi": [
+        {
+          "id": "vertical-leg-press",
+          "n": "Vertical leg press",
+          "gruppo": "gambe",
+          "rec": 120,
+          "recTxt": "1'30–2'30",
+          "tipo": "carico",
+          "attrezzo": "Vertical leg press",
+          "modo": "Ramping: parti dal primo carico e aggiungi 10 kg (totale) a ogni serie",
+          "regola": "Fermati quando arrivi a RPE 8 (settimane 1, 3 e 5) o RPE 9 (settimane 2, 4 e 6): le serie che avanzano restano vuote. Ripetizioni: 8 (sett. 1–2), 7 (3–4), 6 (5–6).",
+          "w": [
+            [
+              [
+                130,
+                8
+              ],
+              [
+                140,
+                8
+              ],
+              [
+                150,
+                8
+              ],
+              [
+                160,
+                8
+              ],
+              [
+                170,
+                8
+              ]
+            ],
+            [
+              [
+                130,
+                8
+              ],
+              [
+                140,
+                8
+              ],
+              [
+                150,
+                8
+              ],
+              [
+                160,
+                8
+              ],
+              [
+                170,
+                8
+              ]
+            ],
+            [
+              [
+                140,
+                7
+              ],
+              [
+                150,
+                7
+              ],
+              [
+                160,
+                7
+              ],
+              [
+                170,
+                7
+              ],
+              [
+                180,
+                7
+              ]
+            ],
+            [
+              [
+                140,
+                7
+              ],
+              [
+                150,
+                7
+              ],
+              [
+                160,
+                7
+              ],
+              [
+                170,
+                7
+              ],
+              [
+                180,
+                7
+              ]
+            ],
+            [
+              [
+                150,
+                6
+              ],
+              [
+                160,
+                6
+              ],
+              [
+                170,
+                6
+              ],
+              [
+                180,
+                6
+              ],
+              [
+                190,
+                6
+              ]
+            ],
+            [
+              [
+                150,
+                6
+              ],
+              [
+                160,
+                6
+              ],
+              [
+                170,
+                6
+              ],
+              [
+                180,
+                6
+              ],
+              [
+                190,
+                6
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "chin-up-fronte-amrap",
+          "n": "Chin up alla fronte (AMRAP)",
+          "gruppo": "dorso",
+          "rec": 120,
+          "recTxt": "2' tra i due AMRAP",
+          "tipo": "carico",
+          "corpo": "Elastico verde + viola",
+          "corpoBreve": "elastico",
+          "attrezzo": "Sbarra con elastico verde + viola",
+          "modo": "AMRAP: round da 1 ripetizione con fermo 2\" alla fronte, poi scendi; recupero gestito da te",
+          "regola": "Durata di ogni AMRAP: 10' (sett. 1), 12' (2), 15' (3), poi due AMRAP da 10' (4), 12' (5), 15' (6). Segna le ripetizioni (= round tecnici) fatte in ogni AMRAP.",
+          "nota": "Più round possibili, ma sempre tecnici: conta solo la ripetizione fatta bene.",
+          "w": [
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ],
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ],
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ],
+              [
+                0,
+                "max"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "hyperextension",
+          "n": "Hyperextension",
+          "gruppo": "dorso",
+          "rec": 90,
+          "recTxt": "1'30",
+          "tipo": "carico",
+          "attrezzo": "Panca hyperextension",
+          "modo": "Fermo 2\" su",
+          "w": [
+            [
+              [
+                0,
+                10
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                0,
+                10
+              ]
+            ],
+            [
+              [
+                0,
+                12
+              ],
+              [
+                0,
+                12
+              ],
+              [
+                0,
+                12
+              ]
+            ],
+            [
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                8
+              ],
+              [
+                10,
+                8
+              ]
+            ],
+            [
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            [
+              [
+                20,
+                6
+              ],
+              [
+                20,
+                6
+              ],
+              [
+                20,
+                6
+              ]
+            ],
+            [
+              [
+                20,
+                8
+              ],
+              [
+                20,
+                8
+              ],
+              [
+                20,
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "push-up-sbarra-emom",
+          "n": "Push up alla sbarra (EMOM)",
+          "gruppo": "petto",
+          "rec": 45,
+          "recTxt": "il resto del minuto",
+          "tipo": "carico",
+          "corpo": "Corpo libero",
+          "corpoBreve": "corpo",
+          "attrezzo": "Sbarra ad altezza 2",
+          "modo": "EMOM: a ogni inizio minuto le ripetizioni della serie, fermo 1\" giù; il resto del minuto è recupero",
+          "regola": "EMOM 8' × 5 (sett. 1), 10' × 5 (2), 7' × 6 (3), 9' × 6 (4), 6' × 7 (5), 8' × 7 (6): una serie per minuto.",
+          "w": [
+            [
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ]
+            ],
+            [
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ]
+            ],
+            [
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ]
+            ],
+            [
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ],
+              [
+                null,
+                6
+              ]
+            ],
+            [
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ]
+            ],
+            [
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ],
+              [
+                null,
+                7
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "rematore-bilanciere",
+          "n": "Rematore con bilanciere presa prona",
+          "gruppo": "dorso",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "passo": 2.5,
+          "attrezzo": "Bilanciere (20 kg) + dischi",
+          "nota": "Il carico comprende i 20 kg del bilanciere.",
+          "w": [
+            [
+              [
+                45,
+                8
+              ],
+              [
+                40,
+                8,
+                10
+              ],
+              [
+                40,
+                8,
+                10
+              ],
+              [
+                40,
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                45,
+                8
+              ],
+              [
+                40,
+                8,
+                10
+              ],
+              [
+                40,
+                8,
+                10
+              ],
+              [
+                40,
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                50,
+                7
+              ],
+              [
+                45,
+                7,
+                9
+              ],
+              [
+                45,
+                7,
+                9
+              ],
+              [
+                45,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                50,
+                7
+              ],
+              [
+                45,
+                7,
+                9
+              ],
+              [
+                45,
+                7,
+                9
+              ],
+              [
+                45,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                55,
+                6
+              ],
+              [
+                50,
+                6,
+                8
+              ],
+              [
+                50,
+                6,
+                8
+              ],
+              [
+                50,
+                6,
+                8
+              ]
+            ],
+            [
+              [
+                55,
+                6
+              ],
+              [
+                50,
+                6,
+                8
+              ],
+              [
+                50,
+                6,
+                8
+              ],
+              [
+                50,
+                6,
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "push-down-mono",
+          "n": "Push down monobraccio al cavo",
+          "gruppo": "braccia",
+          "rec": 40,
+          "recTxt": "30–45\" tra le braccia",
+          "tipo": "carico",
+          "uni": "braccio",
+          "attrezzo": "Cavo alto con maniglia singola",
+          "nota": "Parti sempre con il braccio debole ed eguaglia le stesse ripetizioni con quello forte.",
+          "w": [
+            [
+              [
+                10,
+                "max"
+              ],
+              [
+                7.5,
+                "max"
+              ],
+              [
+                7.5,
+                "max"
+              ]
+            ],
+            [
+              [
+                10,
+                "max"
+              ],
+              [
+                7.5,
+                "max"
+              ],
+              [
+                7.5,
+                "max"
+              ]
+            ],
+            [
+              [
+                10,
+                "max"
+              ],
+              [
+                10,
+                "max"
+              ],
+              [
+                7.5,
+                "max"
+              ]
+            ],
+            [
+              [
+                10,
+                "max"
+              ],
+              [
+                10,
+                "max"
+              ],
+              [
+                7.5,
+                "max"
+              ]
+            ],
+            [
+              [
+                10,
+                "max"
+              ],
+              [
+                10,
+                "max"
+              ],
+              [
+                10,
+                "max"
+              ]
+            ],
+            [
+              [
+                10,
+                "max"
+              ],
+              [
+                10,
+                "max"
+              ],
+              [
+                10,
+                "max"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "nome": "Giorno B",
+      "esercizi": [
+        {
+          "id": "stacchi-rumeni-bilanciere",
+          "n": "Stacchi rumeni con bilanciere",
+          "gruppo": "gambe",
+          "rec": 120,
+          "recTxt": "1'30–2'30",
+          "tipo": "carico",
+          "passo": 2.5,
+          "attrezzo": "Bilanciere (20 kg) + dischi",
+          "modo": "Discesa 3\" · ramping: aggiungi 5 kg (totale) a ogni serie",
+          "regola": "Fermati quando arrivi a RPE 8 (settimane 1, 3 e 5) o RPE 9 (settimane 2, 4 e 6): le serie che avanzano restano vuote. Ripetizioni: 8 (sett. 1–2), 7 (3–4), 6 (5–6).",
+          "w": [
+            [
+              [
+                40,
+                8
+              ],
+              [
+                45,
+                8
+              ],
+              [
+                50,
+                8
+              ],
+              [
+                55,
+                8
+              ],
+              [
+                60,
+                8
+              ]
+            ],
+            [
+              [
+                40,
+                8
+              ],
+              [
+                45,
+                8
+              ],
+              [
+                50,
+                8
+              ],
+              [
+                55,
+                8
+              ],
+              [
+                60,
+                8
+              ]
+            ],
+            [
+              [
+                45,
+                7
+              ],
+              [
+                50,
+                7
+              ],
+              [
+                55,
+                7
+              ],
+              [
+                60,
+                7
+              ],
+              [
+                65,
+                7
+              ]
+            ],
+            [
+              [
+                45,
+                7
+              ],
+              [
+                50,
+                7
+              ],
+              [
+                55,
+                7
+              ],
+              [
+                60,
+                7
+              ],
+              [
+                65,
+                7
+              ]
+            ],
+            [
+              [
+                50,
+                6
+              ],
+              [
+                55,
+                6
+              ],
+              [
+                60,
+                6
+              ],
+              [
+                65,
+                6
+              ],
+              [
+                70,
+                6
+              ]
+            ],
+            [
+              [
+                50,
+                6
+              ],
+              [
+                55,
+                6
+              ],
+              [
+                60,
+                6
+              ],
+              [
+                65,
+                6
+              ],
+              [
+                70,
+                6
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "dip-elastico-amrap",
+          "n": "Dip con elastico (AMRAP)",
+          "gruppo": "petto",
+          "rec": 0,
+          "recTxt": "recupero gestito da te",
+          "tipo": "carico",
+          "corpo": "Elastico viola (sett. 1–3) · nero (sett. 4–6)",
+          "corpoBreve": "elastico",
+          "attrezzo": "Parallele con elastico",
+          "modo": "AMRAP: round da 3–4 ripetizioni (sett. 1–3, elastico viola) o da 2–3 (sett. 4–6, elastico nero)",
+          "regola": "Durata dell'AMRAP: 10' (sett. 1 e 4), 12' (2 e 5), 15' (3 e 6). Segna le ripetizioni totali tecniche.",
+          "nota": "Più round possibili, ma sempre tecnici.",
+          "w": [
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ],
+            [
+              [
+                0,
+                "max"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "chin-up-box",
+          "n": "Chin up con partenza da box (solo chiusura)",
+          "gruppo": "dorso",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "corpo": "Elastico verde + viola",
+          "corpoBreve": "elastico",
+          "attrezzo": "Sbarra + box/step, elastico verde + viola",
+          "modo": "Partenza dal box con le braccia a 120°: solo la chiusura",
+          "nota": "Parti attivo e sali più aperto possibile, superando la sbarra con il mento.",
+          "w": [
+            [
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ]
+            ],
+            [
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ],
+              [
+                null,
+                3
+              ]
+            ],
+            [
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ]
+            ],
+            [
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ],
+              [
+                null,
+                4
+              ]
+            ],
+            [
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ]
+            ],
+            [
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ],
+              [
+                null,
+                5
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "distensioni-inclinata",
+          "n": "Distensioni con manubri su panca inclinata a 30°",
+          "gruppo": "petto",
+          "rec": 105,
+          "recTxt": "1'30–2'",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 2,
+          "attrezzo": "Panca inclinata a 30° + manubri",
+          "w": [
+            [
+              [
+                14,
+                8
+              ],
+              [
+                12,
+                8,
+                10
+              ],
+              [
+                12,
+                8,
+                10
+              ],
+              [
+                12,
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                14,
+                8
+              ],
+              [
+                12,
+                8,
+                10
+              ],
+              [
+                12,
+                8,
+                10
+              ],
+              [
+                12,
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                16,
+                7
+              ],
+              [
+                14,
+                7,
+                9
+              ],
+              [
+                14,
+                7,
+                9
+              ],
+              [
+                14,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                16,
+                7
+              ],
+              [
+                14,
+                7,
+                9
+              ],
+              [
+                14,
+                7,
+                9
+              ],
+              [
+                14,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                18,
+                6
+              ],
+              [
+                16,
+                6,
+                8
+              ],
+              [
+                16,
+                6,
+                8
+              ],
+              [
+                16,
+                6,
+                8
+              ]
+            ],
+            [
+              [
+                18,
+                6
+              ],
+              [
+                16,
+                6,
+                8
+              ],
+              [
+                16,
+                6,
+                8
+              ],
+              [
+                16,
+                6,
+                8
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "alzate-laterali-emom",
+          "n": "Alzate laterali (EMOM)",
+          "gruppo": "spalle",
+          "rec": 45,
+          "recTxt": "il resto del minuto, poi il curl hammer",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 1,
+          "attrezzo": "Manubri",
+          "ss": "B5",
+          "ssPos": 1,
+          "giri": 4,
+          "ssRec": 45,
+          "ssRecTxt": "il resto del minuto",
+          "modo": "EMOM 8': minuti dispari alzate laterali, minuti pari curl hammer",
+          "w": [
+            [
+              [
+                6,
+                6,
+                8
+              ],
+              [
+                6,
+                6,
+                8
+              ],
+              [
+                6,
+                6,
+                8
+              ],
+              [
+                6,
+                6,
+                8
+              ]
+            ],
+            [
+              [
+                6,
+                6,
+                8
+              ],
+              [
+                6,
+                6,
+                8
+              ],
+              [
+                6,
+                6,
+                8
+              ],
+              [
+                6,
+                6,
+                8
+              ]
+            ],
+            [
+              [
+                6,
+                7,
+                9
+              ],
+              [
+                6,
+                7,
+                9
+              ],
+              [
+                6,
+                7,
+                9
+              ],
+              [
+                6,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                6,
+                7,
+                9
+              ],
+              [
+                6,
+                7,
+                9
+              ],
+              [
+                6,
+                7,
+                9
+              ],
+              [
+                6,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                6,
+                8,
+                10
+              ],
+              [
+                6,
+                8,
+                10
+              ],
+              [
+                6,
+                8,
+                10
+              ],
+              [
+                6,
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                6,
+                8,
+                10
+              ],
+              [
+                6,
+                8,
+                10
+              ],
+              [
+                6,
+                8,
+                10
+              ],
+              [
+                6,
+                8,
+                10
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "curl-hammer",
+          "n": "Curl hammer con manubri (EMOM)",
+          "gruppo": "braccia",
+          "rec": 45,
+          "recTxt": "il resto del minuto",
+          "tipo": "carico",
+          "doppio": "mano",
+          "passo": 2,
+          "attrezzo": "Manubri",
+          "ss": "B5",
+          "ssPos": 2,
+          "giri": 4,
+          "w": [
+            [
+              [
+                10,
+                6,
+                8
+              ],
+              [
+                10,
+                6,
+                8
+              ],
+              [
+                10,
+                6,
+                8
+              ],
+              [
+                10,
+                6,
+                8
+              ]
+            ],
+            [
+              [
+                10,
+                6,
+                8
+              ],
+              [
+                10,
+                6,
+                8
+              ],
+              [
+                10,
+                6,
+                8
+              ],
+              [
+                10,
+                6,
+                8
+              ]
+            ],
+            [
+              [
+                10,
+                7,
+                9
+              ],
+              [
+                10,
+                7,
+                9
+              ],
+              [
+                10,
+                7,
+                9
+              ],
+              [
+                10,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                10,
+                7,
+                9
+              ],
+              [
+                10,
+                7,
+                9
+              ],
+              [
+                10,
+                7,
+                9
+              ],
+              [
+                10,
+                7,
+                9
+              ]
+            ],
+            [
+              [
+                10,
+                8,
+                10
+              ],
+              [
+                10,
+                8,
+                10
+              ],
+              [
+                10,
+                8,
+                10
+              ],
+              [
+                10,
+                8,
+                10
+              ]
+            ],
+            [
+              [
+                10,
+                8,
+                10
+              ],
+              [
+                10,
+                8,
+                10
+              ],
+              [
+                10,
+                8,
+                10
+              ],
+              [
+                10,
+                8,
+                10
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "side-plank",
+          "n": "Side plank statico",
+          "gruppo": "core",
+          "rec": 30,
+          "recTxt": "30\" tra i due lati",
+          "tipo": "tempo",
+          "nota": "Target in secondi, per lato.",
+          "w": [
+            [
+              [
+                0,
+                20
+              ],
+              [
+                0,
+                20
+              ],
+              [
+                0,
+                20
+              ]
+            ],
+            [
+              [
+                0,
+                20
+              ],
+              [
+                0,
+                20
+              ],
+              [
+                0,
+                20
+              ]
+            ],
+            [
+              [
+                0,
+                25
+              ],
+              [
+                0,
+                25
+              ],
+              [
+                0,
+                25
+              ]
+            ],
+            [
+              [
+                0,
+                25
+              ],
+              [
+                0,
+                25
+              ],
+              [
+                0,
+                25
+              ]
+            ],
+            [
+              [
+                0,
+                30
+              ],
+              [
+                0,
+                30
+              ],
+              [
+                0,
+                30
+              ]
+            ],
+            [
+              [
+                0,
+                30
+              ],
+              [
+                0,
+                30
+              ],
+              [
+                0,
+                30
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
