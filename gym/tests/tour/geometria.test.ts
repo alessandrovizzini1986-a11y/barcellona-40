@@ -31,41 +31,86 @@ describe('buco', () => {
   });
 });
 
-describe('fuoriDallaFascia (CRITICA G1)', () => {
-  it('va al bordo più vicino della fascia 61–130', () => {
-    expect(fuoriDallaFascia(70, 5000)).toBe(60);
-    expect(fuoriDallaFascia(100, 5000)).toBe(131);
-    expect(fuoriDallaFascia(95, 5000)).toBe(60);
+describe('fuoriDallaFascia (CRITICA G1, D-T13)', () => {
+  it('testata aperta: va al bordo più vicino della fascia 61–130', () => {
+    expect(fuoriDallaFascia(70, 5000, false)).toBe(60);
+    expect(fuoriDallaFascia(100, 5000, false)).toBe(131);
+    expect(fuoriDallaFascia(95, 5000, false)).toBe(60);
   });
-  it('con una pagina corta resta a 60', () => { expect(fuoriDallaFascia(100, 150)).toBe(60); });
-  it('fuori dalla fascia non cambia nulla', () => {
-    for (const v of [0, 30, 60, 131, 200, 5000]) expect(fuoriDallaFascia(v, 5000)).toBe(v);
+  it('testata aperta, pagina corta: resta a 60', () => { expect(fuoriDallaFascia(100, 150, false)).toBe(60); });
+  it('testata aperta: fuori dalla fascia non cambia nulla', () => {
+    for (const v of [0, 30, 60, 131, 200, 5000]) expect(fuoriDallaFascia(v, 5000, false)).toBe(v);
+  });
+  it('testata compatta: 1–60 la riaprirebbe e oscillerebbe (25↔85, 60↔120 del cancello), si va a 0 o a 61', () => {
+    expect(fuoriDallaFascia(25, 5000, true)).toBe(0);
+    expect(fuoriDallaFascia(30, 5000, true)).toBe(0);
+    expect(fuoriDallaFascia(31, 5000, true)).toBe(61);
+    expect(fuoriDallaFascia(55, 5000, true)).toBe(61);
+    expect(fuoriDallaFascia(60, 5000, true)).toBe(61);
+    expect(fuoriDallaFascia(55, 58, true)).toBe(0);                     // 61 oltre il massimo
+  });
+  it('testata compatta: 0 e ogni valore oltre 60 restano (la testata non cambia)', () => {
+    for (const v of [0, 61, 71, 85, 120, 130, 131, 5000]) expect(fuoriDallaFascia(v, 5000, true)).toBe(v);
+  });
+  it('proprietà: il risultato non cambia mai la testata in modo instabile, da nessuno dei due stati', () => {
+    for (const compatta of [false, true]) {
+      for (let v = 0; v <= 400; v++) {
+        const r = fuoriDallaFascia(v, 5000, compatta);
+        // stabili: 0, ≥ 131, e i valori che lasciano la testata com'è (≤ 60 se aperta, > 60 se compatta)
+        const stabile = r === 0 || r >= 131 || (compatta ? r > 60 : r <= 60);
+        expect(stabile, `${compatta ? 'compatta' : 'aperta'} ${String(v)} → ${String(r)}`).toBe(true);
+      }
+    }
   });
 });
 
 describe('pianoScorrimento', () => {
   it('R1: card sotto, gruppo centrato sotto la testata', () => {
-    expect(pianoScorrimento({ x: 17, y: 500, w: 326, h: 87 }, Z360, 196, 1000, 5000)).toBe(1334);
+    expect(pianoScorrimento({ x: 17, y: 500, w: 326, h: 87 }, Z360, 196, 1000, 5000, true)).toBe(1334);
   });
   it('R2: card sopra, anche sulla testata velata (figura a 360)', () => {
-    expect(pianoScorrimento({ x: 33, y: 700, w: 294, h: 315 }, Z360, 196, 2000, 5000)).toBe(2472);
+    expect(pianoScorrimento({ x: 33, y: 700, w: 294, h: 315 }, Z360, 196, 2000, 5000, true)).toBe(2472);
   });
-  it('R3: bersaglio troppo alto, se ne mostra la cima (rampa con la Focus Bar)', () => {
-    expect(pianoScorrimento({ x: 34, y: 600, w: 294, h: 239 }, Z360FB, 196, 1000, 5000)).toBe(1521);
+  it('R3: bersaglio troppo alto, se ne mostra la cima (rampa più alta con la Focus Bar)', () => {
+    expect(pianoScorrimento({ x: 34, y: 600, w: 294, h: 250 }, Z360FB, 196, 1000, 5000, true)).toBe(1521);
+  });
+  it('R2 col gap stretto: alla rampa da 239 px mancava 1 px (463 > 462), con gap 8 sta (459) e la card non la copre', () => {
+    // yb = max(71, 8 + (462 − 459) / 2 + 196 + 8) = 213,5 → 1000 + 600 − 221,5 = 1378,5 → 1379
+    expect(pianoScorrimento({ x: 34, y: 600, w: 294, h: 239 }, Z360FB, 196, 1000, 5000, true)).toBe(1379);
+    const b = buco({ x: 34, y: 600 - 379, w: 294, h: 239 }, Z360FB);
+    expect(b).not.toBeNull();
+    const p = posizionaCard(b, Z360FB, 196);
+    expect(p.lato).toBe('sopra');
+    expect(p.buco).toEqual(b);
+  });
+  it('margine verticale ridotto: il buco gonfia di mv in alto e in basso, sempre di 8 ai lati', () => {
+    expect(buco({ x: 40, y: 200, w: 100, h: 50 }, Z360, 3)).toEqual({ x: 32, y: 197, w: 116, h: 56 });
+    // R1 con mv 3: hb 93, gruppo 301, yb = 71 + (485 − 301) / 2 = 163 → 1000 + 500 − 166 = 1334
+    expect(pianoScorrimento({ x: 17, y: 500, w: 326, h: 87 }, Z360, 196, 1000, 5000, true, 3)).toBe(1334);
   });
   it('mai sotto 0, mai oltre il massimo', () => {
-    expect(pianoScorrimento({ x: 17, y: 100, w: 326, h: 87 }, Z360, 196, 0, 5000)).toBe(0);
-    expect(pianoScorrimento({ x: 17, y: 3000, w: 326, h: 87 }, Z360, 196, 4000, 5000)).toBe(5000);
+    expect(pianoScorrimento({ x: 17, y: 100, w: 326, h: 87 }, Z360, 196, 0, 5000, false)).toBe(0);
+    expect(pianoScorrimento({ x: 17, y: 3000, w: 326, h: 87 }, Z360, 196, 4000, 5000, true)).toBe(5000);
   });
-  it('mai nella fascia instabile 61–130, in nessuna delle tre regole', () => {
-    for (const h of [40, 87, 315, 600]) {
+  it('mai nella fascia instabile della testata, in nessuna delle tre regole e da nessuno dei due stati', () => {
+    for (const h of [40, 87, 239, 315, 600]) {
       for (let y = 0; y <= 900; y += 7) {
         for (const z of [Z360, Z360FB, Z844]) {
-          const v = pianoScorrimento({ x: 17, y, w: 326, h }, z, 196, 0, 5000);
-          expect(v > 60 && v < 131, `h ${String(h)} y ${String(y)} → ${String(v)}`).toBe(false);
+          const v = pianoScorrimento({ x: 17, y, w: 326, h }, z, 196, 0, 5000, false);
+          expect(v > 60 && v < 131, `aperta h ${String(h)} y ${String(y)} → ${String(v)}`).toBe(false);
+          // testata compatta (scrollY 131): mai fra 1 e 60, che la riaprirebbero
+          const w = pianoScorrimento({ x: 17, y, w: 326, h }, z, 196, 131, 5000, true);
+          expect(w > 0 && w <= 60, `compatta h ${String(h)} y ${String(y)} → ${String(w)}`).toBe(false);
         }
       }
     }
+  });
+  it('il caso del cancello (trainer passo 3 a 390×664): da 71 a testata compatta il piano voleva 25, ora va a 0', () => {
+    // cima 71, lc 577, hb 136, gruppo 344 → yb = 71 + (577 − 344) / 2 = 187,5; 71 + 149,5 − 195,5 = 25
+    const z: Zone = { vw: 390, vh: 664, alto: 8, basso: 648, testata: 63, cimaBuco: 65, fondoBuco: 662 };
+    const t = { x: 17, y: 149.5, w: 356, h: 120 };
+    expect(pianoScorrimento(t, z, 196, 71, 5000, true)).toBe(0);
+    expect(pianoScorrimento(t, z, 196, 71, 5000, false)).toBe(25);   // a testata aperta 25 è stabile
   });
 });
 

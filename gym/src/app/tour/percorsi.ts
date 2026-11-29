@@ -7,8 +7,10 @@
 import type { IdVista } from '../../types.ts';
 import { CHIAVI_LS } from '../../costanti.ts';
 
-/** Un candidato bersaglio: il primo della lista che c'è ed è visibile vince. `unione`: il rettangolo è l'unione dei due. */
-export interface Bersaglio { readonly sel: string; readonly unione?: string }
+/** Un candidato bersaglio: il primo della lista che c'è ed è visibile vince. `unione`: il rettangolo è l'unione dei due.
+ *  `margineV`: di quanto il buco gonfia il bersaglio in alto e in basso, se meno degli 8 px di GEOMETRIA.margine
+ *  (bersagli attaccati a un testo che il buco taglierebbe a metà, o una barra fissa con la pagina che scorre sotto). */
+export interface Bersaglio { readonly sel: string; readonly unione?: string; readonly margineV?: number }
 export interface Passo {
   readonly v: IdVista;
   /** In ordine di preferenza: il primo è il bersaglio vero, gli altri i ripieghi. Nessuno visibile → card al centro, senza buco. */
@@ -52,7 +54,7 @@ export const PERCORSO_ATLETA: Percorso = {
       bersagli: [{ sel: APERTA + ' [data-testid^="rampa-"]' }],
       testo: 'La rampa propone serie di avvicinamento fuori da volume e record. Sugli attrezzi a dischi, 🧮\u00a0Dischi dice cosa caricare per lato.' },
     { v: 'allenamento', icona: '⏱️', titolo: 'Focus Bar e schermo acceso',
-      bersagli: [{ sel: '#focus-bar .fb' }],
+      bersagli: [{ sel: '#focus-bar .fb', margineV: 3 }],
       testo: 'In recupero la barra in basso conta il tempo: −15, +15, ✕ e prossima serie. ☀\u00a0Schermo decide se resta acceso (se il telefono può).' },
     { v: 'allenamento', icona: '🏆', titolo: 'Live PR e la volta scorsa',
       bersagli: [{ sel: APERTA + ' .serie.next .sotto' }, { sel: APERTA + ' .serie .sotto' }],
@@ -68,15 +70,17 @@ export const PERCORSO_ATLETA: Percorso = {
 
 /** Vista trainer (D-T3…D-T6): 5 passi su Storico e Report, ultimo bottone «Chiudi Tour», solo la sua chiave; alla chiusura
  *  si torna dove si era (Storico, o Report con ?trainer=report). I testi «senza dati» valgono a zero sedute pubblicate e
- *  in errore (chiave mancante o errata, niente di pubblicato), quando l'archivio è vuoto (CRITICA M2d per il passo 5). */
+ *  in errore (chiave mancante o errata, niente di pubblicato), quando l'archivio è vuoto (CRITICA M2d per il passo 5; il
+ *  passo 1 non promette allenamenti che il buco, col riquadro dell'errore, non mostra). */
 export const PERCORSO_TRAINER: Percorso = {
   id: 'trainer', ultimo: 'Chiudi Tour', chiaviFine: [CHIAVI_LS.tourTrainer], vistaFine: null, toastFine: false,
   passi: [
     { v: 'storico', icona: '🧑‍🏫', titolo: 'Vista trainer: sola lettura',
       bersagli: [{ sel: '[data-testid="banner-trainer"]' }, { sel: '#tbanner' }],
-      testo: 'Qui guardi gli allenamenti che Alessandro ha pubblicato: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.' },
+      testo: 'Qui guardi gli allenamenti che Alessandro ha pubblicato: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.',
+      testoSenzaDati: 'Qui vedrai gli allenamenti che Alessandro pubblica: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.' },
     { v: 'storico', icona: '🔑', titolo: 'La chiave è nel link',
-      bersagli: [{ sel: '[data-testid="errore-trainer"]' }, { sel: '[data-testid="banner-trainer"] > span' }, { sel: '[data-testid="banner-trainer"]' }],
+      bersagli: [{ sel: '[data-testid="errore-trainer"]' }, { sel: '[data-testid="banner-trainer"] > span', margineV: 4 }, { sel: '[data-testid="banner-trainer"]' }],
       testo: 'Niente password né file: lo storico arriva cifrato e lo apre la chiave in fondo al link (#k=…). Se non si apre, qui leggi perché.' },
     { v: 'storico', icona: '🎯', titolo: 'Colpo d\'occhio e stalli',
       bersagli: [{ sel: '#glance .ghero' }, { sel: '#histTop .tiles' }],

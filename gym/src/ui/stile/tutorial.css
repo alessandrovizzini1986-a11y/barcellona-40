@@ -4,7 +4,11 @@
      Forge coi bottoni da 44 px. Si animano solo opacity e transform (SPEC Forge §5); «riduci movimento» spegne tutto
      (base.css). -webkit-backdrop-filter prima di backdrop-filter (D-P14-2), animation sempre col nome (D-P14-3).
      In orizzontale (altezza ≤ 500 px) la card si fa larga e bassa, coi bottoni a destra: così anche i bersagli piccoli
-     restano scoperti (CRITICA G3).
+     restano scoperti (CRITICA G3); lì «Salta» perde il margine negativo a destra, che lo porterebbe a 4 px da «Indietro».
+   - La card entra con tut-entra (solo transform) e con la transizione d'opacità; esce con la sola transizione (160 ms,
+     --ease-esce): l'opacità non sta nell'animazione, così togliere .pronto non la azzera in un frame (SPEC-TOUR §5.3).
+   - Il fuoco di «Salta» si disegna dentro il bottone: coi margini negativi l'outline esterna uscirebbe dalla card, che
+     la taglia (overflow-y:auto).
    - #annunci: regione aria-live per i lettori di schermo, nascosta alla vista (non con [hidden], che la zittirebbe).
    - .tbanner (#tbanner, vista trainer, INV-189) e la schermata d'errore dell'avvio (.avvio-errore, bp-5 §8.3). */
 
@@ -25,13 +29,15 @@
   box-shadow:var(--ombra-l3);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
   opacity:0;pointer-events:none;transition:opacity var(--dur-rapida) var(--ease-esce)}
 .tut-card:focus{outline:none}
-.tut.pronto .tut-card{opacity:1;pointer-events:auto;animation:tut-entra var(--dur-media) var(--ease) both}
+.tut.pronto .tut-card{opacity:1;pointer-events:auto;transition:opacity var(--dur-media) var(--ease);
+  animation:tut-entra var(--dur-media) var(--ease) both}
 .tut-testa{display:flex;align-items:center;gap:10px;min-height:28px}
 .tut-icona{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r3);font-size:16px;line-height:1;
   background:color-mix(in srgb,var(--ambra) 14%,transparent);border:1px solid var(--bordo-attivo)}
 .tut-n{font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.18em;color:var(--acc);font-variant-numeric:tabular-nums}
 .tut-salta{margin:-8px -8px -8px auto;min-width:var(--tocco);min-height:var(--tocco);padding:0 10px;border-radius:var(--r3);
   font-size:13px;font-weight:var(--p-pieno);color:var(--testo-2)}
+.tut-salta:focus-visible{outline-offset:-2px}
 .tut-titolo{margin-top:6px;font-size:var(--t-titolo);font-weight:var(--p-pieno);letter-spacing:-.01em;line-height:1.25;color:var(--testo)}
 .tut-testo{margin-top:4px;font-size:13.5px;line-height:1.45;color:var(--testo-2)}
 .tut-nav{display:flex;gap:8px;margin-top:10px}
@@ -47,12 +53,13 @@
 @media (max-height:500px){
   .tut-card{max-width:720px;padding:8px 14px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
   .tut-testa,.tut-titolo,.tut-testo{grid-column:1}
+  .tut-salta{margin-right:0}
   .tut-titolo{margin-top:4px;font-size:16px}
   .tut-nav{grid-column:2;grid-row:1 / span 3;flex-direction:column;margin-top:0}
 }
 @media (prefers-reduced-transparency:reduce){.tut .tut-card{background:var(--e4)}}
 @keyframes tut-appare{from{opacity:0}}
-@keyframes tut-entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes tut-entra{from{transform:translateY(8px)}}
 @keyframes tut-alone{0%{opacity:.9}70%,100%{opacity:0}}
 
 /* regione degli annunci (bp-3 §12 punto 6): fuori dalla vista, ma letta */

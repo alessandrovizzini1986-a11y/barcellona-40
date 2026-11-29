@@ -4,7 +4,8 @@
      ATTESA_BERSAGLIO_FRAME frame: si contano i frame, mai Date.now, che nei test può essere fermo), scorrimento calcolato a
      mano in due passate (mai scrollIntoView: .serie ha uno scroll-margin di 524 px), poi misura, buco, anello e card.
      Le due passate servono perché la testata si compatta oltre i 60 px e lo scroll anchoring sposta tutto; il piano
-     evita la fascia 61–130 in cui la testata oscilla (CRITICA G1).
+     evita la fascia in cui la testata oscilla, che dipende da com'è la testata adesso (body.scrolled): 61–130 se è
+     aperta, 1–60 se è compatta (CRITICA G1, fuoriDallaFascia).
    - La radice .tut è lo scudo: prende ogni tocco, anche nel buco, così sotto il tour non parte nessuna azione (D-T8).
      Il tour NON SCRIVE MAI dati: chiude il cassetto se è aperto (chiudi() non scrive) e non apre fogli, dischi né timer.
      Le uniche scritture sono le chiavi del percorso, a '1', alla chiusura con Salta, Esc o l'ultimo bottone (D-T2, D-T3);
@@ -72,7 +73,7 @@ interface Nodi {
   icona: HTMLElement; numero: HTMLElement; titolo: HTMLElement; testo: HTMLElement; annuncio: HTMLElement;
   salta: HTMLButtonElement; indietro: HTMLButtonElement; avanti: HTMLButtonElement;
 }
-interface Trovato { el: Element; sel: string; unione: string | null; t: Rett }
+interface Trovato { el: Element; sel: string; unione: string | null; t: Rett; mv: number }
 
 /** Visibile = né dentro un [hidden] né a 0×0 (display:none, anche body.trainer .noshare). */
 function visibile(el: Element | null): el is Element {
@@ -147,7 +148,7 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
       let unione: string | null = null;
       const u = b.unione ? doc.querySelector(b.unione) : null;
       if (b.unione && visibile(u)) { t = unisci(t, rett(u)); unione = b.unione; }
-      return { el, sel: b.sel, unione, t };
+      return { el, sel: b.sel, unione, t, mv: b.margineV ?? GEOMETRIA.margine };
     }
     return null;
   };
@@ -166,17 +167,23 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     return false;
   };
 
+  /** Le zone dello schermo. Gli elementi fissi sotto il velo contano come la testata (il banner d'aggiornamento, sotto di
+   *  lei) o come la Focus Bar (l'avviso «Recupero finito», sopra di lei): il bersaglio non ci finisce sotto e il buco non
+   *  li scopre. Col bersaglio nella Focus Bar non contano né lei né l'avviso, che le sta sopra. */
   const misuraZone = (nn: Nodi, bersaglio: Element | null): Zone => {
     const rr = nn.radice.getBoundingClientRect();
     const vw = rr.width > 0 ? rr.width : win.innerWidth, vh = rr.height > 0 ? rr.height : win.innerHeight;
     const zr = nn.zona.getBoundingClientRect();
     const alto = zr.height > 0 ? zr.top : 8, fondoSicuro = zr.height > 0 ? zr.bottom : vh - 8;
-    const testataEl = doc.getElementById('testata');
-    const testata = visibile(testataEl) ? testataEl.getBoundingClientRect().bottom : 0;
+    const testataEl = doc.getElementById('testata'), bannerEl = doc.getElementById('banner-aggiornamento');
+    const testata = Math.max(visibile(testataEl) ? testataEl.getBoundingClientRect().bottom : 0,
+      visibile(bannerEl) ? bannerEl.getBoundingClientRect().bottom : 0);
     const navEl = doc.querySelector('nav.tabs');
     const nav = visibile(navEl) ? navEl.getBoundingClientRect().top : vh;
-    const fbEl = doc.getElementById('focus-bar');
-    const fb = visibile(fbEl) && !(bersaglio && fbEl.contains(bersaglio)) ? fbEl.getBoundingClientRect().top : Infinity;
+    const fbEl = doc.getElementById('focus-bar'), avvisoEl = doc.getElementById('avviso-perso');
+    const nellaFb = bersaglio !== null && fbEl !== null && fbEl.contains(bersaglio);
+    const sopra = (el: Element | null): number => (!nellaFb && visibile(el) ? el.getBoundingClientRect().top : Infinity);
+    const fb = Math.min(sopra(fbEl), sopra(avvisoEl));
     return {
       vw, vh, alto, testata, basso: Math.min(fondoSicuro, nav - 8, fb - 8),
       cimaBuco: testata + 2, fondoBuco: Math.min(nav, fb) - 2,
@@ -213,7 +220,8 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     for (let k = 0; k < 2 && r; k++) {
       if (!n) return false;
       const z = misuraZone(n, r.el);
-      const voluto = pianoScorrimento(r.t, z, altezzaCard(n, z), win.scrollY, maxScroll());
+      const compatta = doc.body.classList.contains('scrolled');
+      const voluto = pianoScorrimento(r.t, z, altezzaCard(n, z), win.scrollY, maxScroll(), compatta, r.mv);
       if (Math.abs(voluto - win.scrollY) < 4) break;
       if (!(await scorriA(voluto, dolce && k === 0, mio))) return false;
       await dueFrame();
@@ -230,7 +238,7 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     const r = risolvi(p);
     const z = misuraZone(n, r?.el ?? null);
     const c = altezzaCard(n, z);
-    const pos = posizionaCard(r ? buco(r.t, z) : null, z, c);
+    const pos = posizionaCard(r ? buco(r.t, z, r.mv) : null, z, c);
     scrivi('velo', n.velo, 'clip-path', tracciaVelo(pos.buco, z.vw, z.vh));
     if (pos.buco) {
       const b = pos.buco, raggio = raggioDi(b);

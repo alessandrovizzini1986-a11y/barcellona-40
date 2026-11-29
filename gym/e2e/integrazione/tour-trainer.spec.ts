@@ -18,7 +18,8 @@ const ALTRA = 'ChiaveSbagliata2026abc';
 /** I passi come li vede il trainer: vista, bersaglio atteso con le due sedute, titolo, testo con dati, testo senza dati. */
 const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: string, testo: string, senza: string | null])[] = [
   ['view-history', '[data-testid="banner-trainer"]', 'Vista trainer: sola lettura',
-    'Qui guardi gli allenamenti che Alessandro ha pubblicato: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.', null],
+    'Qui guardi gli allenamenti che Alessandro ha pubblicato: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.',
+    'Qui vedrai gli allenamenti che Alessandro pubblica: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.'],
   ['view-history', '[data-testid="banner-trainer"] > span', 'La chiave è nel link',
     'Niente password né file: lo storico arriva cifrato e lo apre la chiave in fondo al link (#k=…). Se non si apre, qui leggi perché.', null],
   ['view-history', '#glance .ghero', 'Colpo d\'occhio e stalli',
@@ -203,6 +204,7 @@ test('chiave errata: il tour parte lo stesso e spiega l\'errore; testi «senza d
   await page.clock.runFor(1400);
   await passo(page, 1);
   await sulBersaglio(page, PASSI[0]![1]);
+  await expect(tut(page).locator('.tut-testo')).toHaveText(PASSI[0]![4]!);   // niente allenamenti promessi sull'errore
   await avanti(page).click();
   await passo(page, 2);
   await sulBersaglio(page, '[data-testid="errore-trainer"]');

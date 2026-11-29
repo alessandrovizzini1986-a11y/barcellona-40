@@ -39,7 +39,7 @@ describe('PERCORSO_ATLETA', () => {
   });
 
   it('CRITICA G4 / D-T8: il passo della Focus Bar non ha ripieghi (senza recupero la card va al centro)', () => {
-    expect(p.passi[4]!.bersagli).toEqual([{ sel: '#focus-bar .fb' }]);
+    expect(p.passi[4]!.bersagli).toEqual([{ sel: '#focus-bar .fb', margineV: 3 }]);   // margineV: niente striscia di pagina sotto la barra
     expect(p.passi[0]!.bersagli[0]).toEqual({ sel: '#hero .top', unione: '#hero .sprog' });
   });
 
@@ -97,9 +97,9 @@ describe('PERCORSO_TRAINER', () => {
     expect(p.toastFine).toBe(false);
   });
 
-  it('solo Storico e Report (la Scheda non c\'è in vista trainer); «senza dati» solo nei passi 3, 4 e 5 (CRITICA M2d)', () => {
+  it('solo Storico e Report (la Scheda non c\'è in vista trainer); «senza dati» nei passi 1, 3, 4 e 5 (CRITICA M2d, D-T6)', () => {
     expect(p.passi.map((x) => x.v)).toEqual(['storico', 'storico', 'storico', 'storico', 'report']);
-    expect(p.passi.map((x) => x.testoSenzaDati !== undefined)).toEqual([false, false, true, true, true]);
+    expect(p.passi.map((x) => x.testoSenzaDati !== undefined)).toEqual([true, false, true, true, true]);
     for (const x of p.passi) {
       expect(x.bersagli.length, x.titolo).toBeGreaterThan(0);
       expect(x.icona, x.titolo).not.toBe('');
