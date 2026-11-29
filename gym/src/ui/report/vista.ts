@@ -1,7 +1,8 @@
 /* Vista «Report» (contratto §3.13, §4.6, §5.3–5.4; INV-174…186): #printhead (#printScheda, #printPeriod), #repPeriod,
    #btnPrint, #reportBody.
    - Lo scheletro si scrive una volta; ogni disegno rifà il selettore, le righe della testata di stampa e il corpo.
-   - I grafici per esercizio arrivano in un frame successivo (§4.6); prima di stampare si completano subito.
+   - I blocchi per esercizio (la parte più pesante del corpo) e i loro grafici arrivano in un frame successivo (§4.6): al
+     loro posto c'è un <template> segnaposto; prima di stampare si completano subito.
    - beforeprint → router.assicuraDisegnata('report') e poi un ridisegno: una stampa dal menu del browser non trova il
      report vuoto né con l'ora di un disegno vecchio.
    - La scheda compilata del report di una giornata arriva per iniezione da P12 (P10, §3.0: niente import fra viste).
@@ -15,6 +16,7 @@ import {
 } from './modello.ts';
 
 const PREFISSO_GRAFICO = 'rep-ch-';
+const SEGNAPOSTO = 'repEsercizi';
 
 const SCHELETRO = '<div id="printhead"><h1>Report allenamenti · Alessandro Vizzini</h1>' +
   '<div class="muted" id="printScheda"></div><div class="muted" id="printPeriod"></div></div>' +
@@ -28,8 +30,15 @@ export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaComp
   const win = host.ownerDocument.defaultView;
   /** Grafici del disegno corrente non ancora nel DOM. */
   let inAttesa: readonly GraficoEs[] = [];
+  /** Blocchi per esercizio del disegno corrente non ancora nel DOM (al posto del <template> segnaposto). */
+  let blocchiInAttesa: string | null = null;
 
   const completaGrafici = (): void => {
+    if (blocchiInAttesa !== null) {
+      const segno = $('#' + SEGNAPOSTO, host);
+      if (segno) segno.replaceWith(host.ownerDocument.createRange().createContextualFragment(blocchiInAttesa));
+      blocchiInAttesa = null;
+    }
     if (!inAttesa.length) return;
     const perId = new Map(inAttesa.map((g) => [g.id, g]));
     inAttesa = [];
@@ -60,9 +69,11 @@ export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaComp
       }
       if (riga1) riga1.textContent = m.printScheda;
       if (riga2) riga2.textContent = m.printPeriod;
-      if (corpo) corpo.innerHTML = m.corpo;
+      const diff = m.differito ?? null;
+      if (corpo) corpo.innerHTML = diff ? diff.prima + '<template id="' + SEGNAPOSTO + '"></template>' + diff.dopo : m.corpo;
+      blocchiInAttesa = diff ? diff.esercizi : null;
       inAttesa = m.grafici;
-      if (!inAttesa.length) return;
+      if (!inAttesa.length && blocchiInAttesa === null) return;
       if (win) win.requestAnimationFrame(completaGrafici);
       else completaGrafici();
     },

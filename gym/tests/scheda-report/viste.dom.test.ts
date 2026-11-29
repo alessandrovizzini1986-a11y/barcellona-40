@@ -151,15 +151,22 @@ describe('vista Report', () => {
     expect(f.modifiche).toEqual([]);
   });
 
-  it('§4.6: i grafici per esercizio arrivano nel frame dopo il resto', () => {
+  it('§4.6: i blocchi per esercizio e i loro grafici arrivano nel frame dopo il resto, nello stesso punto del corpo', () => {
     const coda = conFrame();
     const f = serviziFinti({ sessioni: sedute() });
     creaVistaReport(f.s, host, { schedaCompilata: compilata }).disegna();
-    const box = host.querySelector('#rep-ch-hack-squat')!;
-    expect(box.innerHTML).toBe('');
+    const corpo = host.querySelector('#reportBody')!;
+    expect(corpo.querySelector('#rep-ch-hack-squat')).toBeNull();
+    expect(corpo.querySelector('template#repEsercizi')).not.toBeNull();
+    expect(corpo.textContent).toContain('Target vs eseguito');
     expect(coda).toHaveLength(1);
     for (const cb of coda.splice(0)) cb(0);
-    expect(box.querySelector('svg.chart')).not.toBeNull();
+    expect(corpo.querySelector('template')).toBeNull();
+    expect(corpo.querySelector('#rep-ch-hack-squat svg.chart')).not.toBeNull();
+    // i blocchi stanno dove li metteva il corpo intero: dopo «Target vs eseguito», prima delle note
+    const h = corpo.innerHTML;
+    expect(h.indexOf('Target vs eseguito')).toBeLessThan(h.indexOf('rep-ch-hack-squat'));
+    if (h.includes('Note delle sedute')) expect(h.indexOf('rep-ch-hack-squat')).toBeLessThan(h.indexOf('Note delle sedute'));
   });
 
   it('INV-185: «Salva PDF» ridisegna e stampa dopo 80 ms, coi grafici già dentro', () => {

@@ -243,6 +243,9 @@ export interface ModelloReport {
   /** Il contenuto di #reportBody. */
   readonly corpo: string;
   readonly grafici: readonly GraficoEs[];
+  /** §4.6: lo stesso corpo in tre pezzi (corpo = prima + esercizi + dopo), per disegnare i blocchi per esercizio (la parte
+   *  più pesante) nel frame dopo il resto, come i grafici. null se non c'è niente da rimandare. */
+  readonly differito?: { readonly prima: string; readonly esercizi: string; readonly dopo: string } | null;
 }
 
 /** renderReport (r.3247–3322) per un periodo di `giorni` (28, 56, 84; 0 = tutto lo storico). Senza blocchi per
@@ -250,12 +253,14 @@ export interface ModelloReport {
 export function modelloReport(d: Dominio, ctx: Contesto, giorni: number, adesso: EpochMs,
   resoconti: Readonly<Record<string, string>>): ModelloReport {
   const es = blocchiEsercizi(d, ctx, giorni, adesso);
+  const prima = es.html ? bloccoSettimane(d, giorni, adesso) + bloccoGruppi(d, giorni, adesso) : '';
+  const dopo = es.html ? bloccoNote(d, giorni, adesso) + bloccoResoconti(d, resoconti) : '';
   return {
     printScheda: rigaSchedaStampa(ctx),
     printPeriod: 'Periodo: ' + (giorni ? 'ultime ' + String(giorni / 7) + ' settimane' : 'tutto lo storico') + generato(adesso),
-    corpo: es.html ? bloccoSettimane(d, giorni, adesso) + bloccoGruppi(d, giorni, adesso) + es.html + bloccoNote(d, giorni, adesso) +
-      bloccoResoconti(d, resoconti) : VUOTO_PERIODO,
+    corpo: es.html ? prima + es.html + dopo : VUOTO_PERIODO,
     grafici: es.grafici,
+    differito: es.html ? { prima, esercizi: es.html, dopo } : null,
   };
 }
 

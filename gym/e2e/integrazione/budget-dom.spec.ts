@@ -12,7 +12,16 @@ const SEDUTE = 96;
 const LIMITE_MS = 50;
 const GIRI = 5;
 const nodi = (page: Page): Promise<number> => page.evaluate(() => document.getElementsByTagName('*').length);
-const fixture = (): object => stato(storiaCasuale(20261128, SEDUTE, schede()).map((s) => ({ ...s, chiusa: true })));
+/** 96 sedute chiuse fino a oggi (l'orologio è quello vero): storiaCasuale pesca date in tutto il periodo di ogni scheda,
+ *  anche nelle settimane che devono ancora venire (la Scheda 3 arriva al 03/01/2027). Le sedute future non esistono
+ *  nella realtà e gonfierebbero il Report delle ultime 8 settimane: si generano in abbondanza e si tengono le prime 96
+ *  con la data fino a oggi. */
+function fixture(): object {
+  const d = new Date(), oggi = String(d.getFullYear()) + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const sedute = storiaCasuale(20261128, SEDUTE * 3, schede()).filter((s) => s.data <= oggi).slice(0, SEDUTE);
+  if (sedute.length < SEDUTE) throw new Error('fixture: meno di ' + String(SEDUTE) + ' sedute fino a oggi');
+  return stato(sedute.map((s) => ({ ...s, chiusa: true })));
+}
 
 /** Tempo del tocco su una tab (il router disegna in modo sincrono una vista sporca). */
 const tocco = (page: Page, v: string): Promise<number> => page.evaluate((x) => {
