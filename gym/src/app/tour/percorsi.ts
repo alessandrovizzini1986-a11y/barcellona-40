@@ -9,8 +9,10 @@ import { CHIAVI_LS } from '../../costanti.ts';
 
 /** Un candidato bersaglio: il primo della lista che c'è ed è visibile vince. `unione`: il rettangolo è l'unione dei due.
  *  `margineV`: di quanto il buco gonfia il bersaglio in alto e in basso, se meno degli 8 px di GEOMETRIA.margine
- *  (bersagli attaccati a un testo che il buco taglierebbe a metà, o una barra fissa con la pagina che scorre sotto). */
-export interface Bersaglio { readonly sel: string; readonly unione?: string; readonly margineV?: number }
+ *  (bersagli attaccati a un testo che il buco taglierebbe a metà, o una barra fissa con la pagina che scorre sotto).
+ *  `cima`: il testo parla della parte alta del bersaglio; se la card deve coprirne un pezzo, copre il fondo
+ *  (posizionaCard). Non sulla mappa dei muscoli, dove in cima ci sono solo le teste. */
+export interface Bersaglio { readonly sel: string; readonly unione?: string; readonly margineV?: number; readonly cima?: boolean }
 export interface Passo {
   readonly v: IdVista;
   /** In ordine di preferenza: il primo è il bersaglio vero, gli altri i ripieghi. Nessuno visibile → card al centro, senza buco. */
@@ -42,16 +44,16 @@ export const PERCORSO_ATLETA: Percorso = {
   vistaFine: 'allenamento', toastFine: true,
   passi: [
     { v: 'allenamento', icona: '⚡', titolo: 'Benvenuto in IronHorse 2.0',
-      bersagli: [{ sel: '#hero .top', unione: '#hero .sprog' }, { sel: '#hero' }],
+      bersagli: [{ sel: '#hero .top', unione: '#hero .sprog', cima: true }, { sel: '#hero', cima: true }],
       testo: 'L\'anello si riempie a ogni serie spuntata, con serie, volume e durata. Scheda e settimana le calcola l\'app dalla data.' },
     { v: 'allenamento', icona: '▶️', titolo: 'Avvio seduta, zero fantasmi',
       bersagli: [{ sel: '#prossimo [data-a="inizia"]' }, { sel: '#hero .top' }],
       testo: 'Guardare non salva niente: la seduta nasce con «▶\u00a0Inizia l\'allenamento» o al primo tocco che segna qualcosa.' },
     { v: 'allenamento', icona: '🔢', titolo: 'Il tastierino da sala',
-      bersagli: [{ sel: APERTA + ' .serie.next' }, { sel: APERTA + ' .serie[data-i]' }],
+      bersagli: [{ sel: APERTA + ' .serie.next', cima: true }, { sel: APERTA + ' .serie[data-i]', cima: true }],
       testo: 'Tocca il carico: virgola, rapidi come +1,25 / +2,5 e «±\u00a0Assist.» sugli assistiti. «Conferma & Recupera» spunta e avvia il recupero.' },
     { v: 'allenamento', icona: '🔥', titolo: 'Rampa e dischi',
-      bersagli: [{ sel: APERTA + ' [data-testid^="rampa-"]' }],
+      bersagli: [{ sel: APERTA + ' [data-testid^="rampa-"]', cima: true }],
       testo: 'La rampa propone serie di avvicinamento fuori da volume e record. Sugli attrezzi a dischi, 🧮\u00a0Dischi dice cosa caricare per lato.' },
     { v: 'allenamento', icona: '⏱️', titolo: 'Focus Bar e schermo acceso',
       bersagli: [{ sel: '#focus-bar .fb', margineV: 3 }],
@@ -63,7 +65,7 @@ export const PERCORSO_ATLETA: Percorso = {
       bersagli: [{ sel: '#mappaMuscoli .mfig' }, { sel: '#mappaMuscoli' }],
       testo: 'La sagoma si colora con le serie a settimana: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.' },
     { v: 'storico', icona: '🔒', titolo: 'Backup blindato e Briefing AI',
-      bersagli: [{ sel: '#datiHost .dati-card' }, { sel: '#btnExport' }],
+      bersagli: [{ sel: '#datiHost .dati-card', cima: true }, { sel: '#btnExport' }],
       testo: 'Backup cifrato AES-256 e 5\u00a0copie di sicurezza automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.' },
   ],
 };

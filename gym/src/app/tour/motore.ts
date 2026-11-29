@@ -2,7 +2,9 @@
    creata all'avvio sull'host #tutHost; i percorsi sono dati (percorsi.ts), la geometria è pura (geometria.ts).
    - Ogni passo: tab giusta (router.mostra senza opzioni + assicuraDisegnata), due frame, attesa del bersaglio (al massimo
      ATTESA_BERSAGLIO_FRAME frame: si contano i frame, mai Date.now, che nei test può essere fermo), scorrimento calcolato a
-     mano in due passate (mai scrollIntoView: .serie ha uno scroll-margin di 524 px), poi misura, buco, anello e card.
+     mano in due passate, più una di correzione se serve (mai scrollIntoView: .serie ha uno scroll-margin di 524 px), poi
+     misura, buco, anello e card; dopo CONTROLLO_TARDIVO_MS si ricontrolla la posizione e, se serve, si corregge (e
+     si ricontrolla, fino a CONTROLLI_TARDIVI volte).
      Le due passate servono perché la testata si compatta oltre i 60 px e lo scroll anchoring sposta tutto; il piano
      evita la fascia in cui la testata oscilla, che dipende da com'è la testata adesso (body.scrolled): 61–130 se è
      aperta, 1–60 se è compatta (CRITICA G1, fuoriDallaFascia).
@@ -46,13 +48,20 @@ export interface OpzioniTour { readonly storage: Pick<Storage, 'setItem'> | null
 
 /** ~500 ms a 60 Hz: dopo, il passo va al centro senza buco. */
 export const ATTESA_BERSAGLIO_FRAME = 30;
-/** ~700 ms a 60 Hz: tetto di un'animazione di scorrimento. */
-export const SCORRI_MAX_FRAME = 42;
-/** Frame concessi allo scorrimento dolce per partire prima di contare quelli fermi. */
-const AVVIO_SCORRIMENTO_FRAME = 3;
+/** ~1 s a 60 Hz: tetto di un'animazione di scorrimento. */
+export const SCORRI_MAX_FRAME = 60;
+/** Frame concessi allo scorrimento dolce per partire: finché non si è mosso, i frame fermi non contano (CPU contesa). */
+const AVVIO_SCORRIMENTO_FRAME = 12;
+/** Frame fermi di fila perché uno scorrimento sia finito: dolce (coi frame lenti scrollY resta indietro) e istantaneo. */
+const FERMI_DOLCE = 4, FERMI_ISTANTANEO = 2;
+/** Passate di porta(): la prima (dolce, se ammesso) e due di correzione istantanee; ci si ferma appena si è arrivati. */
+const PASSATE = 3;
 const USCITA_MS = 160;                 // = --dur-rapida: la card vecchia sfuma
 const RIALLINEA_MS = 120;
-const CONTROLLO_TARDIVO_MS = 300;      // corpi disegnati in idle, grafici
+const CONTROLLO_TARDIVO_MS = 300;      // corpi disegnati in idle, grafici: si ricontrolla la posizione
+/** Controlli tardivi al massimo: si ripete solo se l'ultimo ha dovuto correggere (un'animazione di scorrimento ancora viva,
+ *  coi frame lenti, che nemmeno lo scorrimento istantaneo ha fermato). */
+const CONTROLLI_TARDIVI = 3;
 
 const SCHELETRO = '<div class="tut" data-percorso="" data-passo="" data-lato="" data-bersaglio="" data-unione="">' +
   '<div class="tut-zona"></div><div class="tut-velo" aria-hidden="true"></div>' +
@@ -73,7 +82,7 @@ interface Nodi {
   icona: HTMLElement; numero: HTMLElement; titolo: HTMLElement; testo: HTMLElement; annuncio: HTMLElement;
   salta: HTMLButtonElement; indietro: HTMLButtonElement; avanti: HTMLButtonElement;
 }
-interface Trovato { el: Element; sel: string; unione: string | null; t: Rett; mv: number }
+interface Trovato { el: Element; sel: string; unione: string | null; t: Rett; mv: number; cima: boolean }
 
 /** Visibile = né dentro un [hidden] né a 0×0 (display:none, anche body.trainer .noshare). */
 function visibile(el: Element | null): el is Element {
@@ -148,7 +157,7 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
       let unione: string | null = null;
       const u = b.unione ? doc.querySelector(b.unione) : null;
       if (b.unione && visibile(u)) { t = unisci(t, rett(u)); unione = b.unione; }
-      return { el, sel: b.sel, unione, t, mv: b.margineV ?? GEOMETRIA.margine };
+      return { el, sel: b.sel, unione, t, mv: b.margineV ?? GEOMETRIA.margine, cima: b.cima === true };
     }
     return null;
   };
@@ -190,6 +199,9 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     };
   };
 
+  /** Il bersaglio, gonfiato del margine verticale, esce dalla parte di schermo che il buco può mostrare. */
+  const tagliato = (r: Trovato, z: Zone): boolean => r.t.y - r.mv < z.cimaBuco - 0.5 || r.t.y + r.t.h + r.mv > z.fondoBuco + 0.5;
+
   const maxScroll = (): number => Math.max(0, doc.documentElement.scrollHeight - doc.documentElement.clientHeight);
 
   /** La card prende l'altezza massima della zona PRIMA di misurarla: così la misura vale anche dopo una rotazione. */
@@ -198,26 +210,33 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     return nn.card.offsetHeight;
   };
 
-  /** Scorre e aspetta che lo scorrimento si fermi (2 frame fermi, o il bersaglio raggiunto, o il tetto). false = annullato. */
+  /** Scorre e aspetta che lo scorrimento si fermi (frame fermi di fila dopo la partenza, o il bersaglio raggiunto, o il
+   *  tetto). Uno scorrimento dolce non ancora finito si ferma qui con uno istantaneo dove si trova: la passata dopo non
+   *  si sovrappone mai a un'animazione viva, che la porterebbe oltre (giro 2, difetto 1). false = annullato. */
   const scorriA = async (y: number, dolce: boolean, mio: number): Promise<boolean> => {
+    const da = win.scrollY;
     win.scrollTo({ top: y, behavior: dolce ? 'smooth' : 'instant' });
-    let prima = win.scrollY, fermi = 0;
+    let prima = da, fermi = 0, partito = false;
     for (let f = 0; f < SCORRI_MAX_FRAME; f++) {
       await frame();
       if (mio !== giro) return false;
       const ora = win.scrollY;
       if (Math.abs(ora - y) < 1) return true;
-      fermi = Math.abs(ora - prima) < 0.5 && f >= AVVIO_SCORRIMENTO_FRAME ? fermi + 1 : 0;
+      partito = partito || Math.abs(ora - da) >= 0.5;
+      fermi = Math.abs(ora - prima) < 0.5 && (partito || f >= AVVIO_SCORRIMENTO_FRAME) ? fermi + 1 : 0;
       prima = ora;
-      if (fermi >= 2) return true;
+      if (fermi >= (dolce ? FERMI_DOLCE : FERMI_ISTANTANEO)) break;
     }
+    if (dolce) win.scrollTo({ top: win.scrollY, behavior: 'instant' });
     return true;
   };
 
-  /** Le due passate di scorrimento (SPEC §2.4): misure nuove dopo ognuna. false = annullato (giro cambiato). */
+  /** Le passate di scorrimento (SPEC §2.4): misure nuove dopo ognuna, finché il bersaglio è dove il piano lo vuole (±4 px).
+   *  La terza c'è solo se la seconda non è arrivata (un'animazione che non si è fermata in tempo): il piano evita la
+   *  fascia instabile della testata, quindi le correzioni convergono. false = annullato (giro cambiato). */
   const porta = async (p: Passo, r0: Trovato, dolce: boolean, mio: number): Promise<boolean> => {
     let r: Trovato | null = r0;
-    for (let k = 0; k < 2 && r; k++) {
+    for (let k = 0; k < PASSATE && r; k++) {
       if (!n) return false;
       const z = misuraZone(n, r.el);
       const compatta = doc.body.classList.contains('scrolled');
@@ -238,7 +257,7 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     const r = risolvi(p);
     const z = misuraZone(n, r?.el ?? null);
     const c = altezzaCard(n, z);
-    const pos = posizionaCard(r ? buco(r.t, z, r.mv) : null, z, c);
+    const pos = posizionaCard(r ? buco(r.t, z, r.mv) : null, z, c, r?.cima);
     scrivi('velo', n.velo, 'clip-path', tracciaVelo(pos.buco, z.vw, z.vh));
     if (pos.buco) {
       const b = pos.buco, raggio = raggioDi(b);
@@ -322,8 +341,13 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     nn.radice.dataset['passo'] = String(i + 1);
     nn.card.focus({ preventScroll: true });
     annuncia(nn, p, i);
-    await attendi(CONTROLLO_TARDIVO_MS);
-    if (mio === giro && stato === 'pronto') disegna();
+    for (let k = 0; k < CONTROLLI_TARDIVI; k++) {
+      await attendi(CONTROLLO_TARDIVO_MS);
+      if (mio !== giro || stato !== 'pronto') return;
+      const y = win.scrollY;
+      await riallinea(true);
+      if (Math.abs(win.scrollY - y) < 1) return;
+    }
   };
 
   /** Un errore non lascia mai il velo sopra l'app: chiusura immediata, chiavi NON scritte. */
@@ -331,12 +355,17 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
     void prepara(i, primo).catch((e: unknown) => { annota('errore', 'tour', e); termina('errore'); });
   };
 
-  /** Dopo un ridimensionamento: le stesse due passate, istantanee, senza cambiare passo né far sparire la card. */
-  const riallinea = async (): Promise<void> => {
+  /** Dopo un ridimensionamento, e nel controllo tardivo di ogni passo (corpi in idle, grafici, uno scorrimento finito
+   *  altrove): le stesse passate, istantanee, senza cambiare passo né far sparire la card. Se il bersaglio è già dove
+   *  il piano lo vuole non scorre niente e ridisegna soltanto. `soloSeTagliato` (controllo tardivo): si scorre solo se il
+   *  bersaglio è finito sotto la testata, sotto nav o Focus Bar o fuori dallo schermo; un bersaglio intero ma un po'
+   *  spostato da un disegno tardivo resta dov'è, a pagina ferma, e si ridisegna soltanto (CRITICA G1). */
+  const riallinea = async (soloSeTagliato = false): Promise<void> => {
     const mio = giro, passo = percorso?.passi[indice];
     if (!passo || !n) return;
     const r = risolvi(passo);
-    if (r && !inPosizioneFissa(r.el) && !(await porta(passo, r, false, mio))) return;
+    if (r && !inPosizioneFissa(r.el) && (!soloSeTagliato || tagliato(r, misuraZone(n, r.el))) &&
+      !(await porta(passo, r, false, mio))) return;
     if (mio === giro && stato === 'pronto') disegna();
   };
 

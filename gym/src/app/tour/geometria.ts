@@ -13,6 +13,7 @@ export const GEOMETRIA = {
   minBuco: 16,                         // sotto, niente buco
   minVisibile: 24,                     // parte di buco che deve restare visibile quando la card si sovrappone
   tolleranzaLato: 8,                   // a parità (±8 px) la card sovrapposta va in basso
+  minCima: 64,                         // card sovrapposta su un bersaglio «cima»: se in cima ne restano tanti px, va in basso
 } as const;
 
 export interface Rett { x: number; y: number; w: number; h: number }
@@ -57,36 +58,40 @@ export function buco(t: Rett, z: Zone, mv: number = GEOMETRIA.margine): Rett | n
  *    (131 non regge a testata compatta) a 60;
  *  - compatta: instabile 1–60 (si riapre e risale sopra 60); si va a 0 (in cima non c'è ancoraggio) o a 61 (resta
  *    compatta), il più vicino, 0 se 61 è oltre il massimo.
- *  Sono stabili 0, ogni valore ≥ 131 e i valori che non cambiano la testata. */
-export function fuoriDallaFascia(v: number, max: number, compatta: boolean): number {
+ *  Sono stabili 0, ogni valore ≥ 131 e i valori che non cambiano la testata. Con `versoCompatta` (il bersaglio non sta
+ *  insieme alla card, R3) si va sul bordo che tiene la testata compatta, 61 o 131, se la pagina lo regge: la testata
+ *  compatta lascia 61 px in più al bersaglio, e la card copre meno della sua cima (giro 2, difetto 2). */
+export function fuoriDallaFascia(v: number, max: number, compatta: boolean, versoCompatta = false): number {
   const s = COSTANTI.headerCompattoPx, alto = s + 71;
   if (compatta) {
     if (v <= 0 || v > s) return v;
-    return v <= (s + 1) / 2 || max < s + 1 ? 0 : s + 1;
+    return (v <= (s + 1) / 2 && !versoCompatta) || max < s + 1 ? 0 : s + 1;
   }
   if (v <= s || v >= alto) return v;
-  return v - s <= alto - v || max - 70 < alto ? s : alto;
+  return (v - s <= alto - v && !versoCompatta) || max - 70 < alto ? s : alto;
 }
 
 /** Lo scorrimento che porta il gruppo buco + card nella zona utile (t e z misurati ora, c = altezza della card,
  *  compatta = la testata è compatta adesso, mv = margine verticale del buco):
  *  R1 card sotto, gruppo centrato sotto la testata; R2 card sopra (anche sulla testata velata); R3 bersaglio troppo alto,
- *  se ne mostra la cima. R1 e R2 valgono anche col gap stretto (8 invece di 12), così pochi px non bastano a far coprire
+ *  se ne mostra la cima (e nella fascia si sceglie la testata compatta). R1 e R2 valgono anche col gap stretto (8 invece di 12), così pochi px non bastano a far coprire
  *  il bersaglio dalla card. Mai sotto 0, mai oltre max, mai nella fascia instabile della testata. */
 export function pianoScorrimento(t: Rett, z: Zone, c: number, scrollY: number, max: number, compatta: boolean,
   mv: number = GEOMETRIA.margine): number {
   const hb = t.h + 2 * mv, cima = z.testata + GEOMETRIA.respiro, lc = z.basso - cima, lt = z.basso - z.alto;
-  let yb = cima;
+  let yb = cima, entra = false;
   for (const g of [GEOMETRIA.gap, GEOMETRIA.gapStretto]) {
-    if (hb + g + c <= lc) { yb = cima + (lc - (hb + g + c)) / 2; break; }
-    if (hb <= lc && c + g + hb <= lt) { yb = Math.max(cima, z.alto + (lt - (c + g + hb)) / 2 + c + g); break; }
+    if (hb + g + c <= lc) { yb = cima + (lc - (hb + g + c)) / 2; entra = true; break; }
+    if (hb <= lc && c + g + hb <= lt) { yb = Math.max(cima, z.alto + (lt - (c + g + hb)) / 2 + c + g); entra = true; break; }
   }
-  return fuoriDallaFascia(clamp(Math.round(scrollY + t.y - (yb + mv)), 0, max), max, compatta);
+  return fuoriDallaFascia(clamp(Math.round(scrollY + t.y - (yb + mv)), 0, max), max, compatta, !entra);
 }
 
 /** Dove sta la card (y del bordo alto) e quale parte del buco resta scoperta. La card non sta MAI sopra il buco: quando
- *  si sovrappone al bersaglio (sul lato che lascia vederne di più, a parità in basso) il buco mostra solo la parte libera. */
-export function posizionaCard(b: Rett | null, z: Zone, c: number): { y: number; lato: Lato; buco: Rett | null } {
+ *  si sovrappone al bersaglio il buco mostra solo la parte libera, sul lato che lascia vedere più bersaglio (a parità in
+ *  basso). Con `cima` (il testo del passo parla della cima del bersaglio: l'anello dell'hero, l'intestazione della rampa,
+ *  il campo del carico) la card va in basso e lascia vedere la cima se ne restano almeno minCima px (giro 2, D-T6). */
+export function posizionaCard(b: Rett | null, z: Zone, c: number, cima = false): { y: number; lato: Lato; buco: Rett | null } {
   const g = GEOMETRIA.gap, gs = GEOMETRIA.gapStretto, zona = z.basso - z.alto;
   if (!b) return { y: Math.round(z.alto + Math.max(0, (zona - c) / 2)), lato: 'centro', buco: null };
   let y: number, lato: Lato;
@@ -96,7 +101,7 @@ export function posizionaCard(b: Rett | null, z: Zone, c: number): { y: number; 
   else if (b.y - gs - z.alto >= c) { y = b.y - gs - c; lato = 'sopra'; }
   else {
     const visBasso = (z.basso - c - g) - Math.max(b.y, z.alto), visAlto = (b.y + b.h) - (z.alto + c + g);
-    if (visBasso >= visAlto - GEOMETRIA.tolleranzaLato) { y = z.basso - c; lato = 'sovrapposta-basso'; }
+    if ((cima && visBasso >= GEOMETRIA.minCima) || visBasso >= visAlto - GEOMETRIA.tolleranzaLato) { y = z.basso - c; lato = 'sovrapposta-basso'; }
     else { y = z.alto; lato = 'sovrapposta-alto'; }
   }
   y = Math.round(clamp(y, z.alto, Math.max(z.alto, z.basso - c)));

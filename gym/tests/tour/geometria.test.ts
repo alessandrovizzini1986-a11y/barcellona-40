@@ -38,6 +38,13 @@ describe('fuoriDallaFascia (CRITICA G1, D-T13)', () => {
     expect(fuoriDallaFascia(95, 5000, false)).toBe(60);
   });
   it('testata aperta, pagina corta: resta a 60', () => { expect(fuoriDallaFascia(100, 150, false)).toBe(60); });
+  it('verso la testata compatta (R3): 131 da aperta, 61 da compatta, se la pagina lo regge (giro 2)', () => {
+    expect(fuoriDallaFascia(70, 5000, false, true)).toBe(131);
+    expect(fuoriDallaFascia(25, 5000, true, true)).toBe(61);
+    expect(fuoriDallaFascia(70, 150, false, true)).toBe(60);
+    expect(fuoriDallaFascia(25, 58, true, true)).toBe(0);
+    for (const v of [0, 30, 60, 131, 5000]) expect(fuoriDallaFascia(v, 5000, false, true)).toBe(v);
+  });
   it('testata aperta: fuori dalla fascia non cambia nulla', () => {
     for (const v of [0, 30, 60, 131, 200, 5000]) expect(fuoriDallaFascia(v, 5000, false)).toBe(v);
   });
@@ -105,6 +112,11 @@ describe('pianoScorrimento', () => {
       }
     }
   });
+  it('R3 nella fascia: testata compatta, così la cima dell\'hero resta scoperta (360×640, safe area 47/34, Focus Bar)', () => {
+    // hero da 203 (227 px) a scrollY 60, card 196: non sta; cima 185 → voluto 60 + 203 − 193 = 70, nella fascia → 131
+    const z: Zone = { vw: 360, vh: 640, alto: 55, basso: 436, testata: 177, cimaBuco: 179, fondoBuco: 442 };
+    expect(pianoScorrimento({ x: 33, y: 203, w: 294, h: 227 }, z, 196, 60, 5000, false)).toBe(131);
+  });
   it('il caso del cancello (trainer passo 3 a 390×664): da 71 a testata compatta il piano voleva 25, ora va a 0', () => {
     // cima 71, lc 577, hb 136, gruppo 344 → yb = 71 + (577 − 344) / 2 = 187,5; 71 + 149,5 − 195,5 = 25
     const z: Zone = { vw: 390, vh: 664, alto: 8, basso: 648, testata: 63, cimaBuco: 65, fondoBuco: 662 };
@@ -148,6 +160,22 @@ describe('posizionaCard', () => {
     // visBasso = (556 − 196 − 12) − 200 = 148; visAlto = (200 + h) − 216: h = 172 → 156 (entro 8) → in basso; 174 → 158
     expect(posizionaCard({ x: 9, y: 200, w: 342, h: 172 }, Z360, 196).lato).toBe('sovrapposta-basso');
     expect(posizionaCard({ x: 9, y: 200, w: 342, h: 174 }, Z360, 196).lato).toBe('sovrapposta-alto');
+  });
+  it('bersaglio «cima»: in basso se in cima restano almeno 64 px, anche se in alto se ne vedrebbe di più (giro 2, D-T6)', () => {
+    // 844×390, hero da 79 a 306 (passo 1): in basso restano 178 − 71 = 107 px di cima (l'anello), in alto 312 − 136 = 176
+    const b = { x: 121, y: 71, w: 602, h: 241 };
+    expect(posizionaCard(b, Z844, 116).lato).toBe('sovrapposta-alto');
+    const p = posizionaCard(b, Z844, 116, true);
+    expect(p.lato).toBe('sovrapposta-basso');
+    expect(p.y).toBe(306 - 116);
+    expect(p.buco).toEqual({ ...b, h: 306 - 116 - 12 - 71 });
+  });
+  it('bersaglio «cima» con meno di 64 px in cima: il lato che lascia vedere di più', () => {
+    // card da 300: visBasso = (556 − 300 − 12) − 200 = 44; visAlto = 540 − 320 = 220
+    const b = { x: 9, y: 200, w: 342, h: 340 };
+    const p = posizionaCard(b, Z360, 300, true);
+    expect(p.lato).toBe('sovrapposta-alto');
+    expect(p.buco).toEqual({ ...b, y: 8 + 300 + 12, h: 540 - 320 });
   });
   it('buco null se ne restano meno di 24 px', () => {
     // in orizzontale con la card da 216: in alto resterebbero 100 + 150 − (8 + 216 + 12) = 14 px

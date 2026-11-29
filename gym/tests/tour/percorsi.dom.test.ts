@@ -40,7 +40,7 @@ describe('PERCORSO_ATLETA', () => {
 
   it('CRITICA G4 / D-T8: il passo della Focus Bar non ha ripieghi (senza recupero la card va al centro)', () => {
     expect(p.passi[4]!.bersagli).toEqual([{ sel: '#focus-bar .fb', margineV: 3 }]);   // margineV: niente striscia di pagina sotto la barra
-    expect(p.passi[0]!.bersagli[0]).toEqual({ sel: '#hero .top', unione: '#hero .sprog' });
+    expect(p.passi[0]!.bersagli[0]).toEqual({ sel: '#hero .top', unione: '#hero .sprog', cima: true });   // cima: la card copre il fondo, non l'anello (giro 2)
   });
 
   it('nessun colore scritto a mano nei sorgenti del tour (i colori stanno solo in token.css)', () => {
