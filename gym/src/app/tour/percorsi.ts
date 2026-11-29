@@ -76,7 +76,7 @@ const PASSO_NOVITA_SETTIMANA: Passo = {
   v: 'storico', icona: '🆕', titolo: 'Novità, su tua richiesta',
   bersagli: [{ sel: '[data-testid="settimana"] .swnav', unione: '[data-testid="settimana"] .swgiorno' },
     { sel: '[data-testid="settimana"]', cima: true }],
-  testo: 'Come hai chiesto: una riga per esercizio con serie, max e 1RM, confronto e volume, note di Ale. ‹ › cambia settimana.',
+  testo: 'Come hai chiesto: «Tutta la scheda» affianca le 6 settimane di ogni esercizio; «Settimana» dà serie, 1RM e note.',
   testoSenzaDati: 'Come hai chiesto: con le sedute pubblicate qui vedi una riga per esercizio, settimana per settimana.',
 };
 

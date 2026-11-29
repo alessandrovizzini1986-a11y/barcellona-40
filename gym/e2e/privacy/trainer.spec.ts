@@ -1,6 +1,6 @@
 /* E-PQ-08 (bp-5 §9.8; INV-008, INV-010, INV-188…192, INV-194, C-33): vista trainer da trainer.html#k=… con la busta
    servita. Nessun database, localStorage vuoto (D-T3: dopo la chiusura dello Spotlight Tour SOLO tour_trainer_v2_done
-   e tour_trainer_novita_settimana_done = '1'), sedute aperte, banner con la data, Report da &v=report, chiave errata, chiave mancante, hashchange verso la
+   e tour_trainer_novita_scheda_done = '1'), sedute aperte, banner con la data, Report da &v=report, chiave errata, chiave mancante, hashchange verso la
    chiave giusta SENZA ricaricare, titolo «Allenamenti di Ale» dopo 31 s.
    serviArchivio sempre attivo (C-11). Dati solo sintetici. Si esegue per la prima volta in P12. */
 import { expect, test, type Page } from '@playwright/test';
@@ -35,7 +35,7 @@ async function soloLaChiaveDelTour(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await expect(page.locator('#tutHost .tut')).toHaveCount(0);
   expect(await page.evaluate(() => Object.entries(localStorage).sort((a, b) => a[0].localeCompare(b[0]))))
-    .toEqual([['tour_trainer_novita_settimana_done', '1'], ['tour_trainer_v2_done', '1']]);
+    .toEqual([['tour_trainer_novita_scheda_done', '1'], ['tour_trainer_v2_done', '1']]);
   expect(await databasi(page)).toEqual([]);
 }
 

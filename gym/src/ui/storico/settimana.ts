@@ -35,6 +35,15 @@ export const T = {
   nota: 'Nota di Ale',
   vuoto: 'Ancora nessuna seduta pubblicata.',
   legenda: '✓ a target · ▲ sopra · ▼ sotto · ◐ incompleto · — saltato · 1RM stimato con Epley',
+  vista: 'Cosa mostrare',
+  modoSettimana: 'Settimana',
+  modoScheda: 'Tutta la scheda',
+  titoloScheda: 'Tutta la scheda',
+  schedaPrec: 'Scheda precedente',
+  schedaSucc: 'Scheda successiva',
+  andamento: 'Andamento',
+  scorri: 'Settimane della scheda: la tabella scorre di lato',
+  legendaScheda: 'Una colonna per settimana: in ogni casella le serie fatte (più sedute separate da «/»). — = giorno non fatto quella settimana. Andamento: dalla prima all\'ultima settimana fatta. Scorri di lato per vederle tutte.',
 } as const;
 
 /** Una settimana della scheda: la chiave della tabella. */
@@ -299,14 +308,14 @@ function testaGiorno(g: GruppoGiorno): string {
 
 /** La card intera; m null = niente sedute pubblicate. */
 export function settimanaHtml(m: ModelloSettimana | null): string {
-  if (!m) return '<div class="card settimana" data-testid="settimana"><p class="muted">' + esc(T.vuoto) + '</p></div>';
+  if (!m) return '<div class="card settimana" data-testid="settimana">' + interruttore('settimana') + '<p class="muted">' + esc(T.vuoto) + '</p></div>';
   const titolo = m.schedaNome + ' · settimana ' + String(m.chiave.settimana) + ' di ' + String(m.settimane);
   const sotto = dataCorta(m.dal) + ' – ' + dataCorta(m.al) + ' · ' + String(m.sedute) + (m.sedute === 1 ? ' seduta' : ' sedute');
   const freccia = (a: 'sett-prec' | 'sett-succ', attiva: boolean, etichetta: string, segno: string): string =>
     '<button type="button" class="btn swnavb" data-a="' + a + '" aria-label="' + esc(etichetta) + '"' + (attiva ? '' : ' disabled') + '>' + segno + '</button>';
   const corpo = m.gruppi.map((g) => '<tbody class="swg">' + testaGiorno(g) +
     g.righe.map((r) => rigaHtml(r, g.sedute.length > 1)).join('') + '</tbody>').join('');
-  return '<div class="card settimana" data-testid="settimana">' +
+  return '<div class="card settimana" data-testid="settimana">' + interruttore('settimana') +
     '<div class="swnav">' + freccia('sett-prec', m.indice > 0, T.prec, '‹') +
     '<div class="swtit" aria-live="polite"><b>' + esc(titolo) + '</b><span>' + esc(sotto) + '</span></div>' +
     freccia('sett-succ', m.indice < m.totale - 1, T.succ, '›') + '</div>' +
@@ -314,4 +323,135 @@ export function settimanaHtml(m: ModelloSettimana | null): string {
     '<thead><tr><th scope="col">' + esc(T.esercizio) + '</th><th scope="col">' + esc(T.serie) + '</th><th scope="col">' + esc(T.max) +
     '</th><th scope="col">' + esc(T.confronto) + '</th><th scope="col">' + esc(T.volume) + '</th></tr></thead>' + corpo +
     '</table></div><p class="muted swleg">' + esc(T.legenda) + '</p></div>';
+}
+
+/* ───────────────────── Tutta la scheda: le settimane affiancate (richiesta di Stefano del 29/11) ─────────────────────
+   Una riga per esercizio, una colonna per settimana della scheda: cosa è stato fatto in quella settimana (tutte le sedute
+   del giorno), con esito, ★ record e 1RM stimato; in fondo la variazione dalla prima all'ultima settimana fatta, con la
+   stessa regola del confronto (INV-161). */
+
+/** L'esercizio in una settimana della scheda; null = in quella settimana il giorno non è stato fatto. */
+export interface CellaSettimana {
+  readonly fatto: string; readonly cls: ClasseEsito; readonly pr: boolean; readonly rir: Rir | null;
+  readonly e1rm: number | null; readonly maxR: number | null;
+}
+export interface RigaScheda {
+  readonly id: string; readonly nome: string;
+  readonly celle: readonly (CellaSettimana | null)[];
+  /** Dalla prima all'ultima settimana con l'esercizio fatto (rif = «S1→S6»); null se non confrontabile. */
+  readonly andamento: Confronto | null;
+}
+export interface ModelloScheda {
+  readonly schedaId: number; readonly schedaNome: string; readonly settimane: number; readonly inizio: DataISO;
+  readonly sedute: number;
+  readonly gruppi: readonly { readonly id: string; readonly nome: string; readonly righe: readonly RigaScheda[] }[];
+  /** Posizione fra le schede con sedute (0 = la più vecchia). */
+  readonly indice: number; readonly totale: number;
+}
+
+/** Le schede con almeno una seduta chiusa con serie, in ordine. */
+export function schedeConSedute(d: Dominio): number[] {
+  return [...new Set(settimaneConSedute(d).map((k) => k.scheda))];
+}
+
+function andamentoDi(def: EsercizioDef, perSett: readonly (readonly Sessione[])[]): Confronto | null {
+  const migliore = (mie: readonly Sessione[]): { v: number; u: 'assist' | 'e1rm' | 'rip' } | null => {
+    let o: { v: number; u: 'assist' | 'e1rm' | 'rip' } | null = null;
+    for (const s of mie) {
+      const v = valoreProg(s, def), u = unitaDi(s, def);
+      if (v === null || u === null) continue;
+      if (!o || (u === o.u && v > o.v) || (u === 'e1rm' && o.u === 'rip')) o = { v, u };
+    }
+    return o;
+  };
+  const valori = perSett.map(migliore);
+  const i0 = valori.findIndex((x) => x !== null);
+  let i1 = -1;
+  for (let i = valori.length - 1; i >= 0; i--) if (valori[i]) { i1 = i; break; }
+  const a = valori[i0], b = valori[i1];
+  if (!a || !b || i1 <= i0 || a.u !== b.u) return null;
+  const rif = 'S' + String(i0 + 1) + '→S' + String(i1 + 1);
+  const dd = b.v - a.v;
+  if (Math.abs(dd) < 0.05) return { testo: '=', rif, segno: 'uguale' };
+  return { testo: testoDelta(b.u, dd), rif, segno: dd > 0 ? 'su' : 'giu' };
+}
+
+/** Tutta la scheda: senza id (o con un id senza sedute) l'ultima con sedute. null senza sedute. */
+export function modelloScheda(d: Dominio, ctx: Contesto, schedaId: number | null): ModelloScheda | null {
+  const schede = schedeConSedute(d);
+  if (!schede.length) return null;
+  let indice = schedaId === null ? -1 : schede.indexOf(schedaId);
+  if (indice < 0) indice = schede.length - 1;
+  const id = schede[indice] as number;
+  const chiuse = chiuseConSerie(d).filter((s) => schedaDi(d, s).id === id);
+  const sc: SchedaDef = d.cat.schedaPerId(id) ?? schedaDi(d, chiuse[0] as Sessione);
+  const gruppi = sc.giorni.map((g) => {
+    const perSett = Array.from({ length: sc.settimane }, (_, k) => chiuse.filter((s) => s.giorno === g.id && settDi(d, s) === k + 1));
+    const defs: EsercizioDef[] = [...g.esercizi];
+    for (const s of chiuse.filter((x) => x.giorno === g.id)) {
+      for (const exId of Object.keys(s.esercizi)) {
+        const def = d.cat.defById(exId);
+        if (def && !defs.some((x) => x.id === exId) && fatteDi(s, exId).length) defs.push(def);
+      }
+    }
+    const righe = defs.map((def): RigaScheda => {
+      const celle = perSett.map((mie, k): CellaSettimana | null => {
+        if (!mie.length) return null;
+        const r = rigaDi(d, ctx, def, k + 1, mie, piuGiorni(sc.inizio, k * 7));
+        const fatte = r.sedute.filter((v) => v.fatto);
+        const peggiore = (['down', 'part', 'skip', 'ok', 'up'] as const).find((c) => fatte.some((v) => v.cls === c));
+        return {
+          fatto: fatte.map((v) => v.fatto).join(' / '), cls: fatte.length ? (peggiore ?? 'ok') : 'skip',
+          pr: r.sedute.some((v) => v.pr), rir: [...r.sedute].reverse().find((v) => v.rir !== null)?.rir ?? null,
+          e1rm: r.e1rm, maxR: r.maxR,
+        };
+      });
+      return { id: def.id, nome: exById(d, ctx, def.id)?.nome ?? def.n, celle, andamento: def.tipo === 'rt' ? null : andamentoDi(def, perSett) };
+    });
+    return { id: g.id, nome: g.nome, righe };
+  });
+  return { schedaId: id, schedaNome: sc.nome, settimane: sc.settimane, inizio: sc.inizio, sedute: chiuse.length, gruppi, indice, totale: schede.length };
+}
+
+function cellaScheda(c: CellaSettimana | null): string {
+  if (!c) return '<span class="swm">—</span>';
+  const [icona, etichetta] = ESITO[c.cls];
+  return '<div class="swf ' + c.cls + '"><i class="swi" title="' + esc(etichetta) + '" aria-label="' + esc(etichetta) + '">' + icona + '</i>' +
+    '<span class="swv">' + esc(c.fatto || T.saltato) + '</span>' + (c.pr ? '<span class="prbadge">★ PR</span>' : '') +
+    (c.rir !== null ? '<span class="rirbadge">RIR ' + (c.rir >= 3 ? '3+' : String(c.rir)) + '</span>' : '') + '</div>' +
+    (c.maxR !== null ? '<div class="swm">max ' + String(c.maxR) + ' rip</div>' : '') +
+    (c.e1rm !== null ? '<div class="swm">1RM ≈ ' + esc(kg(c.e1rm)) + '</div>' : '');
+}
+
+/** La card in modalità «tutta la scheda» (stesse frecce e interruttore della settimana). */
+export function schedaHtml(m: ModelloScheda | null): string {
+  if (!m) return '<div class="card settimana" data-testid="settimana">' + interruttore('scheda') + '<p class="muted">' + esc(T.vuoto) + '</p></div>';
+  const titolo = m.schedaNome + ' · ' + String(m.settimane) + ' settimane';
+  const sotto = dataCorta(m.inizio) + ' – ' + dataCorta(piuGiorni(m.inizio, m.settimane * 7 - 1)) + ' · ' + String(m.sedute) +
+    (m.sedute === 1 ? ' seduta' : ' sedute');
+  const freccia = (a: 'sett-prec' | 'sett-succ', attiva: boolean, etichetta: string, segno: string): string =>
+    '<button type="button" class="btn swnavb" data-a="' + a + '" aria-label="' + esc(etichetta) + '"' + (attiva ? '' : ' disabled') + '>' + segno + '</button>';
+  const sett = Array.from({ length: m.settimane }, (_, k) => k);
+  const testa = '<thead><tr><th scope="col" class="swfix">' + esc(T.esercizio) + '</th>' +
+    sett.map((k) => '<th scope="col">S' + String(k + 1) + '<small>' + esc(dataCorta(piuGiorni(m.inizio, k * 7))) + '</small></th>').join('') +
+    '<th scope="col">' + esc(T.andamento) + '</th></tr></thead>';
+  const corpo = m.gruppi.map((g) => '<tbody class="swg"><tr class="swgiorno"><th colspan="' + String(m.settimane + 2) +
+    '" scope="colgroup"><span class="swgn">' + esc(g.nome) + '</span></th></tr>' +
+    g.righe.map((r) => '<tr class="swr" data-ex="' + esc(r.id) + '"><th scope="row" class="swfix"><b>' + esc(r.nome) + '</b></th>' +
+      r.celle.map((c) => '<td>' + cellaScheda(c) + '</td>').join('') +
+      '<td>' + (r.andamento ? cellaConfronto({ confronto: r.andamento } as RigaEsercizio) : '<span class="swm">—</span>') + '</td></tr>').join('') +
+    '</tbody>').join('');
+  return '<div class="card settimana scheda-intera" data-testid="settimana">' + interruttore('scheda') +
+    '<div class="swnav">' + freccia('sett-prec', m.indice > 0, T.schedaPrec, '‹') +
+    '<div class="swtit" aria-live="polite"><b>' + esc(titolo) + '</b><span>' + esc(sotto) + '</span></div>' +
+    freccia('sett-succ', m.indice < m.totale - 1, T.schedaSucc, '›') + '</div>' +
+    '<div class="swscroll swlargo" tabindex="0" role="region" aria-label="' + esc(T.scorri) + '"><table class="swtab swmat" style="--sw-n:' + String(m.settimane) + '"><caption class="swcap">' + esc(T.titoloScheda + ': ' + titolo) + '</caption>' +
+    testa + corpo + '</table></div><p class="muted swleg">' + esc(T.legendaScheda) + '</p></div>';
+}
+
+/** Interruttore «Settimana | Tutta la scheda» (aria-pressed). */
+export function interruttore(modo: 'settimana' | 'scheda'): string {
+  const b = (v: 'settimana' | 'scheda', t: string): string => '<button type="button" class="btn sm swmodo" data-a="sett-modo" data-v="' + v +
+    '" aria-pressed="' + String(modo === v) + '">' + esc(t) + '</button>';
+  return '<div class="swmodi" role="group" aria-label="' + esc(T.vista) + '">' + b('settimana', T.modoSettimana) + b('scheda', T.modoScheda) + '</div>';
 }

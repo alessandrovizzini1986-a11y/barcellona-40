@@ -325,3 +325,28 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-med
     text-transform:uppercase;color:var(--testo-3);padding-top:2px}
   .swtab td:last-child{white-space:normal}
 }
+
+/* interruttore «Settimana | Tutta la scheda» e matrice delle settimane affiancate: scorre di lato dentro la card, con
+   la colonna dell'esercizio ferma a sinistra (anche sul telefono resta una tabella: le settimane vanno lette in riga) */
+.swmodi{display:flex;gap:8px;margin-bottom:10px}
+.swmodo{flex:1;min-height:var(--tocco)}
+.swmodo[aria-pressed="true"]{background:var(--grad-ambra);color:var(--inchiostro);border-color:transparent}
+.swlargo{margin:0 -4px;padding-bottom:4px}
+.swmat{min-width:calc(150px + var(--sw-n,6) * 118px)}
+.swmat thead th small{display:block;font-size:var(--t-micro);color:var(--testo-3);letter-spacing:0;text-transform:none;font-weight:var(--p-medio)}
+.swmat td{min-width:110px;font-size:12.5px}
+.swmat .swfix{position:sticky;left:0;background:var(--e1);min-width:130px;max-width:150px;box-shadow:1px 0 0 var(--linea-2)}
+.swmat .swgiorno th{position:sticky;left:0}
+.swmat .swf{line-height:1.45}
+@media (max-width:639px){
+  .scheda-intera .swtab thead{display:table-header-group}
+  .scheda-intera .swtab{display:table}
+  .scheda-intera .swtab tbody{display:table-row-group}
+  .scheda-intera .swtab tr{display:table-row}
+  .scheda-intera .swtab th,.scheda-intera .swtab td{display:table-cell}
+  .scheda-intera .swtab td{grid-template-columns:none}
+  .scheda-intera .swtab td::before{content:none}
+  .scheda-intera .swgiorno th{border-radius:0;margin-top:0}
+  .scheda-intera .swr{border-top:0;padding:0}
+  .scheda-intera .swtab td,.scheda-intera .swtab tbody .swr th{border-top:1px solid var(--linea);padding:8px}
+}

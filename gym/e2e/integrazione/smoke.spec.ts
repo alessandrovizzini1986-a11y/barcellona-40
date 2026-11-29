@@ -97,5 +97,5 @@ test('smoke: vista trainer da trainer.html#k=, sola lettura', async ({ page, con
   await page.keyboard.press('Escape');
   await expect(page.locator('#tutHost .tut')).toHaveCount(0);
   expect(await page.evaluate(() => Object.entries(localStorage).sort((a, b) => a[0].localeCompare(b[0]))))
-    .toEqual([['tour_trainer_novita_settimana_done', '1'], ['tour_trainer_v2_done', '1']]);
+    .toEqual([['tour_trainer_novita_scheda_done', '1'], ['tour_trainer_v2_done', '1']]);
 });

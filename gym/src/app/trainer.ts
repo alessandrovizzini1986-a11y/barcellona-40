@@ -2,7 +2,7 @@
    `trainer.html#k=…`. L'archivio pubblicato si scarica e si decifra (P06, nessun IndexedDB, nessun localStorage) e si
    apre un Archivio in sola lettura: mai dati locali, nemmeno in errore (INV-192). L'unica eccezione è il flag
    d'interfaccia tour_trainer_v2_done, scritto a '1' solo alla chiusura dello Spotlight Tour del trainer (D-T3), con
-   tour_trainer_novita_settimana_done (passo «Novità» visto, stesso tipo di flag).
+   tour_trainer_novita_scheda_done (passo «Novità» visto, stesso tipo di flag).
    Viste Storico e Report sole; banner in #tbanner (INV-189) o l'errore con «Riprova»; banner d'aggiornamento montato
    anche qui (C-23); hashchange ricarica i dati sul posto, senza location.reload() (C-33, D-53). Diagnostica solo in
    memoria. */

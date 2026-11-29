@@ -2,7 +2,7 @@
 // sulla Scheda 2 (inizio lunedì 12/10/2026, giorni A e B).
 import { describe, expect, it } from 'vitest';
 import type { Sessione } from '../../src/types.ts';
-import { modelloSettimana, settimanaHtml, settimaneConSedute } from '../../src/ui/storico/settimana.ts';
+import { modelloScheda, modelloSettimana, schedaHtml, schedeConSedute, settimanaHtml, settimaneConSedute } from '../../src/ui/storico/settimana.ts';
 import { S, seduta } from '../fabbrica/sintetico.ts';
 import { contestoA, dominioSu } from './aiuti.ts';
 
@@ -115,5 +115,39 @@ describe('HTML', () => {
     expect(h).not.toContain('<ok>');
     expect(h).toContain('non fatto questa settimana');
     expect(h).toContain('Scheda 2');
+  });
+});
+
+describe('tutta la scheda (le settimane affiancate)', () => {
+  it('una colonna per settimana: null dove il giorno non è stato fatto; andamento dalla prima all\'ultima settimana fatta', () => {
+    const b2 = seduta({ data: '2026-10-22', settimana: 2, giorno: 'B', scheda: 2, esercizi: { 'dip-assistiti': [S(-30, 8)] } });
+    const d = dominioSu([a1(), b1(), a2(), a2bis(), b2]);
+    const m = modelloScheda(d, contestoA(d, ORA), null);
+    expect([m?.schedaId, m?.settimane, m?.sedute, m?.indice, m?.totale]).toEqual([2, 6, 5, 0, 1]);
+    const lc = m?.gruppi.find((g) => g.id === 'A')?.righe.find((r) => r.id === 'leg-curl-mono');
+    expect(lc?.celle).toHaveLength(6);
+    expect(lc?.celle[0]?.fatto).toBe('15×12 · 17.5×10 · 20×8');
+    expect(lc?.celle[1]?.fatto).toBe('17.5×12 · 20×10 · 22.5×8 / 17.5×10');        // due sedute A nella settimana 2
+    expect(lc?.celle[1]?.pr).toBe(true);
+    expect(lc?.celle.slice(2)).toEqual([null, null, null, null]);
+    expect(lc?.andamento).toEqual({ testo: '+3,2 kg 1RM', rif: 'S1→S2', segno: 'su' });
+    const dip = m?.gruppi.find((g) => g.id === 'B')?.righe.find((r) => r.id === 'dip-assistiti');
+    expect(dip?.andamento).toEqual({ testo: '−5 kg assist.', rif: 'S1→S2', segno: 'su' });   // −35 → −30: meno assistenza
+    const curl = m?.gruppi.find((g) => g.id === 'A')?.righe.find((r) => r.id === 'curl-ez');
+    expect(curl?.celle[1]).toMatchObject({ fatto: '', cls: 'skip' });                      // giorno fatto, esercizio saltato
+    expect(curl?.andamento).toBeNull();                                                    // una sola settimana fatta
+  });
+
+  it('schede con sedute e HTML: interruttore con aria-pressed, intestazioni S1…S6 e «Andamento», «—» nelle settimane vuote', () => {
+    const d = dominioSu([a1(), b1(), a2()]);
+    expect(schedeConSedute(d)).toEqual([2]);
+    const h = schedaHtml(modelloScheda(d, contestoA(d, ORA), null));
+    expect(h).toContain('data-v="scheda" aria-pressed="true"');
+    expect(h).toContain('data-v="settimana" aria-pressed="false"');
+    for (const k of [1, 2, 3, 4, 5, 6]) expect(h).toContain('>S' + String(k) + '<small>');
+    expect(h).toContain('Andamento');
+    expect(h).toContain('<span class="swm">—</span>');
+    expect(h).toContain('Scheda 2 · 6 settimane');
+    expect(schedaHtml(null)).toContain('Ancora nessuna seduta pubblicata.');
   });
 });

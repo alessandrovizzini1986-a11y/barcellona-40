@@ -20,10 +20,15 @@ function archivio(): object {
   return { formato: 'ironhorse-archivio', v: 4, aggiornato: '2026-10-21T19:00:00.000Z', sessioni: [a1, b1, a2], luoghi: [] };
 }
 
-async function apri(page: Page): Promise<void> {
+/** Apre la vista trainer; si parte da «Tutta la scheda», poi (se chiesto) si passa a «Settimana». */
+async function apri(page: Page, modo: 'settimana' | 'scheda' = 'settimana'): Promise<void> {
   await page.goto('trainer.html#k=' + CHIAVE_PROVA);
   await page.waitForURL(/index\.html\?trainer/);
-  await expect(page.locator('[data-testid="settimana"] .swtab')).toBeVisible();
+  await expect(page.locator('[data-testid="settimana"].scheda-intera .swtab')).toBeVisible();
+  if (modo === 'settimana') {
+    await page.locator('[data-a="sett-modo"][data-v="settimana"]').click();
+    await expect(page.locator('[data-a="sett-modo"][data-v="settimana"]')).toHaveAttribute('aria-pressed', 'true');
+  }
 }
 
 test.beforeEach(async ({ context, page }) => {
@@ -75,6 +80,28 @@ test('a 360 px una card per riga, niente scorrimento orizzontale, frecce da 44 p
 
 test('axe pulito sulla tabella', async ({ page }) => {
   await apri(page);
+  const r = await new AxeBuilder({ page }).include('[data-testid="settimana"]').analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+});
+
+test('«Tutta la scheda» (predefinita): le settimane affiancate per esercizio, andamento dalla prima all\'ultima', async ({ page }) => {
+  await apri(page, 'scheda');
+  const card = page.locator('[data-testid="settimana"]');
+  await expect(card.locator('[data-a="sett-modo"][data-v="scheda"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.locator('.swtit b')).toHaveText('Scheda 2 · 6 settimane');
+  await expect(card.locator('thead th')).toHaveText(['Esercizio', /^S1/, /^S2/, /^S3/, /^S4/, /^S5/, /^S6/, 'Andamento']);
+  const riga = card.locator('tr.swr[data-ex="leg-curl-mono"]');
+  await expect(riga.locator('td').nth(0)).toContainText('15×12 · 17.5×10 · 20×8');
+  await expect(riga.locator('td').nth(1)).toContainText('17.5×12 · 20×10 · 22.5×8');
+  await expect(riga.locator('td').nth(2)).toHaveText('—');                        // settimana 3 non fatta
+  await expect(riga.locator('td').nth(6)).toContainText('+3,2 kg 1RM');
+  await expect(riga.locator('td').nth(6)).toContainText('S1→S2');
+  // la colonna dell'esercizio resta ferma quando la tabella scorre di lato (sul telefono)
+  await card.locator('.swscroll').evaluate((el) => { el.scrollLeft = 400; });
+  const nome = await riga.locator('th').boundingBox(), box = await card.boundingBox();
+  expect(nome && box && Math.abs(nome.x - box.x) < 40).toBe(true);
+  const largo = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(largo).toBeLessThanOrEqual(0);
   const r = await new AxeBuilder({ page }).include('[data-testid="settimana"]').analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
 });

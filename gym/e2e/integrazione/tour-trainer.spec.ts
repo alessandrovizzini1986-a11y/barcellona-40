@@ -3,7 +3,7 @@
    dopo il primo caricamento, anche con la chiave errata; sei passi su Storico e Report (il 4° è la novità «Settimana per
    esercizio», chiesta da Stefano), ognuno col buco esatto sul
    bersaglio vero e la card dentro la zona utile; Avanti, Indietro, cambio di tab, «Chiudi Tour», Salta, Esc, frecce;
-   le uniche scritture della vista trainer sono tour_trainer_v2_done e tour_trainer_novita_settimana_done = '1', solo alla
+   le uniche scritture della vista trainer sono tour_trainer_v2_done e tour_trainer_novita_scheda_done = '1', solo alla
    chiusura, e IndexedDB resta vuoto (D-T3); chi aveva già visto il tour riceve una volta il solo passo della novità;
    dopo un reload non riparte, il «?» (visibile, D-T5) lo riapre; un tocco nel buco non fa partire nulla; un hashchange a
    tour aperto rifà il passo coi dati (M6); testi in 3 righe a 360 px e buco anche in orizzontale. serviArchivio sempre
@@ -28,7 +28,7 @@ const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: strin
     'L\'anello è la % di serie a target dell\'ultima seduta. Scorri: esito e RIR per esercizio, sedute per settimana, stallo e fatica.',
     'Qui conti le sedute degli ultimi 7 giorni e il totale. Con la prima seduta pubblicata compare l\'ultima a colpo d\'occhio.'],
   ['view-history', '[data-testid="settimana"] .swnav', 'Novità, su tua richiesta',
-    'Come hai chiesto: una riga per esercizio con serie, max e 1RM, confronto e volume, note di Ale. ‹ › cambia settimana.',
+    'Come hai chiesto: «Tutta la scheda» affianca le 6 settimane di ogni esercizio; «Settimana» dà serie, 1RM e note.',
     'Come hai chiesto: con le sedute pubblicate qui vedi una riga per esercizio, settimana per settimana.'],
   ['view-history', '#mappaMuscoli .mfig', 'Muscoli e progressione',
     'Serie a settimana per muscolo, 7 giorni o media 4 settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',

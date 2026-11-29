@@ -92,7 +92,7 @@ describe('PERCORSO_TRAINER', () => {
     expect(p.passi.map((x) => x.titolo)).toEqual(['Vista trainer: sola lettura', 'La chiave è nel link',
       'Colpo d\'occhio e stalli', 'Novità, su tua richiesta', 'Muscoli e progressione', 'Report e PDF']);
     expect(p.ultimo).toBe('Chiudi Tour');
-    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done', 'tour_trainer_novita_settimana_done']);
+    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done', 'tour_trainer_novita_scheda_done']);
     expect(p.vistaFine).toBeNull();
     expect(p.toastFine).toBe(false);
   });
@@ -123,7 +123,7 @@ describe('PERCORSO_NOVITA_TRAINER', () => {
     expect(p.id).toBe('novita-trainer');
     expect(p.passi).toEqual([PERCORSO_TRAINER.passi[3]]);
     expect([p.ultimo, p.vistaFine, p.toastFine]).toEqual(['Chiudi', null, false]);
-    expect(p.chiaviFine).toEqual(['tour_trainer_novita_settimana_done']);
+    expect(p.chiaviFine).toEqual(['tour_trainer_novita_scheda_done']);
     expect(p.passi[0]?.testo).toContain('Come hai chiesto');
   });
 });

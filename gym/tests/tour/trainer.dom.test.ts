@@ -1,6 +1,6 @@
 // Spotlight Tour del trainer agganciato a avviaTrainer (D-T3, D-T4, D-T5, D-T6; SPEC-TOUR §1.5, §4.2; CRITICA M6): parte
 // da solo 900 ms dopo il primo caricamento, anche in errore; 6 passi su Storico e Report coi testi «senza dati» quando
-// l'archivio è vuoto; «Chiudi Tour» e Esc scrivono SOLO tour_trainer_v2_done e tour_trainer_novita_settimana_done = '1'
+// l'archivio è vuoto; «Chiudi Tour» e Esc scrivono SOLO tour_trainer_v2_done e tour_trainer_novita_scheda_done = '1'
 // (le uniche scritture locali della vista trainer, D-T3); chi il tour l'aveva già visto riceve una volta il solo passo
 // della novità «Settimana per esercizio»; IndexedDB mai aperto; con la chiave non riparte; il «?» lo riapre; un hashchange a tour aperto rifà il
 // passo coi dati nuovi. Guscio vero di gym/index.html in happy-dom (ogni rettangolo 0×0: card al centro, senza buco),

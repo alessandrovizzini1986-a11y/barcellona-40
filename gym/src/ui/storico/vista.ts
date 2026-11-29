@@ -33,7 +33,9 @@ import { sommariStorico } from './modello.ts';
 import { opzioniGrafico, puntiProgressione, sceltaGrafico, suggerimentoGrafico } from './progressione.ts';
 import { schedaCompilata } from './scheda-compilata.ts';
 import { corpoSeduta, listaSedute, riepilogoTop } from './sedute.ts';
-import { T as TW, modelloSettimana, settimaneConSedute, settimanaHtml, type ChiaveSettimana } from './settimana.ts';
+import {
+  T as TW, modelloScheda, modelloSettimana, schedaHtml, schedeConSedute, settimaneConSedute, settimanaHtml, type ChiaveSettimana,
+} from './settimana.ts';
 
 /** bp-3 §9.6: raggio del «tocco vicino», in pixel dello schermo. */
 const RAGGIO_TOCCO_PX = 22;
@@ -68,6 +70,9 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   let graficoInCoda = false;
   /** La settimana scelta con le frecce (solo memoria); null = l'ultima con sedute. */
   let settimana: ChiaveSettimana | null = null;
+  /** «Tutta la scheda» (le settimane affiancate, la vista chiesta da Stefano) o «Settimana»; la scheda scelta. */
+  let modoSett: 'settimana' | 'scheda' = 'scheda';
+  let schedaScelta: number | null = null;
   /** Il contenuto del dettaglio della mappa ultimo scritto, per nodo. */
   const dettagliScritti = new WeakMap<Element, string>();
 
@@ -98,7 +103,11 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     metti('#landmarkBox', h.landmark);
   };
   const disegnaMappa = (): void => { mettiMappa(htmlMappa()); };
-  const htmlSettimana = (): string => (trainer ? settimanaHtml(modelloSettimana(s.dominio, s.contesto(), settimana)) : '');
+  const htmlSettimana = (): string => {
+    if (!trainer) return '';
+    return modoSett === 'scheda' ? schedaHtml(modelloScheda(s.dominio, s.contesto(), schedaScelta))
+      : settimanaHtml(modelloSettimana(s.dominio, s.contesto(), settimana));
+  };
 
   const disegnaGraficoScelto = (): void => {
     const p = s.ui.graficoEx ? puntiProgressione(s.dominio, s.ui.graficoEx) : { punti: [], corpo: false };
@@ -260,15 +269,29 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         if (riga) $<HTMLElement>('#mappaMuscoli .mriga[data-m="' + m + '"]', host)?.focus();
         return;
       }
+      case 'sett-modo': {
+        const v = el.dataset['v'];
+        if (!trainer || (v !== 'settimana' && v !== 'scheda')) return;
+        modoSett = v;
+        metti('#settimanaBox', htmlSettimana());
+        $<HTMLElement>('#settimanaBox [data-a="sett-modo"][data-v="' + v + '"]', host)?.focus();
+        return;
+      }
       case 'sett-prec':
       case 'sett-succ': {
         if (!trainer) return;
-        const m = modelloSettimana(s.dominio, s.contesto(), settimana);
-        if (!m) return;
-        const tutte = settimaneConSedute(s.dominio);
-        const nuova = tutte[m.indice + (azione === 'sett-prec' ? -1 : 1)];
-        if (!nuova) return;
-        settimana = nuova;
+        const passo = azione === 'sett-prec' ? -1 : 1;
+        if (modoSett === 'scheda') {
+          const m = modelloScheda(s.dominio, s.contesto(), schedaScelta);
+          const nuova = m ? schedeConSedute(s.dominio)[m.indice + passo] : undefined;
+          if (nuova === undefined) return;
+          schedaScelta = nuova;
+        } else {
+          const m = modelloSettimana(s.dominio, s.contesto(), settimana);
+          const nuova = m ? settimaneConSedute(s.dominio)[m.indice + passo] : undefined;
+          if (!nuova) return;
+          settimana = nuova;
+        }
         metti('#settimanaBox', htmlSettimana());
         // il fuoco resta sulla freccia premuta; se è finita in fondo (disabilitata) passa all'altra
         const f = $<HTMLButtonElement>('#settimanaBox [data-a="' + azione + '"]', host);
