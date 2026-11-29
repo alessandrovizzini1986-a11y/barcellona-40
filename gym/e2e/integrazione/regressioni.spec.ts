@@ -21,6 +21,7 @@ test.describe('giro 1', () => {
         esercizi: { 'distensioni-manubri': [S(12, 8), S(12, 8)], 'push-up-sbarra': [S(null, 10)] } })] }));
     await page.clock.install({ time: new Date(ORA) });
     await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);   // niente velo del tour sopra
+    await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.novitaTrainer);
     await page.goto('trainer.html#k=' + CHIAVE_PROVA);
     await page.waitForURL(/index\.html\?trainer/);
     await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

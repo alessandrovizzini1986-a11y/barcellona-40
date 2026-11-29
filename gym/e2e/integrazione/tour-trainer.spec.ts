@@ -1,8 +1,10 @@
 /* Spotlight Tour lato trainer (D-T3…D-T6, D-T8, D-T9; SPEC-TOUR §3.2, §4.2, §6.2; CRITICA G1, G3, M2d, M6). Su
    trainer.html#k= e su index.html?trainer(=report)#k= con l'archivio sintetico servito: parte da solo una volta, 900 ms
-   dopo il primo caricamento, anche con la chiave errata; cinque passi su Storico e Report, ognuno col buco esatto sul
+   dopo il primo caricamento, anche con la chiave errata; sei passi su Storico e Report (il 4° è la novità «Settimana per
+   esercizio», chiesta da Stefano), ognuno col buco esatto sul
    bersaglio vero e la card dentro la zona utile; Avanti, Indietro, cambio di tab, «Chiudi Tour», Salta, Esc, frecce;
-   l'unica scrittura della vista trainer è tour_trainer_v2_done = '1', solo alla chiusura, e IndexedDB resta vuoto (D-T3);
+   le uniche scritture della vista trainer sono tour_trainer_v2_done e tour_trainer_novita_settimana_done = '1', solo alla
+   chiusura, e IndexedDB resta vuoto (D-T3); chi aveva già visto il tour riceve una volta il solo passo della novità;
    dopo un reload non riparte, il «?» (visibile, D-T5) lo riapre; un tocco nel buco non fa partire nulla; un hashchange a
    tour aperto rifà il passo coi dati (M6); testi in 3 righe a 360 px e buco anche in orizzontale. serviArchivio sempre
    attivo (C-11); orologio prima di goto; dati sintetici. Gli E2E non importano src/app: i testi sono copiati qui. */
@@ -25,6 +27,9 @@ const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: strin
   ['view-history', '#glance .ghero', 'Colpo d\'occhio e stalli',
     'L\'anello è la % di serie a target dell\'ultima seduta. Scorri: esito e RIR per esercizio, sedute per settimana, stallo e fatica.',
     'Qui conti le sedute degli ultimi 7 giorni e il totale. Con la prima seduta pubblicata compare l\'ultima a colpo d\'occhio.'],
+  ['view-history', '[data-testid="settimana"] .swnav', 'Novità, su tua richiesta',
+    'Come hai chiesto: una riga per esercizio con serie, max e 1RM, confronto e volume, note di Ale. ‹ › cambia settimana.',
+    'Come hai chiesto: con le sedute pubblicate qui vedi una riga per esercizio, settimana per settimana.'],
   ['view-history', '#mappaMuscoli .mfig', 'Muscoli e progressione',
     'Serie a settimana per muscolo, 7 giorni o media 4 settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',
     'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7 giorni o media 4 settimane.'],
@@ -52,7 +57,11 @@ async function apri(page: Page, url: string): Promise<void> {
 
 const tut = (page: Page) => page.locator('#tutHost .tut');
 const avanti = (page: Page) => tut(page).locator('[data-a="tut-avanti"]');
-const voci = (page: Page): Promise<[string, string][]> => page.evaluate(() => Object.entries(localStorage) as [string, string][]);
+const voci = (page: Page): Promise<[string, string][]> =>
+  page.evaluate(() => (Object.entries(localStorage) as [string, string][]).sort((a, b) => a[0].localeCompare(b[0])));
+/** Chiusura del tour intero: le due chiavi del trainer, in ordine alfabetico. */
+const FINE: [string, string][] = [[CHIAVI_LS.novitaTrainer, '1'], [CHIAVI_LS.tourTrainer, '1']];
+const N = PASSI.length;
 
 test.beforeEach(async ({ context, page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -62,8 +71,8 @@ test.beforeEach(async ({ context, page }) => {
 });
 
 /** Fa scorrere l'orologio finto finché la card del passo n è pronta. */
-async function passo(page: Page, n: number): Promise<void> {
-  const atteso = String(n) + ' / 5';
+async function passo(page: Page, n: number, di = N): Promise<void> {
+  const atteso = String(n) + ' / ' + String(di);
   await expect.poll(async () => {
     const t = await page.evaluate(() => (document.querySelector('#tutHost .tut.pronto') ? document.querySelector('#tutHost .tut-n')?.textContent ?? '' : ''));
     if (t !== atteso) await page.clock.runFor(100);
@@ -71,7 +80,8 @@ async function passo(page: Page, n: number): Promise<void> {
   }, { timeout: 10_000 }).toBe(atteso);
 }
 
-/** '' se l'anello è una fetta verticale del bersaglio gonfiato di 8 px (stretto a [6, larghezza − 6]); altrimenti perché no. */
+/** '' se l'anello è una fetta verticale del bersaglio gonfiato di 8 px (stretto a [6, larghezza − 6]); altrimenti perché no.
+ *  Con data-unione il bersaglio è l'unione dei due elementi (come in tour-atleta.spec.ts). */
 function scartoBersaglio(page: Page, sel: string): Promise<string> {
   return page.evaluate((sel) => {
     const r = document.querySelector<HTMLElement>('#tutHost .tut');
@@ -81,9 +91,15 @@ function scartoBersaglio(page: Page, sel: string): Promise<string> {
     const el = document.querySelector(sel);
     if (!an || an.hidden || !el) return 'anello nascosto o bersaglio assente';
     const b = el.getBoundingClientRect(), a = an.getBoundingClientRect(), vw = r.getBoundingClientRect().width;
-    const sx = Math.max(6, b.left - 8), dx = Math.min(vw - 6, b.right + 8);
+    let { top, bottom, left, right } = b;
+    const u = r.dataset['unione'] ? document.querySelector(r.dataset['unione']) : null;
+    if (u) {
+      const q = u.getBoundingClientRect();
+      top = Math.min(top, q.top); bottom = Math.max(bottom, q.bottom); left = Math.min(left, q.left); right = Math.max(right, q.right);
+    }
+    const sx = Math.max(6, left - 8), dx = Math.min(vw - 6, right + 8);
     if (Math.abs(a.left - sx) > 2 || Math.abs(a.right - dx) > 2) return `lati ${String(a.left)}–${String(a.right)}, attesi ${String(sx)}–${String(dx)}`;
-    if (a.top < b.top - 9 || a.bottom > b.bottom + 9) return `anello ${String(a.top)}–${String(a.bottom)} fuori da ${String(b.top)}–${String(b.bottom)}`;
+    if (a.top < top - 9 || a.bottom > bottom + 9) return `anello ${String(a.top)}–${String(a.bottom)} fuori da ${String(top)}–${String(bottom)}`;
     if (a.height < 24) return 'anello alto ' + String(a.height);
     return '';
   }, sel);
@@ -125,7 +141,7 @@ async function fermo(page: Page): Promise<void> {
   expect(new Set(y).size, 'scrollY ' + y.join(',')).toBe(1);
 }
 
-test('trainer.html#k=: parte da solo dopo 900 ms; 5 passi con Avanti e Indietro, tab e bersagli giusti; «Chiudi Tour» scrive solo tour_trainer_v2_done (D-T3)', async ({ page }) => {
+test('trainer.html#k=: parte da solo dopo 900 ms; 6 passi con Avanti e Indietro, tab e bersagli giusti; «Chiudi Tour» scrive solo le chiavi del trainer (D-T3)', async ({ page }) => {
   // l'orologio finto scorre anche da solo: l'istante della partenza si misura nella pagina, contro data-ih-avvio
   await page.addInitScript(() => {
     const w = window as unknown as { __avvio: number | null; __tour: number | null };
@@ -157,7 +173,7 @@ test('trainer.html#k=: parte da solo dopo 900 ms; 5 passi con Avanti e Indietro,
     await cardDentro(page, n);
     await fermo(page);
     expect(await voci(page), 'passo ' + String(n)).toEqual([]);   // D-T3: nulla prima della chiusura
-    await expect(avanti(page)).toHaveText(n === 5 ? 'Chiudi Tour' : 'Avanti');
+    await expect(avanti(page)).toHaveText(n === N ? 'Chiudi Tour' : 'Avanti');
   };
   await giro(1);
   await expect(tut(page).locator('[data-a="tut-indietro"]')).toBeDisabled();
@@ -165,14 +181,14 @@ test('trainer.html#k=: parte da solo dopo 900 ms; 5 passi con Avanti e Indietro,
   await giro(2);
   await tut(page).locator('[data-a="tut-indietro"]').click();
   await giro(1);
-  for (let n = 2; n <= 5; n++) { await avanti(page).click(); await giro(n); }
+  for (let n = 2; n <= N; n++) { await avanti(page).click(); await giro(n); }
   await tut(page).locator('[data-a="tut-indietro"]').click();       // dal Report si torna allo Storico
-  await giro(4);
+  await giro(N - 1);
   await avanti(page).click();
-  await giro(5);
+  await giro(N);
   await avanti(page).click();
   await expect(tut(page)).toHaveCount(0);
-  expect(await voci(page)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);
+  expect(await voci(page)).toEqual(FINE);
   expect(await databasi(page)).toEqual([]);
   await expect(page.locator('#view-history')).toHaveClass(/\bon\b/);  // si torna dove si era
   await expect(page.locator('#toasts .toast')).toHaveCount(0);        // niente toast di fine per il trainer
@@ -194,7 +210,7 @@ test('index.html?trainer=report#k=: il passo 1 porta allo Storico, Salta torna a
   await tut(page).locator('[data-a="tut-salta"]').click();
   await expect(tut(page)).toHaveCount(0);
   await expect(page.locator('#view-report')).toHaveClass(/\bon\b/);
-  expect(await voci(page)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);
+  expect(await voci(page)).toEqual(FINE);
   expect(await databasi(page)).toEqual([]);
 });
 
@@ -228,28 +244,29 @@ test('chiave errata: il tour parte lo stesso e spiega l\'errore; testi «senza d
   expect(await voci(page)).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(tut(page)).toHaveCount(0);
-  expect(await voci(page)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);
+  expect(await voci(page)).toEqual(FINE);
   expect(await databasi(page)).toEqual([]);
 });
 
-test('archivio pubblicato ma vuoto: passi 3, 4 e 5 coi testi «senza dati», sempre col buco', async ({ page, context }) => {
+test('archivio pubblicato ma vuoto: passi 3–6 coi testi «senza dati», sempre col buco', async ({ page, context }) => {
   await serviArchivio(context, await bustaDiProva(archivio(false)));
   await apri(page, 'trainer.html#k=' + CHIAVE_PROVA);
   await expect(page.locator('[data-testid="banner-trainer"]')).toContainText('Nessuno storico pubblicato per ora.');
   await page.clock.runFor(1400);
-  const attesi = ['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span', '#histTop .tiles', '#mappaMuscoli .mfig', '#view-report .noprint'];
-  for (let n = 1; n <= 5; n++) {
+  const attesi = ['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span', '#histTop .tiles', '[data-testid="settimana"]',
+    '#mappaMuscoli .mfig', '#view-report .noprint'];
+  for (let n = 1; n <= N; n++) {
     await passo(page, n);
     const [, , titolo, testo, senza] = PASSI[n - 1]!;
     await expect(tut(page).locator('.tut-titolo')).toHaveText(titolo);
     await expect(tut(page).locator('.tut-testo')).toHaveText(senza ?? testo);
     await sulBersaglio(page, attesi[n - 1]!);
     await cardDentro(page, n);
-    if (n < 5) await avanti(page).click();
+    if (n < N) await avanti(page).click();
   }
   await avanti(page).click();
   await expect(tut(page)).toHaveCount(0);
-  expect(await voci(page)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);
+  expect(await voci(page)).toEqual(FINE);
 });
 
 test('D-T5: il «?» si vede in vista trainer (44×44, «Tour guidato») e riapre il tour; dopo un reload non riparte da solo; Esc, frecce, Tab e fuoco', async ({ page }) => {
@@ -264,7 +281,7 @@ test('D-T5: il «?» si vede in vista trainer (44×44, «Tour guidato») e riapr
   await passo(page, 1);
   await tut(page).locator('[data-a="tut-salta"]').click();
   await expect(tut(page)).toHaveCount(0);
-  expect(await voci(page)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);
+  expect(await voci(page)).toEqual(FINE);
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.clock.runFor(2000);
@@ -279,7 +296,7 @@ test('D-T5: il «?» si vede in vista trainer (44×44, «Tour guidato») e riapr
   await passo(page, 3);
   await page.keyboard.press('ArrowLeft');
   await passo(page, 2);
-  await expect(tut(page).locator('.tut-annuncio')).toHaveText('Passo 2 di 5: La chiave è nel link');
+  await expect(tut(page).locator('.tut-annuncio')).toHaveText('Passo 2 di 6: La chiave è nel link');
   for (let k = 0; k < 3; k++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => document.activeElement?.closest('.tut-card') !== null)).toBe(true);
@@ -287,8 +304,32 @@ test('D-T5: il «?» si vede in vista trainer (44×44, «Tour guidato») e riapr
   await page.keyboard.press('Escape');
   await expect(tut(page)).toHaveCount(0);
   await expect(aiuto).toBeFocused();
-  expect(await voci(page)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);
+  expect(await voci(page)).toEqual(FINE);
   expect(await databasi(page)).toEqual([]);
+});
+
+test('tour già visto: parte una volta il solo passo «Novità», col buco sulla tabella; «Chiudi» scrive la sua chiave e non riparte', async ({ page }) => {
+  await page.addInitScript((k) => { if (!sessionStorage.getItem('giro')) { localStorage.setItem(k, '1'); sessionStorage.setItem('giro', '1'); } },
+    CHIAVI_LS.tourTrainer);
+  await apri(page, 'trainer.html#k=' + CHIAVE_PROVA);
+  await page.clock.runFor(1400);
+  await passo(page, 1, 1);
+  await expect(tut(page)).toHaveAttribute('data-percorso', 'novita-trainer');
+  await expect(tut(page).locator('.tut-titolo')).toHaveText(PASSI[3]![2]);
+  await expect(tut(page).locator('.tut-testo')).toHaveText(PASSI[3]![3]);
+  await sulBersaglio(page, PASSI[3]![1]);
+  await cardDentro(page, 1);
+  await fermo(page);
+  await expect(tut(page).locator('[data-a="tut-indietro"]')).toBeDisabled();
+  await expect(avanti(page)).toHaveText('Chiudi');
+  await avanti(page).click();
+  await expect(tut(page)).toHaveCount(0);
+  expect(await voci(page)).toEqual(FINE);
+  expect(await databasi(page)).toEqual([]);
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
+  await page.clock.runFor(2000);
+  await expect(tut(page)).toHaveCount(0);
 });
 
 test('D-T8: un tocco nel buco non fa partire nulla (con la chiave errata, «Riprova» sotto il buco non ricarica)', async ({ page }) => {
@@ -311,7 +352,7 @@ test('D-T8: un tocco nel buco non fa partire nulla (con la chiave errata, «Ripr
   await page.clock.runFor(1000);
   expect(prima).toBeGreaterThan(0);
   expect(richieste).toBe(prima);
-  await expect(tut(page).locator('.tut-n')).toHaveText('2 / 5');
+  await expect(tut(page).locator('.tut-n')).toHaveText('2 / 6');
   expect(await voci(page)).toEqual([]);
   // controprova: a tour chiuso lo stesso tocco su «Riprova» ricarica davvero
   await page.keyboard.press('Escape');
@@ -341,7 +382,7 @@ test.describe('a 360×640', () => {
   test('D-T6: testi in 3 righe al massimo, titoli in una, «Chiudi Tour» non va a capo; bottoni da 44 px; card dentro la zona', async ({ page }) => {
     await apri(page, 'trainer.html#k=' + CHIAVE_PROVA);
     await page.clock.runFor(1400);
-    for (let n = 1; n <= 5; n++) {
+    for (let n = 1; n <= N; n++) {
       await passo(page, n);
       const m = await page.evaluate(() => {
         const righe = (sel: string): number => {
@@ -360,7 +401,7 @@ test.describe('a 360×640', () => {
       await sulBersaglio(page, PASSI[n - 1]![1]);
       await cardDentro(page, n);
       await fermo(page);
-      if (n < 5) await avanti(page).click();
+      if (n < N) await avanti(page).click();
     }
     await expect(avanti(page)).toHaveText('Chiudi Tour');
   });

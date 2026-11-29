@@ -24,7 +24,7 @@ export interface Passo {
   readonly testoSenzaDati?: string;
 }
 export interface Percorso {
-  readonly id: 'atleta' | 'trainer';
+  readonly id: 'atleta' | 'trainer' | 'novita-trainer';
   readonly passi: readonly Passo[];
   /** Etichetta di [data-a=tut-avanti] all'ultimo passo. */
   readonly ultimo: string;
@@ -70,12 +70,22 @@ export const PERCORSO_ATLETA: Percorso = {
   ],
 };
 
-/** Vista trainer (D-T3…D-T6): 5 passi su Storico e Report, ultimo bottone «Chiudi Tour», solo la sua chiave; alla chiusura
+/** Novità chiesta da Stefano il 29/11/2026: la tabella «Settimana per esercizio» in cima allo Storico (settimana.ts).
+ *  È il passo 4 del tour del trainer e, da solo, il percorso PERCORSO_NOVITA_TRAINER per chi il tour l'aveva già visto. */
+const PASSO_NOVITA_SETTIMANA: Passo = {
+  v: 'storico', icona: '🆕', titolo: 'Novità, su tua richiesta',
+  bersagli: [{ sel: '[data-testid="settimana"] .swnav', unione: '[data-testid="settimana"] .swgiorno' },
+    { sel: '[data-testid="settimana"]', cima: true }],
+  testo: 'Come hai chiesto: una riga per esercizio con serie, max e 1RM, confronto e volume, note di Ale. ‹ › cambia settimana.',
+  testoSenzaDati: 'Come hai chiesto: con le sedute pubblicate qui vedi una riga per esercizio, settimana per settimana.',
+};
+
+/** Vista trainer (D-T3…D-T6): 6 passi (il 4° è la novità «Settimana per esercizio») su Storico e Report, ultimo bottone «Chiudi Tour», solo la sua chiave; alla chiusura
  *  si torna dove si era (Storico, o Report con ?trainer=report). I testi «senza dati» valgono a zero sedute pubblicate e
  *  in errore (chiave mancante o errata, niente di pubblicato), quando l'archivio è vuoto (CRITICA M2d per il passo 5; il
  *  passo 1 non promette allenamenti che il buco, col riquadro dell'errore, non mostra). */
 export const PERCORSO_TRAINER: Percorso = {
-  id: 'trainer', ultimo: 'Chiudi Tour', chiaviFine: [CHIAVI_LS.tourTrainer], vistaFine: null, toastFine: false,
+  id: 'trainer', ultimo: 'Chiudi Tour', chiaviFine: [CHIAVI_LS.tourTrainer, CHIAVI_LS.novitaTrainer], vistaFine: null, toastFine: false,
   passi: [
     { v: 'storico', icona: '🧑‍🏫', titolo: 'Vista trainer: sola lettura',
       bersagli: [{ sel: '[data-testid="banner-trainer"]' }, { sel: '#tbanner' }],
@@ -88,6 +98,7 @@ export const PERCORSO_TRAINER: Percorso = {
       bersagli: [{ sel: '#glance .ghero' }, { sel: '#histTop .tiles' }],
       testo: 'L\'anello è la % di serie a target dell\'ultima seduta. Scorri: esito e RIR per esercizio, sedute per settimana, stallo e fatica.',
       testoSenzaDati: 'Qui conti le sedute degli ultimi 7\u00a0giorni e il totale. Con la prima seduta pubblicata compare l\'ultima a colpo d\'occhio.' },
+    PASSO_NOVITA_SETTIMANA,
     { v: 'storico', icona: '💪', titolo: 'Muscoli e progressione',
       bersagli: [{ sel: '#mappaMuscoli .mfig' }, { sel: '#mappaMuscoli' }],
       testo: 'Serie a settimana per muscolo, 7\u00a0giorni o media 4\u00a0settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',
@@ -97,4 +108,10 @@ export const PERCORSO_TRAINER: Percorso = {
       testo: 'Qui leggi la scheda: target contro eseguito, settimana per settimana. Scegli periodo o allenamento, poi «Salva PDF».',
       testoSenzaDati: 'Con le sedute pubblicate qui leggi target contro eseguito. Scegli periodo o singolo allenamento, poi «Salva PDF».' },
   ],
+};
+
+/** Solo il passo della novità: parte da solo una volta per chi aveva già visto il tour del trainer (trainer.ts). */
+export const PERCORSO_NOVITA_TRAINER: Percorso = {
+  id: 'novita-trainer', ultimo: 'Chiudi', chiaviFine: [CHIAVI_LS.novitaTrainer], vistaFine: null, toastFine: false,
+  passi: [PASSO_NOVITA_SETTIMANA],
 };

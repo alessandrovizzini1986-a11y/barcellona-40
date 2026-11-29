@@ -8,6 +8,7 @@ export const CHIAVI_LS = {
   schermo: 'gym_schermo_v1',            // 2.0: modalità schermo acceso (bp-2 §7.1)
   tourAtleta: 'tour_athlete_v2_done',   // 2.0: Spotlight Tour atleta visto (D-T2)
   tourTrainer: 'tour_trainer_v2_done',  // 2.0: tour del trainer visto; l'unica scrittura locale della vista trainer (D-T3)
+  novitaTrainer: 'tour_trainer_novita_settimana_done',  // 2.0: passo «Novità» (Settimana per esercizio) visto; flag come D-T3
 } as const;
 
 /** IndexedDB (bp-1 §8.1): nome unico perché l'origine *.github.io è condivisa con altre app. */

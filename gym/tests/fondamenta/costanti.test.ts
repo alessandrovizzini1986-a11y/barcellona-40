@@ -85,6 +85,7 @@ describe('fotografia completa (INV-251): un valore cambiato deve essere una scel
       dati: 'gym_v1', bak: 'gym_v1_bak', timer: 'gym_timer_v1', noAuto: 'gym_noauto', voce: 'gym_voce',
       tutorial: 'gym_tut_v1', bozzaV1: 'palestra_dati_v1', schermo: 'gym_schermo_v1',
       tourAtleta: 'tour_athlete_v2_done', tourTrainer: 'tour_trainer_v2_done',   // D-T2: chiavi dello Spotlight Tour
+      novitaTrainer: 'tour_trainer_novita_settimana_done',                       // passo «Novità» del trainer (29/11)
     });
     expect(IDB).toEqual({
       nome: 'ironhorse_barcellona40', versione: 1, store: { kv: 'kv', snapshot: 'snapshot', legacy: 'legacy' },

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Stato } from '../../src/types.ts';
-import { PERCORSO_ATLETA, PERCORSO_TRAINER } from '../../src/app/tour/percorsi.ts';
+import { PERCORSO_ATLETA, PERCORSO_NOVITA_TRAINER, PERCORSO_TRAINER } from '../../src/app/tour/percorsi.ts';
 import { disegnaBannerTrainer } from '../../src/app/trainer.ts';
 import { creaServizi } from '../../src/app/servizi.ts';
 import { S, seduta, stato } from '../fabbrica/sintetico.ts';
@@ -87,19 +87,19 @@ describe('i selettori del percorso sull\'app disegnata (happy-dom, dati sintetic
 
 describe('PERCORSO_TRAINER', () => {
   const p = PERCORSO_TRAINER;
-  it('5 passi coi titoli di D-T6, ultimo bottone «Chiudi Tour», solo tour_trainer_v2_done (D-T3), niente vista di fine', () => {
+  it('6 passi coi titoli di D-T6 e la novità al 4°, ultimo bottone «Chiudi Tour», solo le due chiavi del trainer (D-T3), niente vista di fine', () => {
     expect(p.id).toBe('trainer');
     expect(p.passi.map((x) => x.titolo)).toEqual(['Vista trainer: sola lettura', 'La chiave è nel link',
-      'Colpo d\'occhio e stalli', 'Muscoli e progressione', 'Report e PDF']);
+      'Colpo d\'occhio e stalli', 'Novità, su tua richiesta', 'Muscoli e progressione', 'Report e PDF']);
     expect(p.ultimo).toBe('Chiudi Tour');
-    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done']);
+    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done', 'tour_trainer_novita_settimana_done']);
     expect(p.vistaFine).toBeNull();
     expect(p.toastFine).toBe(false);
   });
 
-  it('solo Storico e Report (la Scheda non c\'è in vista trainer); «senza dati» nei passi 1, 3, 4 e 5 (CRITICA M2d, D-T6)', () => {
-    expect(p.passi.map((x) => x.v)).toEqual(['storico', 'storico', 'storico', 'storico', 'report']);
-    expect(p.passi.map((x) => x.testoSenzaDati !== undefined)).toEqual([true, false, true, true, true]);
+  it('solo Storico e Report (la Scheda non c\'è in vista trainer); «senza dati» in tutti i passi tranne il 2 (CRITICA M2d, D-T6)', () => {
+    expect(p.passi.map((x) => x.v)).toEqual(['storico', 'storico', 'storico', 'storico', 'storico', 'report']);
+    expect(p.passi.map((x) => x.testoSenzaDati !== undefined)).toEqual([true, false, true, true, true, true]);
     for (const x of p.passi) {
       expect(x.bersagli.length, x.titolo).toBeGreaterThan(0);
       expect(x.icona, x.titolo).not.toBe('');
@@ -114,6 +114,17 @@ describe('PERCORSO_TRAINER', () => {
     expect(tutti).toContain('«?»');
     expect(tutti).toContain('«Salva PDF»');
     expect(tutti).not.toMatch(/MEV|MAV|MRV|RIR medio/);                   // D-24: mai in vista trainer
+  });
+});
+
+describe('PERCORSO_NOVITA_TRAINER', () => {
+  it('il solo passo della novità, ultimo bottone «Chiudi», scrive solo la sua chiave; lo stesso passo del tour intero', () => {
+    const p = PERCORSO_NOVITA_TRAINER;
+    expect(p.id).toBe('novita-trainer');
+    expect(p.passi).toEqual([PERCORSO_TRAINER.passi[3]]);
+    expect([p.ultimo, p.vistaFine, p.toastFine]).toEqual(['Chiudi', null, false]);
+    expect(p.chiaviFine).toEqual(['tour_trainer_novita_settimana_done']);
+    expect(p.passi[0]?.testo).toContain('Come hai chiesto');
   });
 });
 
@@ -156,14 +167,14 @@ describe('i selettori del percorso del trainer sulla vista trainer disegnata (ha
 
   it('con dati: il primo bersaglio di ogni passo c\'è (il passo 2 sulla riga «Storico di Alessandro»)', () => {
     trainer(STATO(), 'ok');
-    expect([0, 1, 2, 3, 4].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span',
-      '#glance .ghero', '#mappaMuscoli .mfig', '#view-report .noprint']);
+    expect([0, 1, 2, 3, 4, 5].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span',
+      '#glance .ghero', '[data-testid="settimana"] .swnav', '#mappaMuscoli .mfig', '#view-report .noprint']);
     expect(document.querySelector('#btnHelp')?.classList.contains('noshare')).toBe(true);   // la classe resta (D-T5)
   });
 
   it('in errore (chiave errata, archivio vuoto): il passo 2 sul riquadro d\'errore, il 3 sulle tessere', () => {
     trainer(stato([]), 'errore');
-    expect([0, 1, 2, 3, 4].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="errore-trainer"]',
-      '#histTop .tiles', '#mappaMuscoli .mfig', '#view-report .noprint']);
+    expect([0, 1, 2, 3, 4, 5].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="errore-trainer"]',
+      '#histTop .tiles', '[data-testid="settimana"]', '#mappaMuscoli .mfig', '#view-report .noprint']);
   });
 });

@@ -35,6 +35,7 @@ test.beforeEach(async ({ context, page }) => {
   await page.clock.install({ time: new Date(ORA) });
   // tour del trainer già visto (D-T4): senza, il suo velo prenderebbe il tocco sulla riga della mappa
   await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);
+  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.novitaTrainer);
 });
 
 test('INV-190: tutte le sedute aperte, coi corpi che arrivano a blocchi dalla più recente (§4.6)', async ({ page }) => {

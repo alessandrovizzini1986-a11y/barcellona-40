@@ -30,6 +30,7 @@ test.beforeEach(async ({ context, page }) => {
   await serviArchivio(context, await bustaDiProva(archivio()));
   await page.clock.install({ time: new Date(ORA) });
   await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);
+  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.novitaTrainer);
 });
 
 test('ultima settimana, righe per esercizio con serie, RIR, 1RM, confronto, volume e la nota sotto il giorno', async ({ page }) => {

@@ -127,6 +127,7 @@ test('bp-3 §12, §11: vista trainer senza violazioni gravi', async ({ page, con
     sessioni: (dati() as { sessioni: object[] }).sessioni }));
   await page.clock.install({ time: new Date(ORA) });
   await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);   // tour già visto: niente velo
+  await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.novitaTrainer);
   await page.goto('trainer.html#k=' + CHIAVE_PROVA);
   await page.waitForURL(/index\.html\?trainer/);
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
@@ -138,7 +139,7 @@ test('bp-3 §12, §11: vista trainer senza violazioni gravi', async ({ page, con
   expect(problemi).toEqual([]);
 });
 
-test('D-T9: Spotlight Tour aperto (trainer), passi 1 e 5: niente violazioni gravi di axe, tocchi da 44 px', async ({ page, context }) => {
+test('D-T9: Spotlight Tour aperto (trainer), passi 1, 4 (novità) e 6: niente violazioni gravi di axe, tocchi da 44 px', async ({ page, context }) => {
   await serviArchivio(context, await bustaDiProva({ formato: 'ironhorse-archivio', v: 4, aggiornato: '2026-11-15T19:00:00.000Z', luoghi: [],
     sessioni: (dati() as { sessioni: object[] }).sessioni }));
   await page.clock.install({ time: new Date(ORA) });
@@ -147,14 +148,14 @@ test('D-T9: Spotlight Tour aperto (trainer), passi 1 e 5: niente violazioni grav
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.clock.runFor(1400);
   const problemi: string[] = [];
-  for (let n = 1; n <= 5; n++) {
+  for (let n = 1; n <= 6; n++) {
     await expect.poll(async () => {
       const t = await page.evaluate(() => (document.querySelector('#tutHost .tut.pronto') ? document.querySelector('#tutHost .tut-n')?.textContent ?? '' : ''));
-      if (t !== String(n) + ' / 5') await page.clock.runFor(100);
+      if (t !== String(n) + ' / 6') await page.clock.runFor(100);
       return t;
-    }, { timeout: 10_000 }).toBe(String(n) + ' / 5');
-    if (n === 1 || n === 5) problemi.push(...await gravi(page, 'Tour trainer · passo ' + String(n)), ...await piccoli(page, 'Tour trainer · passo ' + String(n)));
-    if (n < 5) await page.locator('#tutHost [data-a="tut-avanti"]').click();
+    }, { timeout: 10_000 }).toBe(String(n) + ' / 6');
+    if (n === 1 || n === 4 || n === 6) problemi.push(...await gravi(page, 'Tour trainer · passo ' + String(n)), ...await piccoli(page, 'Tour trainer · passo ' + String(n)));
+    if (n < 6) await page.locator('#tutHost [data-a="tut-avanti"]').click();
   }
   expect(problemi).toEqual([]);
 });

@@ -91,10 +91,11 @@ test('smoke: vista trainer da trainer.html#k=, sola lettura', async ({ page, con
   await expect(page.locator('#btnHelp')).toBeVisible();
   for (const el of await page.locator('.noshare:not(#btnHelp)').all()) await expect(el).toBeHidden();
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
-  // D-T3: l'unica scrittura locale della vista trainer è tour_trainer_v2_done = '1', e solo alla chiusura del tour
+  // D-T3: le uniche scritture locali della vista trainer sono le due chiavi del tour = '1', e solo alla sua chiusura
   await expect(page.locator('#tutHost .tut.pronto')).toBeVisible({ timeout: 10_000 });
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#tutHost .tut')).toHaveCount(0);
-  expect(await page.evaluate(() => Object.entries(localStorage))).toEqual([['tour_trainer_v2_done', '1']]);
+  expect(await page.evaluate(() => Object.entries(localStorage).sort((a, b) => a[0].localeCompare(b[0]))))
+    .toEqual([['tour_trainer_novita_settimana_done', '1'], ['tour_trainer_v2_done', '1']]);
 });

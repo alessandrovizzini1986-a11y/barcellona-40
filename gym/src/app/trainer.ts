@@ -1,7 +1,8 @@
 /* Vista trainer (contratto §3.14, §4.5; INV-187…192, C-23, C-32, C-33): `?trainer`, `?trainer=report`,
    `trainer.html#k=…`. L'archivio pubblicato si scarica e si decifra (P06, nessun IndexedDB, nessun localStorage) e si
    apre un Archivio in sola lettura: mai dati locali, nemmeno in errore (INV-192). L'unica eccezione è il flag
-   d'interfaccia tour_trainer_v2_done, scritto a '1' solo alla chiusura dello Spotlight Tour del trainer (D-T3).
+   d'interfaccia tour_trainer_v2_done, scritto a '1' solo alla chiusura dello Spotlight Tour del trainer (D-T3), con
+   tour_trainer_novita_settimana_done (passo «Novità» visto, stesso tipo di flag).
    Viste Storico e Report sole; banner in #tbanner (INV-189) o l'errore con «Riprova»; banner d'aggiornamento montato
    anche qui (C-23); hashchange ricarica i dati sul posto, senza location.reload() (C-33, D-53). Diagnostica solo in
    memoria. */
@@ -20,7 +21,7 @@ import { testo } from '../ui/testi.ts';
 import { VERSIONE_APP, creaServizi, perId } from './servizi.ts';
 import { creaTour } from './tour/motore.ts';
 import { tourDaVedere } from './tour/partenza.ts';
-import { PERCORSO_TRAINER } from './tour/percorsi.ts';
+import { PERCORSO_NOVITA_TRAINER, PERCORSO_TRAINER } from './tour/percorsi.ts';
 
 /** INV-189: «… aggiornato al 20 novembre 2026 alle 20:00» (r.3481–3482). */
 function quando(aggiornato: string): string {
@@ -102,10 +103,14 @@ export async function avviaTrainer(vista: 'storico' | 'report'): Promise<void> {
   s.router.avvia(s.viste, vista);
   const testata = doc.getElementById('testata');
   if (testata) delega(testata, 'click', (a) => { if (a === 'aiuto') tour.apri(PERCORSO_TRAINER, 'aiuto'); });
-  // D-T4: una volta, dopo il primo caricamento (anche in errore: il passo 2 spiega l'errore); mai su hashchange o Riprova
-  if (tourDaVedere(storage, CHIAVI_LS.tourTrainer)) {
+  // D-T4: una volta, dopo il primo caricamento (anche in errore: il passo 2 spiega l'errore); mai su hashchange o Riprova.
+  // Chi il tour l'aveva già visto riceve una volta sola il passo della novità «Settimana per esercizio».
+  const daAprire = (): typeof PERCORSO_TRAINER | null => tourDaVedere(storage, CHIAVI_LS.tourTrainer) ? PERCORSO_TRAINER
+    : tourDaVedere(storage, CHIAVI_LS.novitaTrainer) ? PERCORSO_NOVITA_TRAINER : null;
+  if (daAprire()) {
     win.setTimeout(() => {
-      if (tourDaVedere(storage, CHIAVI_LS.tourTrainer) && doc.visibilityState === 'visible') tour.apri(PERCORSO_TRAINER, 'auto');
+      const p = daAprire();
+      if (p && doc.visibilityState === 'visible') tour.apri(p, 'auto');
     }, COSTANTI.tutorial.avvioMs);
   }
   s.contestoVivo.avvia();
