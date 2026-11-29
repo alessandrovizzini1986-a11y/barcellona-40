@@ -28,11 +28,11 @@ const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: strin
   ['view-workout', '', 'Focus Bar e schermo acceso',
     'In recupero la barra in basso conta il tempo: −15, +15, ✕ e prossima serie. ☀\u00a0Schermo decide se resta acceso (se il telefono può).'],
   ['view-workout', APERTA + ' .serie.next .sotto', 'Live PR e la volta scorsa',
-    '«prima\u00a0…» è la volta scorsa. Se batti un record compare ★\u00a0NEW\u00a0PR, anche sull\'1RM stimato; il record di carico, spuntato, fa festa.'],
+    '«prima\u00a0…» è la volta scorsa. Batti un record: ★\u00a0NEW\u00a0PR, anche sull\'1RM stimato. Il record di carico spuntato fa festa.'],
   ['view-history', '#mappaMuscoli .mfig', 'Storico e mappa dei muscoli',
-    'La sagoma si colora con le serie a settimana: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.'],
+    'Serie a settimana sulla sagoma: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.'],
   ['view-history', '#datiHost .dati-card', 'Backup blindato e Briefing AI',
-    'Backup cifrato AES-256 e 5\u00a0copie di sicurezza automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.'],
+    'Backup cifrato AES-256 e 5\u00a0copie automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.'],
 ];
 
 const dati = (): object => stato([

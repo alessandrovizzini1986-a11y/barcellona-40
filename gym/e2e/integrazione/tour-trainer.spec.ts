@@ -29,7 +29,7 @@ const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: strin
     'Serie a settimana per muscolo, 7 giorni o media 4 settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',
     'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7 giorni o media 4 settimane.'],
   ['view-report', '#view-report .noprint', 'Report e PDF',
-    'La scheda la leggi qui: target contro eseguito, settimana per settimana. Scegli periodo o singolo allenamento, poi «Salva PDF».',
+    'Qui leggi la scheda: target contro eseguito, settimana per settimana. Scegli periodo o allenamento, poi «Salva PDF».',
     'Con le sedute pubblicate qui leggi target contro eseguito. Scegli periodo o singolo allenamento, poi «Salva PDF».'],
 ];
 

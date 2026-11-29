@@ -60,13 +60,13 @@ export const PERCORSO_ATLETA: Percorso = {
       testo: 'In recupero la barra in basso conta il tempo: −15, +15, ✕ e prossima serie. ☀\u00a0Schermo decide se resta acceso (se il telefono può).' },
     { v: 'allenamento', icona: '🏆', titolo: 'Live PR e la volta scorsa',
       bersagli: [{ sel: APERTA + ' .serie.next .sotto' }, { sel: APERTA + ' .serie .sotto' }],
-      testo: '«prima\u00a0…» è la volta scorsa. Se batti un record compare ★\u00a0NEW\u00a0PR, anche sull\'1RM stimato; il record di carico, spuntato, fa festa.' },
+      testo: '«prima\u00a0…» è la volta scorsa. Batti un record: ★\u00a0NEW\u00a0PR, anche sull\'1RM stimato. Il record di carico spuntato fa festa.' },
     { v: 'storico', icona: '💪', titolo: 'Storico e mappa dei muscoli',
       bersagli: [{ sel: '#mappaMuscoli .mfig' }, { sel: '#mappaMuscoli' }],
-      testo: 'La sagoma si colora con le serie a settimana: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.' },
+      testo: 'Serie a settimana sulla sagoma: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.' },
     { v: 'storico', icona: '🔒', titolo: 'Backup blindato e Briefing AI',
       bersagli: [{ sel: '#datiHost .dati-card', cima: true }, { sel: '#btnExport' }],
-      testo: 'Backup cifrato AES-256 e 5\u00a0copie di sicurezza automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.' },
+      testo: 'Backup cifrato AES-256 e 5\u00a0copie automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.' },
   ],
 };
 
@@ -94,7 +94,7 @@ export const PERCORSO_TRAINER: Percorso = {
       testoSenzaDati: 'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7\u00a0giorni o media 4\u00a0settimane.' },
     { v: 'report', icona: '🖨️', titolo: 'Report e PDF',
       bersagli: [{ sel: '#view-report .noprint' }, { sel: '#btnPrint' }],
-      testo: 'La scheda la leggi qui: target contro eseguito, settimana per settimana. Scegli periodo o singolo allenamento, poi «Salva PDF».',
+      testo: 'Qui leggi la scheda: target contro eseguito, settimana per settimana. Scegli periodo o allenamento, poi «Salva PDF».',
       testoSenzaDati: 'Con le sedute pubblicate qui leggi target contro eseguito. Scegli periodo o singolo allenamento, poi «Salva PDF».' },
   ],
 };
