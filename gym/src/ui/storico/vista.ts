@@ -33,6 +33,7 @@ import { sommariStorico } from './modello.ts';
 import { opzioniGrafico, puntiProgressione, sceltaGrafico, suggerimentoGrafico } from './progressione.ts';
 import { schedaCompilata } from './scheda-compilata.ts';
 import { corpoSeduta, listaSedute, riepilogoTop } from './sedute.ts';
+import { T as TW, modelloSettimana, settimaneConSedute, settimanaHtml, type ChiaveSettimana } from './settimana.ts';
 
 /** bp-3 §9.6: raggio del «tocco vicino», in pixel dello schermo. */
 const RAGGIO_TOCCO_PX = 22;
@@ -43,6 +44,8 @@ const eMuscolo = (m: string | undefined): m is IdMuscolo => MUSCOLI.some((x) => 
 
 function scheletro(trainer: boolean): string {
   return '<div id="tbanner"></div><div id="glance"></div><div id="histTop"></div>' +
+    // «Settimana per esercizio»: solo in vista trainer, subito sotto il colpo d'occhio
+    (trainer ? '<h2 class="sec">' + esc(TW.titolo) + '</h2><div id="settimanaBox"></div>' : '') +
     (trainer ? '' : '<div class="card briefing-card noshare"><button type="button" class="btn grow" data-a="briefing">' + esc(TB.bottone) +
       '</button><p class="muted">' + esc(TB.spiega) + '</p></div>') +
     '<h2 class="sec">' + esc(testo('sezione.gruppi')) + '</h2>' +
@@ -63,6 +66,8 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   let landmarkAperto = false;
   let corpiInCoda = false;
   let graficoInCoda = false;
+  /** La settimana scelta con le frecce (solo memoria); null = l'ultima con sedute. */
+  let settimana: ChiaveSettimana | null = null;
   /** Il contenuto del dettaglio della mappa ultimo scritto, per nodo. */
   const dettagliScritti = new WeakMap<Element, string>();
 
@@ -93,6 +98,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     metti('#landmarkBox', h.landmark);
   };
   const disegnaMappa = (): void => { mettiMappa(htmlMappa()); };
+  const htmlSettimana = (): string => (trainer ? settimanaHtml(modelloSettimana(s.dominio, s.contesto(), settimana)) : '');
 
   const disegnaGraficoScelto = (): void => {
     const p = s.ui.graficoEx ? puntiProgressione(s.dominio, s.ui.graficoEx) : { punti: [], corpo: false };
@@ -156,6 +162,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       // §5.1: prima tutte le stringhe, poi le assegnazioni, così un errore non lascia la vista aggiornata a metà
       const glance = colpoDOcchio(d, ctx);
       const top = riepilogoTop(d, adesso);
+      const sett = htmlSettimana();
       const mappa = htmlMappa();
       const volume = volumeGruppiHtml(d, ctx, adesso);
       const opzioni = opzioniGrafico(es);
@@ -170,6 +177,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       if (!$('#sessList', host)) host.innerHTML = scheletro(trainer);
       metti('#glance', glance);
       metti('#histTop', top);
+      metti('#settimanaBox', sett);
       mettiMappa(mappa);
       metti('#volumeBox', volume);
       const sel = $<HTMLSelectElement>('#chartEx', host);
@@ -250,6 +258,21 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         s.ui.mappa.muscolo = s.ui.mappa.muscolo === m ? null : m;
         disegnaMappa();
         if (riga) $<HTMLElement>('#mappaMuscoli .mriga[data-m="' + m + '"]', host)?.focus();
+        return;
+      }
+      case 'sett-prec':
+      case 'sett-succ': {
+        if (!trainer) return;
+        const m = modelloSettimana(s.dominio, s.contesto(), settimana);
+        if (!m) return;
+        const tutte = settimaneConSedute(s.dominio);
+        const nuova = tutte[m.indice + (azione === 'sett-prec' ? -1 : 1)];
+        if (!nuova) return;
+        settimana = nuova;
+        metti('#settimanaBox', htmlSettimana());
+        // il fuoco resta sulla freccia premuta; se è finita in fondo (disabilitata) passa all'altra
+        const f = $<HTMLButtonElement>('#settimanaBox [data-a="' + azione + '"]', host);
+        (f && !f.disabled ? f : $<HTMLButtonElement>('#settimanaBox [data-a="' + (azione === 'sett-prec' ? 'sett-succ' : 'sett-prec') + '"]', host))?.focus();
         return;
       }
       case 'briefing':

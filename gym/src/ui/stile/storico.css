@@ -269,3 +269,59 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-med
 @media print{
   #glance,.briefing-card,.dasistemare{display:none!important}
 }
+
+/* ---------------- «Settimana per esercizio» (vista trainer, settimana.ts) ----------------
+   Tabella su schermi larghi; sotto i 640 px ogni riga diventa una card: nome e target in cima, poi le celle in coppie
+   etichetta/valore (data-l). Righe raggruppate per giorno, con la nota di Ale sotto il giorno. Frecce da 44 px. */
+.settimana{padding:12px}
+.swnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.swnavb{min-width:var(--tocco);min-height:var(--tocco);padding:0;font-size:22px;line-height:1}
+.swnavb:disabled{color:var(--testo-off)}
+.swtit{flex:1;min-width:0;text-align:center}
+.swtit b{display:block;font-size:var(--t-corpo);font-weight:var(--p-pieno)}
+.swtit span{display:block;font-size:var(--t-piccolo);color:var(--testo-2);margin-top:2px}
+.swcap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.swscroll{overflow-x:auto}
+.swtab{width:100%;border-collapse:collapse;font-size:var(--t-piccolo)}
+.swtab thead th{text-align:left;font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--testo-3);padding:6px 8px;border-bottom:1px solid var(--linea-2)}
+.swtab td,.swtab tbody th{padding:8px;vertical-align:top;text-align:left;border-top:1px solid var(--linea)}
+.swr th b{display:block;font-size:var(--t-corpo);font-weight:var(--p-forte);color:var(--testo)}
+.swr th small{display:block;color:var(--testo-2);font-weight:var(--p-medio);margin-top:2px}
+.swr.vuota th b{color:var(--testo-2)}
+.swgiorno th{background:var(--e2);font-weight:var(--p-medio);color:var(--testo-2);border-top:1px solid var(--linea-2)}
+.swgn{font-weight:var(--p-nero);color:var(--acc);letter-spacing:.06em;text-transform:uppercase;margin-right:10px}
+.swsd{display:inline-block;margin-right:10px;white-space:nowrap}
+.swnota{margin-top:6px;padding:7px 9px;border-radius:var(--r3);background:color-mix(in srgb,var(--c5) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--c5) 30%,transparent);color:var(--testo);white-space:pre-line}
+.swnota b{color:var(--c5);font-weight:var(--p-forte)}
+.swf{padding:2px 0;line-height:1.55}
+.swf > *{margin-right:6px}
+.swf > :last-child{margin-right:0}
+.swf + .swf{border-top:1px dashed var(--linea);margin-top:3px;padding-top:5px}
+.swd{font-weight:var(--p-forte);color:var(--testo-2);display:inline-block;min-width:52px}
+.swi{font-style:normal;font-weight:var(--p-nero);display:inline-block;width:14px;text-align:center}
+.swf.ok .swi{color:var(--ok)} .swf.up .swi{color:var(--c6)} .swf.down .swi{color:var(--err)}
+.swf.part .swi{color:var(--warn)} .swf.skip .swi,.swf.skip .swv{color:var(--testo-3)}
+.swv{font-weight:var(--p-semi);color:var(--testo);font-variant-numeric:tabular-nums}
+.swf .prbadge,.swf .ptbadge,.swf .rirbadge{margin-left:0}
+.swm{color:var(--testo-3)}
+.swtab td b{white-space:nowrap}
+.swrec{font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.swc{font-weight:var(--p-forte);white-space:nowrap}
+.swc.su{color:var(--ok)} .swc.giu{color:var(--err)} .swc.uguale{color:var(--testo-2)}
+.swtab td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.swtab thead th:first-child{width:27%}
+.swtab thead th:nth-child(2){width:31%}
+.swleg{margin-top:8px;font-size:var(--t-micro)}
+@media (max-width:639px){
+  .swtab thead{display:none}
+  .swtab,.swtab tbody,.swtab tr,.swtab th,.swtab td{display:block;width:auto}
+  .swgiorno th{border-radius:var(--r3);margin-top:10px}
+  .swr{border-top:1px solid var(--linea);padding:6px 0}
+  .swtab td,.swtab tbody .swr th{border-top:0;padding:3px 8px}
+  .swtab td{display:grid;grid-template-columns:76px 1fr;gap:8px}
+  .swtab td::before{content:attr(data-l);font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.08em;
+    text-transform:uppercase;color:var(--testo-3);padding-top:2px}
+  .swtab td:last-child{white-space:normal}
+}
