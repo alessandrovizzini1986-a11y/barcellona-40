@@ -13,6 +13,7 @@ import { secondiRT, testoMSS } from '../../dominio/rt.ts';
 import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
 import { tenta } from '../../errori/diagnostica.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
+import { scorriSottoTestata } from '../scorri.ts';
 import { azioni, spuntaSerie } from './azioni.ts';
 import { ambienteDi, cardEsercizio, listaHtml, type Ambiente } from './card.ts';
 import { creaControlloBlocco, type ControlloBlocco } from './blocco.ts';
@@ -228,7 +229,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
 
   function scorri(el: Element | null | undefined): void {
     if (!el) return;
-    el.scrollIntoView({ behavior: win && riduciMovimento(win) ? 'auto' : 'smooth', block: 'start' });
+    if (win) scorriSottoTestata(el, win);               // sotto la testata sticky, anche quando si compatta
   }
 
   /** Dopo ogni disegno: scelte manuali azzerate al cambio d'esercizio, scorrimento al successivo (INV-074/075). */

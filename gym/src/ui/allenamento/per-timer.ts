@@ -10,8 +10,8 @@ import { bloccoSalvato } from '../../dominio/blocco.ts';
 import { sessioneInCorso } from '../../persistenza/bonifica.ts';
 import { fraseProssima, prossimaSerie, testoProssima } from '../../dominio/prossima.ts';
 import { esitoSpunta } from '../../dominio/spunta.ts';
-import { riduciMovimento } from '../dom.ts';
 import { testo } from '../testi.ts';
+import { scorriSottoTestata } from '../scorri.ts';
 import { applicaEffetti } from './effetti.ts';
 import { disegnaFocus } from './focus.ts';
 import { corrente } from './modello.ts';
@@ -121,7 +121,8 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
           sv.router.invalida('ui');
         }
         const win = doc.defaultView;
-        (card?.closest('.ssgroup') ?? card)?.scrollIntoView({ behavior: win && riduciMovimento(win) ? 'auto' : 'smooth', block: 'start' });
+        const meta = card?.closest('.ssgroup') ?? card;
+        if (meta && win) scorriSottoTestata(meta, win);   // sotto la testata sticky, anche quando si compatta
       }
       const ex = g?.esercizi.find((e) => e.id === p.exId);
       sv.cassetto.apri({ exId: p.exId, i: p.idx, campo: ex && (ex.corpo || ex.tipo === 'tempo') ? 'reps' : 'kg' });

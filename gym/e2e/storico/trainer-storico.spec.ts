@@ -132,3 +132,63 @@ test('colpo d\'occhio cliccabile: la tessera porta alle serie dell\'esercizio, l
   await expect(seduta).toHaveAttribute('open', '');
   await expect(seduta).toBeInViewport();
 });
+
+/** Distanza fra la cima di un elemento e il fondo della testata sticky (negativa = coperto). */
+const sottoTestata = (page: Page, sel: string, nome: string): Promise<number> => page.evaluate(([s, n]) => {
+  const el = [...document.querySelectorAll(s)].find((x) => x.querySelector('.sch b')?.textContent === n);
+  const t = document.getElementById('testata')?.getBoundingClientRect().bottom ?? 0;
+  return el ? el.getBoundingClientRect().top - t : -999;
+}, [sel, nome] as const);
+
+for (const [w, h] of [[390, 844], [360, 640]] as const) {
+  test(`a ${String(w)}×${String(h)}: ogni tessera atterra col titolo dell'esercizio appena sotto la testata (richiesta del 01/12)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await apri(page);
+    await apriPaginaStorico(page, 'seduta');
+    const nomi = await page.locator('#glance .gt b').allInnerTexts();
+    expect(nomi.length).toBeGreaterThan(0);
+    for (const nome of nomi) {
+      await page.locator('#glance .gt', { hasText: nome }).click();
+      // appena sotto la testata; se la pagina finisce prima, scorsa fino in fondo con l'esercizio comunque scoperto
+      await expect.poll(async () => {
+        const d = await sottoTestata(page, '#sessList details.sess[open] .sc', nome);
+        const inFondo = await page.evaluate(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2);
+        return d >= 4 && (d <= 24 || inFondo);
+      }, { timeout: 5000 }).toBe(true);
+      await apriPaginaStorico(page, 'seduta');
+    }
+  });
+}
+
+test('bottone «↑»: compare dopo aver scorso, sta sopra la nav e riporta in cima; nascosto in cima', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await apri(page);
+  await apriPaginaStorico(page, 'sedute');
+  const su = page.locator('#btnSu');
+  await expect(su).toBeHidden();
+  for (const d of await page.locator('#sessList details.sess summary').all()) await d.click();
+  await page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); });
+  await expect(su).toBeVisible();
+  await expect(su).toHaveAttribute('aria-label', 'Torna su');
+  const b = await su.boundingBox(), nav = await page.locator('nav.tabs').boundingBox();
+  expect(b && nav && b.y + b.height <= nav.y && b.width >= 44 && b.height >= 44).toBe(true);
+  await su.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(su).toBeHidden();
+});
+
+test('cronologia: tessera → «Sedute», indietro torna a «Ultima seduta»; da lì «‹ Storico» salta al riepilogo; #k= resta', async ({ page }) => {
+  await apri(page);
+  await apriPaginaStorico(page, 'seduta');
+  await page.locator('#glance .gt').first().click();
+  await expect(page.locator('#spagTitolo')).toHaveText('Sedute');
+  await page.goBack();
+  await expect(page.locator('#spagTitolo')).toHaveText('Ultima seduta');
+  await expect(sezioneStorico(page, 'seduta')).toBeVisible();
+  await page.locator('#glance .gt').first().click();
+  await expect(page.locator('#spagTitolo')).toHaveText('Sedute');
+  await page.locator('[data-a="pag-indietro"]').click();
+  await expect(page.locator('#storicoHub')).toBeVisible();
+  await expect(page.locator('#storicoPag')).toBeHidden();
+  expect(new URL(page.url()).hash).toBe('#k=' + CHIAVE_PROVA);
+});

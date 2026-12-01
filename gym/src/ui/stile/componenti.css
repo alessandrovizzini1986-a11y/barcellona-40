@@ -332,3 +332,13 @@ body.focus-aperto #toasts{z-index:calc(var(--z-focus) + 3)}
    setTimeout scaduto le toglie. Specificità più alta della regola di base.css. ---------------- */
 body.pausa #cavallata,body.pausa #cavallata *,body.pausa #party,body.pausa #party *,body.pausa #party::before,
 body.pausa .medal,body.pausa .medal *{animation-play-state:running!important}
+
+/* bottone «↑» per tornare in cima (ui/scorri.ts): fisso a destra, sopra la nav o la Focus Bar (bottom lo calcola il JS),
+   48 px tondo, compare oltre una schermata e mezza di scorrimento */
+.btn-su{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px);
+  z-index:var(--z-nav);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;font-size:22px;
+  font-weight:var(--p-nero);color:var(--acc);background:var(--e3);border:1px solid var(--bordo-attivo-ui);box-shadow:var(--ombra-l3);
+  cursor:pointer;transition:transform var(--dur-tocco) var(--ease)}
+.btn-su:active{transform:scale(var(--premuto))}
+.btn-su[hidden]{display:none}
+@media print{.btn-su{display:none}}

@@ -21,9 +21,10 @@ import { chiuseConSerie } from '../../dominio/metriche.ts';
 import { MAPPA_VERIFICATA, MUSCOLI, serieSettimanali } from '../../dominio/muscoli.ts';
 import { chiudiDimenticata, sessioneInCorso } from '../../persistenza/bonifica.ts';
 import { disegnaGrafico } from '../componenti/grafici.ts';
-import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
+import { $, $$, delega, esc } from '../dom.ts';
 import { fmtData } from '../formato.ts';
 import { testo } from '../testi.ts';
+import { scorriSottoTestata } from '../scorri.ts';
 import { T as TB, apriBriefing } from './briefing-foglio.ts';
 import { colpoDOcchio } from './colpo-occhio.ts';
 import { T as TS, daSistemareHtml, vociDaSistemare } from './da-sistemare.ts';
@@ -158,26 +159,32 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     if (tit) tit.textContent = p ? TITOLI[p] : '';
     if (p === 'progressi') graficoDopo();
   };
+  /** Quante pagine dello Storico sono nella cronologia sopra il riepilogo (0 = riepilogo). */
+  let profondita = 0;
+  /** Apre una pagina: ogni passaggio è un passo della cronologia, così il tasto indietro torna alla pagina di prima
+   *  (dalla tessera della seduta all'elenco e indietro alla seduta); «‹ Storico» salta tutti i passi. */
   const vaiPagina = (p: PaginaStorico): void => {
     if (paginaAperta === p) return;
-    if (paginaAperta === null) tenta('storico.pagina', () => { win?.history.pushState({ ihStorico: p }, ''); });
-    else tenta('storico.pagina', () => { win?.history.replaceState({ ihStorico: p }, ''); });
+    profondita++;
+    tenta('storico.pagina', () => { win?.history.pushState({ ihStorico: p, liv: profondita }, ''); });
     applicaPagina(p);
     win?.scrollTo({ top: 0, behavior: 'auto' });
     $<HTMLElement>('#spagTitolo', host)?.focus({ preventScroll: true });
   };
   const tornaAlRiepilogo = (): void => {
-    const stato: unknown = win?.history.state;
-    if (stato && typeof stato === 'object' && 'ihStorico' in stato) win?.history.back();   // popstate fa il resto
+    if (profondita > 0 && win) win.history.go(-profondita);     // popstate fa il resto
     else applicaPagina(null);
   };
   win?.addEventListener('popstate', (e: PopStateEvent) => {
     const st: unknown = e.state;
-    const p = st && typeof st === 'object' && 'ihStorico' in st ? (st).ihStorico : null;
-    const nuova = PAGINE.includes(p as PaginaStorico) ? p as PaginaStorico : null;
+    const o = st && typeof st === 'object' && 'ihStorico' in st ? st as { ihStorico: unknown; liv?: unknown } : null;
+    const nuova = o && PAGINE.includes(o.ihStorico as PaginaStorico) ? o.ihStorico as PaginaStorico : null;
+    profondita = nuova && typeof o?.liv === 'number' ? o.liv : 0;
     if (nuova === paginaAperta) return;
     applicaPagina(nuova);
+    win?.scrollTo({ top: 0, behavior: 'auto' });
     if (nuova === null) $<HTMLElement>('#storicoHub [data-a="pag"]', host)?.focus({ preventScroll: true });
+    else $<HTMLElement>('#spagTitolo', host)?.focus({ preventScroll: true });
   });
 
   /** Colpo d'occhio cliccabile (richiesta di Stefano del 01/12): l'anello porta alla seduta nell'elenco, una tessera alle
@@ -210,7 +217,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     const sc = nome ? $$('.sc', det).find((x) => x.querySelector('.sch b')?.textContent === nome) ?? null : null;
     const meta: HTMLElement = sc ?? det;
     if (meta.tabIndex < 0) meta.tabIndex = -1;
-    meta.scrollIntoView({ behavior: win && riduciMovimento(win) ? 'auto' : 'smooth', block: 'start' });
+    if (win) scorriSottoTestata(meta, win);             // sotto la testata sticky, anche quando si compatta
     meta.focus({ preventScroll: true });
   };
 
