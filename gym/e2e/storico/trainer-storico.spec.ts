@@ -136,8 +136,11 @@ test('colpo d\'occhio cliccabile: la tessera porta alle serie dell\'esercizio, l
 /** Distanza fra la cima di un elemento e il fondo della testata sticky (negativa = coperto). */
 const sottoTestata = (page: Page, sel: string, nome: string): Promise<number> => page.evaluate(([s, n]) => {
   const el = [...document.querySelectorAll(s)].find((x) => x.querySelector('.sch b')?.textContent === n);
-  const t = document.getElementById('testata')?.getBoundingClientRect().bottom ?? 0;
-  return el ? el.getBoundingClientRect().top - t : -999;
+  // sotto la testata e sotto le barre fisse sotto di lei («‹ Storico»): quello che ci passa sotto non si vede
+  const fisse = [...document.querySelectorAll('.fisso-sotto-testata')].map((x) => x.getBoundingClientRect()).filter((r) => r.height > 0);
+  const t = Math.max(document.getElementById('testata')?.getBoundingClientRect().bottom ?? 0, ...fisse.map((r) => r.bottom));
+  const titolo = el?.querySelector('.sch b') ?? el;
+  return titolo ? titolo.getBoundingClientRect().top - t : -999;
 }, [sel, nome] as const);
 
 for (const [w, h] of [[390, 844], [360, 640]] as const) {
@@ -153,7 +156,7 @@ for (const [w, h] of [[390, 844], [360, 640]] as const) {
       await expect.poll(async () => {
         const d = await sottoTestata(page, '#sessList details.sess[open] .sc', nome);
         const inFondo = await page.evaluate(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2);
-        return d >= 4 && (d <= 24 || inFondo);
+        return d >= 4 && (d <= 40 || inFondo);
       }, { timeout: 5000 }).toBe(true);
       await apriPaginaStorico(page, 'seduta');
     }

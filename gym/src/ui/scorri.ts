@@ -21,16 +21,27 @@ function fondoTestata(doc: Document): number {
   return b;
 }
 
+/** Altezza delle barre che restano fisse subito sotto la testata («‹ Storico» delle pagine dello Storico): anche loro
+ *  coprono ciò che ci passa sotto. */
+function barreSotto(doc: Document): number {
+  let h = 0;
+  for (const el of doc.querySelectorAll('.fisso-sotto-testata')) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 0) h += r.height;
+  }
+  return h;
+}
+
 /** Porta `el` sotto la testata (MARGINE_PX di aria). Restituisce subito; la correzione arriva a scorrimento finito. */
 export function scorriSottoTestata(el: Element, win: Window): void {
   const doc = win.document;
   const liscio = !riduciMovimento(win);
   const y0 = el.getBoundingClientRect().top + win.scrollY;
   // oltre la soglia la testata sarà compatta: si mira già alla sua altezza da compatta
-  const stima = Math.max(0, y0 - testataCompatta - MARGINE_PX);
+  const stima = Math.max(0, y0 - testataCompatta - barreSotto(doc) - MARGINE_PX);
   win.scrollTo({ top: stima, behavior: liscio ? 'smooth' : 'auto' });
   const correggi = (): void => {
-    const d = el.getBoundingClientRect().top - fondoTestata(doc) - MARGINE_PX;
+    const d = el.getBoundingClientRect().top - fondoTestata(doc) - barreSotto(doc) - MARGINE_PX;
     if (Math.abs(d) > 2) win.scrollTo({ top: Math.max(0, win.scrollY + d), behavior: 'auto' });
   };
   if (!liscio) {

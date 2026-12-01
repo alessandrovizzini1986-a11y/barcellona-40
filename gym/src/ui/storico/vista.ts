@@ -51,7 +51,7 @@ const pagina = (p: PaginaStorico, corpo: string): string => '<section class="spa
 
 function scheletro(trainer: boolean): string {
   return '<div id="tbanner"></div><div id="storicoHub"></div>' +
-    '<div id="storicoPag" hidden><div class="spag-testa"><button type="button" class="btn spag-indietro" data-a="pag-indietro">‹ Storico</button>' +
+    '<div id="storicoPag" hidden><div class="spag-testa fisso-sotto-testata"><button type="button" class="btn spag-indietro" data-a="pag-indietro">‹ Storico</button>' +
     '<h2 class="spag-tit" id="spagTitolo" tabindex="-1"></h2></div>' +
     pagina('seduta', '<div id="glance"></div>' +
       (trainer ? '' : '<div class="card briefing-card noshare"><button type="button" class="btn grow" data-a="briefing">' + esc(TB.bottone) +
