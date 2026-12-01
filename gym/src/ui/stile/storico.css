@@ -350,3 +350,9 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-med
   .scheda-intera .swr{border-top:0;padding:0}
   .scheda-intera .swtab td,.scheda-intera .swtab tbody .swr th{border-top:1px solid var(--linea);padding:8px}
 }
+
+/* colpo d'occhio cliccabile: l'anello porta alla seduta, una tessera alle serie dell'esercizio (vista.ts, collegaGlance);
+   la meta resta sotto la testata sticky */
+#glance .ghero[data-a],#glance .gt[data-a]{cursor:pointer;transition:transform var(--dur-tocco) var(--ease)}
+#glance .ghero[data-a]:active,#glance .gt[data-a]:active{transform:scale(var(--premuto))}
+#sessList .sess,#sessList .sc{scroll-margin-top:96px}

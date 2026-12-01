@@ -66,3 +66,19 @@ test('bp-3 §9.3 regola 5: la mappa guarda i 7 giorni fino all\'ultima seduta pu
   await page.locator('#mappaMuscoli .mriga[data-m="pettorali"]').click();
   await expect(page.locator('[data-testid="mappa-dettaglio"]')).toContainText('Pettorali');
 });
+
+test('colpo d\'occhio cliccabile: la tessera porta alle serie dell\'esercizio, l\'anello alla seduta; anche da tastiera', async ({ page }) => {
+  await apri(page);
+  const seduta = page.locator('#sessList details.sess[data-id="2026-11-05-t6"]');
+  const tessera = page.locator('#glance .gt', { hasText: 'Hack squat' });
+  await expect(tessera).toHaveAttribute('role', 'button');
+  await tessera.click();
+  await expect(seduta).toHaveAttribute('open', '');
+  const serie = seduta.locator('.sc', { hasText: 'Hack squat' });
+  await expect(serie).toBeInViewport();
+  await expect(serie).toBeFocused();
+  await page.evaluate(() => { window.scrollTo(0, 0); });
+  await page.locator('#glance .ghero').focus();
+  await page.keyboard.press('Enter');
+  await expect(seduta).toBeInViewport();
+});

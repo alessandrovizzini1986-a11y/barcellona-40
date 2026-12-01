@@ -19,7 +19,7 @@ import { chiuseConSerie } from '../../dominio/metriche.ts';
 import { MAPPA_VERIFICATA, MUSCOLI, serieSettimanali } from '../../dominio/muscoli.ts';
 import { chiudiDimenticata, sessioneInCorso } from '../../persistenza/bonifica.ts';
 import { disegnaGrafico } from '../componenti/grafici.ts';
-import { $, $$, delega, esc } from '../dom.ts';
+import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
 import { fmtData } from '../formato.ts';
 import { testo } from '../testi.ts';
 import { T as TB, apriBriefing } from './briefing-foglio.ts';
@@ -160,6 +160,39 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     pianifica(passo);
   };
 
+  /** Colpo d'occhio cliccabile (richiesta di Stefano del 01/12): l'anello porta alla seduta nell'elenco, una tessera alle
+   *  serie di quell'esercizio. Il markup resta quello della 1.0 (gli oro lo confrontano): ruolo, fuoco e azione si
+   *  aggiungono qui, dopo il disegno. */
+  const collegaGlance = (id: string | null): void => {
+    if (!id) return;
+    const rendi = (el: Element | null, azione: string, nome?: string): void => {
+      if (!(el instanceof HTMLElement)) return;
+      el.dataset['a'] = azione;
+      el.dataset['id'] = id;
+      if (nome !== undefined) el.dataset['nome'] = nome;
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;                                    // il nome accessibile è il testo visibile (WCAG 2.5.3)
+    };
+    rendi($('#glance .ghero', host), 'vai-seduta');
+    for (const gt of $$('#glance .gt', host)) {
+      const nome = gt.querySelector('b')?.textContent ?? '';
+      rendi(gt, 'vai-esercizio', nome);
+    }
+  };
+
+  /** Apre la seduta nell'elenco (disegnando il corpo se manca) e porta lo schermo alla seduta o all'esercizio. */
+  const vaiAllaSeduta = (id: string, nome: string | null): void => {
+    const det = $$<HTMLDetailsElement>('#sessList details.sess', host).find((x) => x.dataset['id'] === id);
+    if (!det) return;
+    if (!det.dataset['disegnata']) disegnaCorpo(det);
+    det.open = true;
+    const sc = nome ? $$('.sc', det).find((x) => x.querySelector('.sch b')?.textContent === nome) ?? null : null;
+    const meta: HTMLElement = sc ?? det;
+    if (meta.tabIndex < 0) meta.tabIndex = -1;
+    meta.scrollIntoView({ behavior: win && riduciMovimento(win) ? 'auto' : 'smooth', block: 'start' });
+    meta.focus({ preventScroll: true });
+  };
+
   const vista: Vista = {
     id: 'storico',
     host,
@@ -185,6 +218,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       });
       if (!$('#sessList', host)) host.innerHTML = scheletro(trainer);
       metti('#glance', glance);
+      collegaGlance(chiuseConSerie(d).pop()?.id ?? null);
       metti('#histTop', top);
       metti('#settimanaBox', sett);
       mettiMappa(mappa);
@@ -298,10 +332,22 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         (f && !f.disabled ? f : $<HTMLButtonElement>('#settimanaBox [data-a="' + (azione === 'sett-prec' ? 'sett-succ' : 'sett-prec') + '"]', host))?.focus();
         return;
       }
+      case 'vai-seduta':
+      case 'vai-esercizio':
+        vaiAllaSeduta(id, azione === 'vai-esercizio' ? el.dataset['nome'] ?? null : null);
+        return;
       case 'briefing':
         if (!trainer) apriBriefing(s, doc.getElementById('sheetHost') ?? doc.body);
         return;
     }
+  });
+
+  // anello e tessere del colpo d'occhio hanno role=button: Invio e spazio come il clic
+  host.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (!(t instanceof HTMLElement) || (e.key !== 'Enter' && e.key !== ' ') || !t.matches('#glance [role="button"][data-a]')) return;
+    e.preventDefault();
+    t.click();
   });
 
   delega(host, 'toggle', (azione, el) => {
