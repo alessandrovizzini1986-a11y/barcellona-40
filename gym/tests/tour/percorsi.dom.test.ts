@@ -92,7 +92,7 @@ describe('PERCORSO_TRAINER', () => {
     expect(p.passi.map((x) => x.titolo)).toEqual(['Vista trainer: sola lettura', 'La chiave è nel link',
       'Colpo d\'occhio e stalli', 'Novità, su tua richiesta', 'Muscoli e progressione', 'Report e PDF']);
     expect(p.ultimo).toBe('Chiudi Tour');
-    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done', 'tour_trainer_novita_scheda_done']);
+    expect(p.chiaviFine).toEqual(['tour_trainer_v2_done', 'tour_trainer_novita_hub_done']);
     expect(p.vistaFine).toBeNull();
     expect(p.toastFine).toBe(false);
   });
@@ -118,13 +118,14 @@ describe('PERCORSO_TRAINER', () => {
 });
 
 describe('PERCORSO_NOVITA_TRAINER', () => {
-  it('il solo passo della novità, ultimo bottone «Chiudi», scrive solo la sua chiave; lo stesso passo del tour intero', () => {
+  it('le due novità (riepilogo, scheda), ultimo bottone «Chiudi», scrive solo la sua chiave; la seconda è il passo 4 del tour', () => {
     const p = PERCORSO_NOVITA_TRAINER;
     expect(p.id).toBe('novita-trainer');
-    expect(p.passi).toEqual([PERCORSO_TRAINER.passi[3]]);
+    expect(p.passi.map((x) => x.titolo)).toEqual(['Storico in riepilogo', 'Novità, su tua richiesta']);
+    expect(p.passi[1]).toEqual(PERCORSO_TRAINER.passi[3]);
     expect([p.ultimo, p.vistaFine, p.toastFine]).toEqual(['Chiudi', null, false]);
-    expect(p.chiaviFine).toEqual(['tour_trainer_novita_scheda_done']);
-    expect(p.passi[0]?.testo).toContain('Come hai chiesto');
+    expect(p.chiaviFine).toEqual(['tour_trainer_novita_hub_done']);
+    expect(p.passi[1]?.testo).toContain('Come hai chiesto');
   });
 });
 
@@ -168,13 +169,13 @@ describe('i selettori del percorso del trainer sulla vista trainer disegnata (ha
   it('con dati: il primo bersaglio di ogni passo c\'è (il passo 2 sulla riga «Storico di Alessandro»)', () => {
     trainer(STATO(), 'ok');
     expect([0, 1, 2, 3, 4, 5].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span',
-      '#glance .ghero', '[data-testid="settimana"] .swnav', '#mappaMuscoli .mfig', '#view-report .noprint']);
+      '#storicoHub [data-p="seduta"]', '#storicoHub [data-p="scheda"]', '#storicoHub [data-p="muscoli"]', '#view-report .noprint']);
     expect(document.querySelector('#btnHelp')?.classList.contains('noshare')).toBe(true);   // la classe resta (D-T5)
   });
 
   it('in errore (chiave errata, archivio vuoto): il passo 2 sul riquadro d\'errore, il 3 sulle tessere', () => {
     trainer(stato([]), 'errore');
     expect([0, 1, 2, 3, 4, 5].map(primo)).toEqual(['[data-testid="banner-trainer"]', '[data-testid="errore-trainer"]',
-      '#histTop .tiles', '[data-testid="settimana"]', '#mappaMuscoli .mfig', '#view-report .noprint']);
+      '#storicoHub [data-p="seduta"]', '#storicoHub [data-p="scheda"]', '#storicoHub [data-p="muscoli"]', '#view-report .noprint']);
   });
 });

@@ -1,19 +1,21 @@
 /* Vista «Storico» (contratto §3.12, §4.3, §4.5, §4.6, §5.3–5.4; inventario §14; bp-3 §9.4–9.6; bp-4 §8.5, §10.4).
-   Dentro #view-history: #tbanner (lo riempie P12), #glance, #histTop, il bottone del briefing (solo proprietario),
-   #gruppiBox (mappa #mappaMuscoli → landmark → barre → radar), #chartEx/#chartBox/#chartHint, «Da sistemare»
-   (#daSistemare, solo proprietario), #sessList, #datiHost (lo riempie P06 tramite P12).
+   Riepilogo e pagine (richiesta del 01/12, «non pagine e pagine»): #tbanner, poi #storicoHub con le card grandi del
+   riepilogo (riepilogo.ts); un tocco apre la pagina di dettaglio in #storicoPag, con «‹ Storico» per tornare (anche il
+   tasto indietro: history.pushState sullo stesso URL, il #k= del trainer non cambia). Le pagine contengono le sezioni
+   di sempre: «seduta» #glance + briefing; «scheda» #settimanaBox; «muscoli» #gruppiBox (mappa #mappaMuscoli → landmark
+   → barre); «progressi» #chartEx/#chartBox/#chartHint; «sedute» #histTop, #daSistemare, #sessList; «dati» #datiHost.
    - Lo scheletro si scrive una volta: #tbanner e #datiHost restano gli stessi nodi fra un disegno e l'altro; ogni
      disegno rifà gli altri contenitori dai modelli puri e poi passa i due host a `est`.
    - Sedute pigre (§4.6): solo i <summary>; il corpo (scheda compilata) al primo toggle aperto, ricordato in
-     ui.sedutaEspansa. In vista trainer tutte aperte (INV-190) e corpi a blocchi di 3 in requestIdleCallback (ripiego
-     setTimeout 16 ms), dalla più recente; niente «Elimina sessione», landmark, briefing né «Da sistemare» (§4.5).
+     ui.sedutaEspansa, anche in vista trainer (dal 01/12 le tendine partono chiuse: prima erano tutte aperte, INV-190);
+     in vista trainer niente «Elimina sessione», landmark, briefing, «Da sistemare» né card dei dati (§4.5).
    - disegna() SOLO legge (C-30) e calcola tutte le stringhe prima di assegnarle (§5.1); il grafico per esercizio arriva
      in un requestAnimationFrame successivo (bp-4 §6.2 regola 5). Il dettaglio della mappa (aria-live) resta lo stesso
      nodo fra un disegno e l'altro (bp-3 §9.6).
    - Le azioni che scrivono (elimina-seduta, chiudi-dimenticata, scarta-bozza) passano da s.esegui (C-03); mappa,
      landmark e grafico cambiano solo StatoUi (memoria) e ridisegnano la propria parte. */
 import type { FinestraMappa, IdMuscolo, MotivoModifica, Servizi, Vista } from '../../types.ts';
-import { annota } from '../../errori/diagnostica.ts';
+import { tenta } from '../../errori/diagnostica.ts';
 import { tuttiEs } from '../../dominio/esercizi.ts';
 import { chiuseConSerie } from '../../dominio/metriche.ts';
 import { MAPPA_VERIFICATA, MUSCOLI, serieSettimanali } from '../../dominio/muscoli.ts';
@@ -33,31 +35,37 @@ import { sommariStorico } from './modello.ts';
 import { opzioniGrafico, puntiProgressione, sceltaGrafico, suggerimentoGrafico } from './progressione.ts';
 import { schedaCompilata } from './scheda-compilata.ts';
 import { corpoSeduta, listaSedute, riepilogoTop } from './sedute.ts';
+import { PAGINE, TITOLI, modelloRiepilogo, riepilogoHtml, type PaginaStorico } from './riepilogo.ts';
 import {
-  T as TW, modelloScheda, modelloSettimana, schedaHtml, schedeConSedute, settimaneConSedute, settimanaHtml, type ChiaveSettimana,
+  modelloScheda, modelloSettimana, schedaHtml, schedeConSedute, settimaneConSedute, settimanaHtml, type ChiaveSettimana,
 } from './settimana.ts';
 
 /** bp-3 §9.6: raggio del «tocco vicino», in pixel dello schermo. */
 const RAGGIO_TOCCO_PX = 22;
-/** §4.6: corpi disegnati per ogni passo in idle, in vista trainer. */
-const CORPI_PER_PASSO = 3;
 
 const eMuscolo = (m: string | undefined): m is IdMuscolo => MUSCOLI.some((x) => x.id === m);
 
+/** Una pagina di dettaglio (nascosta finché non la si apre). */
+const pagina = (p: PaginaStorico, corpo: string): string => '<section class="spag" data-p="' + p + '" hidden>' + corpo + '</section>';
+
 function scheletro(trainer: boolean): string {
-  return '<div id="tbanner"></div><div id="glance"></div><div id="histTop"></div>' +
-    // «Settimana per esercizio»: solo in vista trainer, subito sotto il colpo d'occhio
-    (trainer ? '<h2 class="sec">' + esc(TW.titolo) + '</h2><div id="settimanaBox"></div>' : '') +
-    (trainer ? '' : '<div class="card briefing-card noshare"><button type="button" class="btn grow" data-a="briefing">' + esc(TB.bottone) +
-      '</button><p class="muted">' + esc(TB.spiega) + '</p></div>') +
-    '<h2 class="sec">' + esc(testo('sezione.gruppi')) + '</h2>' +
-    '<div id="gruppiBox"><div class="card mappa-card" id="mappaMuscoli">' + SCHELETRO_MAPPA + '</div><div id="landmarkBox"></div>' +
-    '<div id="volumeBox"></div></div>' +
-    '<h2 class="sec">' + esc(testo('sezione.progressione')) + '</h2>' +
-    '<div class="card"><select id="chartEx" data-a="grafico" aria-label="Esercizio"></select><div class="chartwrap" id="chartBox"></div>' +
-    '<p class="muted" id="chartHint" style="margin-top:8px"></p></div>' +
-    '<h2 class="sec">' + esc(testo('sezione.sessioni')) + '</h2>' +
-    '<div id="daSistemare"></div><div id="sessList"></div><div id="datiHost"></div>';
+  return '<div id="tbanner"></div><div id="storicoHub"></div>' +
+    '<div id="storicoPag" hidden><div class="spag-testa"><button type="button" class="btn spag-indietro" data-a="pag-indietro">‹ Storico</button>' +
+    '<h2 class="spag-tit" id="spagTitolo" tabindex="-1"></h2></div>' +
+    pagina('seduta', '<div id="glance"></div>' +
+      (trainer ? '' : '<div class="card briefing-card noshare"><button type="button" class="btn grow" data-a="briefing">' + esc(TB.bottone) +
+        '</button><p class="muted">' + esc(TB.spiega) + '</p></div>')) +
+    pagina('scheda', '<div id="settimanaBox"></div>') +
+    pagina('muscoli', '<h2 class="sec">' + esc(testo('sezione.gruppi')) + '</h2>' +
+      '<div id="gruppiBox"><div class="card mappa-card" id="mappaMuscoli">' + SCHELETRO_MAPPA + '</div><div id="landmarkBox"></div>' +
+      '<div id="volumeBox"></div></div>') +
+    pagina('progressi', '<h2 class="sec">' + esc(testo('sezione.progressione')) + '</h2>' +
+      '<div class="card"><select id="chartEx" data-a="grafico" aria-label="Esercizio"></select><div class="chartwrap" id="chartBox"></div>' +
+      '<p class="muted" id="chartHint" style="margin-top:8px"></p></div>') +
+    pagina('sedute', '<div id="histTop"></div><h2 class="sec">' + esc(testo('sezione.sessioni')) + '</h2>' +
+      '<div id="daSistemare"></div><div id="sessList"></div>') +
+    pagina('dati', '<div id="datiHost"></div>') +
+    '</div>';
 }
 
 export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
@@ -66,8 +74,9 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   const doc = host.ownerDocument, win = doc.defaultView;
   /** Il <details> dei landmark resta com'era fra un disegno e l'altro (chiuso all'inizio, bp-4 §8.5). */
   let landmarkAperto = false;
-  let corpiInCoda = false;
   let graficoInCoda = false;
+  /** La pagina di dettaglio aperta (null = riepilogo). Solo memoria; il tasto indietro la chiude (history.pushState). */
+  let paginaAperta: PaginaStorico | null = null;
   /** La settimana scelta con le frecce (solo memoria); null = l'ultima con sedute. */
   let settimana: ChiaveSettimana | null = null;
   /** «Tutta la scheda» (le settimane affiancate, la vista chiesta da Stefano) o «Settimana»; la scheda scelta. */
@@ -104,7 +113,6 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   };
   const disegnaMappa = (): void => { mettiMappa(htmlMappa()); };
   const htmlSettimana = (): string => {
-    if (!trainer) return '';
     return modoSett === 'scheda' ? schedaHtml(modelloScheda(s.dominio, s.contesto(), schedaScelta))
       : settimanaHtml(modelloSettimana(s.dominio, s.contesto(), settimana));
   };
@@ -139,26 +147,38 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     if (x) el.insertAdjacentHTML('beforeend', corpoSeduta(schedaCompilata(s, x), x.id, trainer));
   };
 
-  const pianifica = (f: () => void): void => {
-    if (win && typeof win.requestIdleCallback === 'function') win.requestIdleCallback(f);
-    else if (win) win.setTimeout(f, 16);
-    else f();
+  /** Mostra il riepilogo (p null) o una pagina di dettaglio; la pagina nuova parte dall'alto col fuoco sul titolo. */
+  const applicaPagina = (p: PaginaStorico | null): void => {
+    paginaAperta = p;
+    const hub = $('#storicoHub', host), pag = $('#storicoPag', host);
+    if (hub) hub.hidden = p !== null;
+    if (pag) pag.hidden = p === null;
+    for (const sez of $$('.spag', host)) sez.hidden = sez.dataset['p'] !== p;
+    const tit = $('#spagTitolo', host);
+    if (tit) tit.textContent = p ? TITOLI[p] : '';
+    if (p === 'progressi') graficoDopo();
   };
-  /** §4.6, vista trainer: a blocchi di 3, dalla più recente (l'ordine del DOM), finché resta qualcosa in attesa. */
-  const corpiABlocchi = (): void => {
-    if (corpiInCoda) return;
-    corpiInCoda = true;
-    const passo = (): void => {
-      try {
-        for (const el of $$('details.sess[data-attesa]', host).slice(0, CORPI_PER_PASSO)) disegnaCorpo(el);
-      } catch (e) {
-        annota('errore', 'vista:storico', e);
-      }
-      if ($('details.sess[data-attesa]', host)) pianifica(passo);
-      else corpiInCoda = false;
-    };
-    pianifica(passo);
+  const vaiPagina = (p: PaginaStorico): void => {
+    if (paginaAperta === p) return;
+    if (paginaAperta === null) tenta('storico.pagina', () => { win?.history.pushState({ ihStorico: p }, ''); });
+    else tenta('storico.pagina', () => { win?.history.replaceState({ ihStorico: p }, ''); });
+    applicaPagina(p);
+    win?.scrollTo({ top: 0, behavior: 'auto' });
+    $<HTMLElement>('#spagTitolo', host)?.focus({ preventScroll: true });
   };
+  const tornaAlRiepilogo = (): void => {
+    const stato: unknown = win?.history.state;
+    if (stato && typeof stato === 'object' && 'ihStorico' in stato) win?.history.back();   // popstate fa il resto
+    else applicaPagina(null);
+  };
+  win?.addEventListener('popstate', (e: PopStateEvent) => {
+    const st: unknown = e.state;
+    const p = st && typeof st === 'object' && 'ihStorico' in st ? (st).ihStorico : null;
+    const nuova = PAGINE.includes(p as PaginaStorico) ? p as PaginaStorico : null;
+    if (nuova === paginaAperta) return;
+    applicaPagina(nuova);
+    if (nuova === null) $<HTMLElement>('#storicoHub [data-a="pag"]', host)?.focus({ preventScroll: true });
+  });
 
   /** Colpo d'occhio cliccabile (richiesta di Stefano del 01/12): l'anello porta alla seduta nell'elenco, una tessera alle
    *  serie di quell'esercizio. Il markup resta quello della 1.0 (gli oro lo confrontano): ruolo, fuoco e azione si
@@ -184,6 +204,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   const vaiAllaSeduta = (id: string, nome: string | null): void => {
     const det = $$<HTMLDetailsElement>('#sessList details.sess', host).find((x) => x.dataset['id'] === id);
     if (!det) return;
+    vaiPagina('sedute');
     if (!det.dataset['disegnata']) disegnaCorpo(det);
     det.open = true;
     const sc = nome ? $$('.sc', det).find((x) => x.querySelector('.sch b')?.textContent === nome) ?? null : null;
@@ -208,15 +229,24 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       const mappa = htmlMappa();
       const volume = volumeGruppiHtml(d, ctx, adesso);
       const opzioni = opzioniGrafico(es);
-      const sistemare = trainer ? '' : daSistemareHtml(vociDaSistemare(s.archivio.stato, adesso, ctx));
+      const voci = trainer ? [] : vociDaSistemare(s.archivio.stato, adesso, ctx);
+      const sistemare = trainer ? '' : daSistemareHtml(voci);
+      const hub = riepilogoHtml(modelloRiepilogo(d, ctx, {
+        trainer, adesso, daSistemare: voci.length,
+        ultimoBackup: trainer ? null : tenta('storico.backup', () => s.archivio.meta.ultimoExportIl) ?? null }), trainer);
+      // dal 01/12 anche in vista trainer le tendine partono chiuse (prima tutte aperte, INV-190)
       const lista = listaSedute(sommariStorico(s), {
-        trainer, espanse: s.ui.sedutaEspansa,
+        trainer: false, espanse: s.ui.sedutaEspansa,
         corpo: (id) => {
           const x = d.sessioni().find((y) => y.id === id && y.chiusa);
           return x ? corpoSeduta(schedaCompilata(s, x), id, trainer) : '';
         },
       });
-      if (!$('#sessList', host)) host.innerHTML = scheletro(trainer);
+      if (!$('#sessList', host)) {
+        host.innerHTML = scheletro(trainer);
+        applicaPagina(paginaAperta);
+      }
+      metti('#storicoHub', hub);
       metti('#glance', glance);
       collegaGlance(chiuseConSerie(d).pop()?.id ?? null);
       metti('#histTop', top);
@@ -234,7 +264,6 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       if (banner) est.bannerTrainer(banner);
       if (dati) est.sezioneDati(dati);
       graficoDopo();
-      if (trainer) corpiABlocchi();
     },
   };
 
@@ -332,6 +361,14 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         (f && !f.disabled ? f : $<HTMLButtonElement>('#settimanaBox [data-a="' + (azione === 'sett-prec' ? 'sett-succ' : 'sett-prec') + '"]', host))?.focus();
         return;
       }
+      case 'pag': {
+        const p = el.dataset['p'];
+        if (PAGINE.includes(p as PaginaStorico)) vaiPagina(p as PaginaStorico);
+        return;
+      }
+      case 'pag-indietro':
+        tornaAlRiepilogo();
+        return;
       case 'vai-seduta':
       case 'vai-esercizio':
         vaiAllaSeduta(id, azione === 'vai-esercizio' ? el.dataset['nome'] ?? null : null);
@@ -355,12 +392,9 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     if (azione === 'landmark') { landmarkAperto = el.open; return; }
     if (azione !== 'seduta') return;
     const id = el.dataset['id'] ?? '';
-    if (!trainer) {
-      if (el.open) s.ui.sedutaEspansa.add(id);
-      else s.ui.sedutaEspansa.delete(id);
-    }
-    // in vista trainer i corpi in attesa arrivano dai blocchi in idle
-    if (el.open && !el.dataset['disegnata'] && !el.dataset['attesa']) disegnaCorpo(el);
+    if (el.open) s.ui.sedutaEspansa.add(id);
+    else s.ui.sedutaEspansa.delete(id);
+    if (el.open && !el.dataset['disegnata']) disegnaCorpo(el);
   });
 
   delega(host, 'change', (azione, el) => {

@@ -7,6 +7,7 @@ import { serviArchivio } from '../aiuti/busta-node.ts';
 import { CHIAVI_TOUR, leggiIDB, seminaMirror } from '../aiuti/dati.ts';
 import { S, seduta, statoV3 } from '../aiuti/fixture.ts';
 import { piattaformaFinta, registroPiattaforma } from '../aiuti/piattaforma.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00+01:00';                  // Scheda 2, settimana 6
 const x = (n: number, kg: number, reps: number) => Array.from({ length: n }, () => S(kg, reps));
@@ -45,15 +46,19 @@ test.beforeEach(async ({ context }) => {
 
 test('colpo d\'occhio, tessere, gruppi e grafico (INV-152…163, 171…173)', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'seduta');
   await expect(page.locator('#glance .eyebrow').first()).toHaveText('Ultima seduta · 19/11/26');
   await expect(page.locator('[data-testid="glance-pct"]')).toHaveText(/^(\d+|—)%$/);
   await expect(page.locator('#glance .ghero i')).toHaveText('A TARGET');
+  await apriPaginaStorico(page, 'sedute');
   await expect(page.locator('#histTop .tiles .tile span')).toHaveText(['questa settimana', 'volume 7gg', 'totali']);
   await expect(page.locator('#histTop .tile').nth(2).locator('b')).toHaveText('4');
   await expect(page.locator('#histTop .bars .b')).toHaveCount(4);
+  await apriPaginaStorico(page, 'muscoli');
   await expect(page.locator('#gruppiBox #mappaMuscoli svg.mappa')).toBeVisible();
   await expect(page.locator('#gruppiBox .gbar').first()).toContainText('Gambe');
   await expect(page.locator('#gruppiBox svg.radar')).toBeVisible();
+  await apriPaginaStorico(page, 'progressi');
   await expect(page.locator('#chartEx')).toHaveValue('hack-squat');
   await expect(page.locator('#chartHint')).toHaveText('Carico migliore per sessione · +2.5 kg da 10/11/26');
   await page.locator('#chartEx').selectOption('dip-assistiti');
@@ -63,6 +68,7 @@ test('colpo d\'occhio, tessere, gruppi e grafico (INV-152…163, 171…173)', as
 
 test('sedute pigre: solo i <summary>, il corpo al primo tocco (INV-166, INV-169, §4.6)', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'sedute');
   await expect(sedute(page)).toHaveCount(4);
   await expect(page.locator('#sessList details.sess[open]')).toHaveCount(0);
   await expect(page.locator('#sessList .scmeta')).toHaveCount(0);
@@ -76,6 +82,7 @@ test('sedute pigre: solo i <summary>, il corpo al primo tocco (INV-166, INV-169,
 
 test('«Elimina sessione»: conferma, via dallo storico, toast, e dopo la ricarica resta via (INV-167)', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'sedute');
   const prima = sedute(page).first();
   await prima.locator('summary').click();
   page.once('dialog', (d) => {
@@ -92,12 +99,14 @@ test('«Elimina sessione»: conferma, via dallo storico, toast, e dopo la ricari
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.locator('nav.tabs button[data-v="history"]').click();
+  await apriPaginaStorico(page, 'sedute');
   await expect(sedute(page)).toHaveCount(3);
   await expect(page.locator('#sessList')).not.toContainText('19/11/26');
 });
 
 test('«Da sistemare»: la dimenticata si chiude ora, la bozza si scarta (bp-1 §6.2)', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'sedute');
   const card = page.locator('#daSistemare');
   await expect(card.locator('li')).toHaveCount(2);
   await card.locator('[data-a="chiudi-dimenticata"]').click();
@@ -116,6 +125,7 @@ test('«Da sistemare»: la dimenticata si chiude ora, la bozza si scarta (bp-1 �
 
 test('briefing per coach AI: anteprima anonima e «📋 Copia» (bp-4 §10.4, C-34)', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'seduta');
   await page.locator('[data-a="briefing"]').click();
   const foglio = page.locator('#sheetHost .sheet');
   await expect(foglio.locator('h3')).toHaveText('Briefing per coach AI');
@@ -131,11 +141,15 @@ test('briefing per coach AI: anteprima anonima e «📋 Copia» (bp-4 §10.4, C-
 test('C-30: guardare lo Storico non scrive nulla (tendine, mappa, landmark, grafico, briefing)', async ({ page }) => {
   await apri(page);
   const prima = await leggiIDB(page);
+  await apriPaginaStorico(page, 'sedute');
   await sedute(page).nth(2).locator('summary').click();
+  await apriPaginaStorico(page, 'muscoli');
   await page.locator('[data-a="mappa-finestra"][data-v="media4"]').click();
   await page.locator('#mappaMuscoli .mriga[data-m="dorsali"]').click();
   await page.locator('details.landmark summary').click();
+  await apriPaginaStorico(page, 'progressi');
   await page.locator('#chartEx').selectOption('stacchi-rumeni');
+  await apriPaginaStorico(page, 'seduta');
   await page.locator('[data-a="briefing"]').click();
   await page.keyboard.press('Escape');
   const dopo = await leggiIDB(page);

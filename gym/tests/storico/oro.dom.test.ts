@@ -109,9 +109,10 @@ describe.each(oroV.casi.map((c) => [c.nome, c] as const))('vista Storico disegna
     expect(host.innerHTML).not.toMatch(SPORCO);
   });
 
-  it('trainer dopo i corpi a blocchi in idle: nessun «undefined», «null rip» o «NaN»', async () => {
-    const host = disegnata('trainer', false);
-    await aspetta(() => graficoFatto(host) && host.querySelector('details.sess[data-attesa]') === null);
+  // dal 01/12 anche in vista trainer le tendine partono chiuse (riepilogo e pagine): qui le apre il tocco del trainer
+  it('trainer con tutte le sedute aperte: nessun «undefined», «null rip» o «NaN»', async () => {
+    const host = disegnata('trainer', true);
+    await aspetta(() => graficoFatto(host));
     expect(graficoFatto(host)).toBe(true);
     expect(corpi(host)).toEqual(Array.from({ length: v1 }, () => 1));
     expect(host.innerHTML).not.toMatch(SPORCO);

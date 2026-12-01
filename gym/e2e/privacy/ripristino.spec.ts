@@ -11,6 +11,7 @@ import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.t
 import { CHIAVI_TOUR, leggiIDB } from '../aiuti/dati.ts';
 import { S, seduta } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 interface Oro {
   ora: string; scheda: number; giorno: string; esercizio: string;
@@ -40,7 +41,12 @@ async function apriVuoto(page: Page): Promise<void> {
   await page.evaluate(() => { (window as unknown as { __senzaReload: boolean }).__senzaReload = true; });
 }
 
-const storico = (page: Page) => page.locator('nav.tabs button[data-v=history]').click();
+async function storico(page: Page): Promise<void> {
+  await page.locator('nav.tabs button[data-v=history]').click();
+  // la vista ricorda la pagina aperta: prima di guardare quale è visibile, la tab dev'essere davvero quella attiva
+  await expect(page.locator('#view-history')).toHaveClass(/\bon\b/);
+  await apriPaginaStorico(page, 'dati');
+}
 /** Il numero sul bottone kg della prima serie dell'esercizio della fixture (§5.3), con la virgola italiana. */
 async function kgMostrato(page: Page): Promise<number> {
   const t = await page.locator('article.ex[data-ex="' + oro.esercizio + '"] .serie[data-i="0"] button.val[data-a="num"][data-f="kg"]').innerText();

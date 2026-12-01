@@ -9,7 +9,7 @@ export const CHIAVI_LS = {
   tourAtleta: 'tour_athlete_v2_done',   // 2.0: Spotlight Tour atleta visto (D-T2)
   tourTrainer: 'tour_trainer_v2_done',  // 2.0: tour del trainer visto; l'unica scrittura locale della vista trainer (D-T3)
   blocco: 'gym_blocco_v1',               // 2.0: cronometro EMOM/AMRAP in corso (dominio/blocco.ts); si toglie a fine blocco
-  novitaTrainer: 'tour_trainer_novita_scheda_done',  // 2.0: passo «Novità» (Settimana per esercizio, Tutta la scheda) visto; flag come D-T3
+  novitaTrainer: 'tour_trainer_novita_hub_done',  // 2.0: passo «Novità» (Settimana per esercizio, Tutta la scheda) visto; flag come D-T3
 } as const;
 
 /** IndexedDB (bp-1 §8.1): nome unico perché l'origine *.github.io è condivisa con altre app. */

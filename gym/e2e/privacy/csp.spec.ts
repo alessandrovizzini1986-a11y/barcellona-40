@@ -7,6 +7,7 @@ import { CHIAVE_PROVA, serviArchivio } from '../aiuti/busta-node.ts';
 import { CHIAVI_TOUR, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 test('E-PQ-11: nessuna violazione della CSP, nessuna richiesta fuori origine', async ({ page, context, baseURL }) => {
   const origine = new URL(baseURL ?? 'http://localhost:4174/').origin;
@@ -39,6 +40,7 @@ test('E-PQ-11: nessuna violazione della CSP, nessuna richiesta fuori origine', a
   await page.locator('nav.tabs button[data-v=history]').click();
   await page.locator('nav.tabs button[data-v=report]').click();
   await page.locator('nav.tabs button[data-v=history]').click();
+  await apriPaginaStorico(page, 'dati');
   // pubblica (download dal foglio) ed export in chiaro
   const pubblicato = page.waitForEvent('download');
   await page.locator('#btnPubblica').click();

@@ -8,6 +8,7 @@ import { serviArchivio } from '../aiuti/busta-node.ts';
 import { CHIAVI_TOUR, seminaMirror } from '../aiuti/dati.ts';
 import { S, seduta, statoV3 } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00+01:00';
 const x = (n: number, kg: number, reps: number) => Array.from({ length: n }, () => S(kg, reps));
@@ -32,6 +33,7 @@ async function apri(page: Page): Promise<void> {
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.locator('nav.tabs button[data-v="history"]').click();
+  await apriPaginaStorico(page, 'muscoli');
   await expect(page.locator('#mappaMuscoli svg.mappa')).toBeVisible();
 }
 

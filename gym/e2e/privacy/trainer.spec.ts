@@ -1,6 +1,6 @@
 /* E-PQ-08 (bp-5 §9.8; INV-008, INV-010, INV-188…192, INV-194, C-33): vista trainer da trainer.html#k=… con la busta
    servita. Nessun database, localStorage vuoto (D-T3: dopo la chiusura dello Spotlight Tour SOLO tour_trainer_v2_done
-   e tour_trainer_novita_scheda_done = '1'), sedute aperte, banner con la data, Report da &v=report, chiave errata, chiave mancante, hashchange verso la
+   e tour_trainer_novita_hub_done = '1'), sedute aperte, banner con la data, Report da &v=report, chiave errata, chiave mancante, hashchange verso la
    chiave giusta SENZA ricaricare, titolo «Allenamenti di Ale» dopo 31 s.
    serviArchivio sempre attivo (C-11). Dati solo sintetici. Si esegue per la prima volta in P12. */
 import { expect, test, type Page } from '@playwright/test';
@@ -35,7 +35,7 @@ async function soloLaChiaveDelTour(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await expect(page.locator('#tutHost .tut')).toHaveCount(0);
   expect(await page.evaluate(() => Object.entries(localStorage).sort((a, b) => a[0].localeCompare(b[0]))))
-    .toEqual([['tour_trainer_novita_scheda_done', '1'], ['tour_trainer_v2_done', '1']]);
+    .toEqual([['tour_trainer_novita_hub_done', '1'], ['tour_trainer_v2_done', '1']]);
   expect(await databasi(page)).toEqual([]);
 }
 
@@ -47,7 +47,7 @@ test.beforeEach(async ({ context, page }) => {
   await page.clock.install({ time: new Date(ORA) });                   // prima di ogni goto, una volta sola
 });
 
-test('E-PQ-08: trainer.html#k= → index.html?trainer#k=, sedute aperte, banner, niente IDB né localStorage', async ({ page }) => {
+test('E-PQ-08: trainer.html#k= → index.html?trainer#k=, sedute (tendine chiuse), banner, niente IDB né localStorage', async ({ page }) => {
   await apri(page, '#k=' + CHIAVE_PROVA);
   expect(page.url()).toMatch(new RegExp('index\\.html\\?trainer#k=' + CHIAVE_PROVA + '$'));
   await expect(page.locator('body')).toHaveClass(/trainer/);
@@ -55,7 +55,8 @@ test('E-PQ-08: trainer.html#k= → index.html?trainer#k=, sedute aperte, banner,
   await expect(banner(page)).toContainText('Vista trainer · sola lettura');
   await expect(banner(page)).toContainText('aggiornato al 20 novembre 2026');
   await expect(page.locator('#sessList details.sess')).toHaveCount(2);
-  await expect(page.locator('#sessList details.sess:not([open])')).toHaveCount(0);   // INV-190
+  // dal 01/12 le tendine partono chiuse anche in vista trainer (prima tutte aperte, INV-190): il corpo arriva al toggle
+  await expect(page.locator('#sessList details.sess[open]')).toHaveCount(0);
   await expect(page.locator('#datiHost')).toBeEmpty();                               // sezione Dati non montata
   expect(await databasi(page)).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);

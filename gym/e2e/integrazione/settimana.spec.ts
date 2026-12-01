@@ -11,6 +11,7 @@ import { leggiIDB } from '../aiuti/dati.ts';
 import { impostaVisibilita } from '../aiuti/piattaforma.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { apri, card, giorno, kgTxt, riga, sedute, spunta, tab, toast } from './aiuti.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 interface Oro { esercizio: string; ora: { domenica: string; lunedi: string }; fixture: object[];
   attesi: Record<'1' | '2', { kg: number; targetTxt: string }> }
@@ -89,6 +90,7 @@ test('INV-208: «Azzera lo storico» → la card torna ai target di base senza r
   await page.evaluate(() => { (window as Window & { ihStessaPagina?: boolean }).ihStessaPagina = true; });
 
   await tab(page, 'history');
+  await apriPaginaStorico(page, 'dati');
   const scaricato = page.waitForEvent('download');
   await page.locator('#btnWipeSess').click();
   await scaricato;

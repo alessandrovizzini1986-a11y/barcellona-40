@@ -12,6 +12,7 @@ import { leggiIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { scaricato } from '../aiuti/scaricato.ts';
 import { apri, giorno, riga, spunta, tab, toast } from './aiuti.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-16T18:00:00+01:00';
 const CHIUSE = [
@@ -39,6 +40,7 @@ test('smoke: export cifrato (busta «backup» che Node decifra) e import in un t
   page.on('dialog', (d) => { void d.accept(); });
   await apri(page, { ora: ORA, idb: { stato: stato(CHIUSE) } });
   await tab(page, 'history');
+  await apriPaginaStorico(page, 'dati');
   await page.locator('#btnExport').click();
   await page.locator('#sheetHost [data-a="backup-cifrato"]').click();
   const pass = await page.locator('#sheetHost [data-campo="generata"]').inputValue();
@@ -97,5 +99,5 @@ test('smoke: vista trainer da trainer.html#k=, sola lettura', async ({ page, con
   await page.keyboard.press('Escape');
   await expect(page.locator('#tutHost .tut')).toHaveCount(0);
   expect(await page.evaluate(() => Object.entries(localStorage).sort((a, b) => a[0].localeCompare(b[0]))))
-    .toEqual([['tour_trainer_novita_scheda_done', '1'], ['tour_trainer_v2_done', '1']]);
+    .toEqual([['tour_trainer_novita_hub_done', '1'], ['tour_trainer_v2_done', '1']]);
 });

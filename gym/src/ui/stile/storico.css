@@ -356,3 +356,45 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-med
 #glance .ghero[data-a],#glance .gt[data-a]{cursor:pointer;transition:transform var(--dur-tocco) var(--ease)}
 #glance .ghero[data-a]:active,#glance .gt[data-a]:active{transform:scale(var(--premuto))}
 #sessList .sess,#sessList .sc{scroll-margin-top:96px}
+
+/* ---------------- riepilogo dello Storico (riepilogo.ts) e pagine di dettaglio (vista.ts) ----------------
+   Card grandi da leggere senza scorrere: «Ultima seduta» a tutta larghezza con l'anello, le altre in griglia da due
+   (una sotto i 360 px). Ogni card è un bottone (≥ 44 px, fuoco visibile) che apre la sua pagina; la pagina ha in testa
+   «‹ Storico» e il titolo. Colori solo dai token; barre con transform. */
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.hcard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:var(--tocco);padding:14px;text-align:left;
+  background:linear-gradient(170deg,var(--e2),var(--e1));border:1px solid var(--linea);border-radius:var(--r);color:var(--testo);
+  font:inherit;cursor:pointer;transition:transform var(--dur-tocco) var(--ease)}
+.hcard:active{transform:scale(var(--premuto))}
+.hcard[data-ruolo="principale"]{grid-column:1 / -1;display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:6px;
+  align-items:center;border-color:var(--bordo-attivo)}
+.hcard[data-ruolo="principale"] .hc-tit,.hcard[data-ruolo="principale"] .hc-piede{grid-column:1 / -1}
+.hcard[data-ruolo="principale"] .hc-ring{grid-row:2 / span 3}
+.hc-tit{font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.14em;text-transform:uppercase;color:var(--testo-2)}
+.hcard .hc-ring{position:relative;display:block;width:96px;height:96px}
+.hc-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hc-pct b{font-family:var(--num);font-size:24px;font-weight:var(--p-pieno);line-height:1}
+.hc-pct i{font-style:normal;font-size:var(--t-micro);font-weight:var(--p-nero);letter-spacing:.08em;text-transform:uppercase;color:var(--ok)}
+.hc-big{display:block;font-family:var(--num);font-size:26px;font-weight:var(--p-pieno);line-height:1.1;color:var(--testo)}
+.hc-big small{font-family:var(--font);font-size:var(--t-piccolo);font-weight:var(--p-semi);color:var(--testo-2)}
+.hc-sub{display:block;font-size:var(--t-piccolo);color:var(--testo-2)}
+.hc-esiti{display:flex;flex-wrap:wrap;gap:6px}
+.hc-esiti span{font-size:var(--t-piccolo);font-weight:var(--p-forte);padding:3px 8px;border-radius:99px;background:var(--e3)}
+.hc-esiti .up{color:var(--c6)} .hc-esiti .ok{color:var(--ok)} .hc-esiti .down{color:var(--err)} .hc-esiti .part{color:var(--warn)}
+.hc-barra,.hc-gb{display:block;width:100%;height:8px;border-radius:99px;background:var(--e3);overflow:hidden}
+.hc-barra i,.hc-gb i{display:block;height:100%;background:var(--hc-c,var(--acc));
+  transform-origin:left center;transform:scaleX(var(--hc-p,0))}
+.hc-gruppi{display:flex;flex-direction:column;gap:6px;width:100%}
+.hc-g{display:grid;grid-template-columns:64px 1fr 24px;align-items:center;gap:8px;font-size:var(--t-piccolo);color:var(--testo-2)}
+.hc-g b{color:var(--testo);text-align:right}
+.hc-colonne{display:flex;align-items:flex-end;gap:4px;width:100%;height:56px}
+.hc-colonne i{flex:1;height:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc-2) 35%,transparent));
+  transform-origin:bottom center;transform:scaleY(var(--hc-p,0))}
+.hc-lista{display:flex;flex-direction:column;gap:2px;font-size:var(--t-piccolo);color:var(--testo-2)}
+.hc-avviso{font-size:var(--t-piccolo);font-weight:var(--p-forte);color:var(--warn)}
+.hc-vuoto{font-size:var(--t-piccolo);color:var(--testo-3)}
+.hc-piede{margin-top:auto;font-size:var(--t-piccolo);font-weight:var(--p-forte);color:var(--acc)}
+.spag-testa{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.spag-indietro{min-height:var(--tocco);padding:0 14px}
+.spag-tit{font-size:var(--t-sezione);font-weight:var(--p-pieno);margin:0}
+@media (max-width:359px){.hgrid{grid-template-columns:1fr}}

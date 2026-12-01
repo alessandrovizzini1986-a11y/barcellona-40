@@ -256,7 +256,8 @@ describe('mappa, landmark, grafico (solo StatoUi)', () => {
 });
 
 describe('vista trainer (§4.5, §4.6, INV-168, INV-190)', () => {
-  it('tendine aperte, corpi a blocchi di 3 dalla più recente; niente Elimina, briefing, landmark, Da sistemare; nessuna scrittura', () => {
+  // dal 01/12 (riepilogo e pagine) le tendine partono chiuse anche qui: prima erano tutte aperte (INV-190)
+  it('tendine chiuse, corpo al tocco; niente Elimina, briefing, landmark, Da sistemare né card dei dati; nessuna scrittura', () => {
     vi.useFakeTimers();
     const chiuse = Array.from({ length: 7 }, (_, i) => seduta({ data: '2026-11-0' + String(i + 1), settimana: 4, giorno: 'A', scheda: 2,
       esercizi: { 'hack-squat': x(4, 15 + i, 6) } }));
@@ -264,28 +265,23 @@ describe('vista trainer (§4.5, §4.6, INV-168, INV-190)', () => {
     f.v.disegna();
     const d = dettagli();
     expect(d).toHaveLength(7);
-    expect(d.every((x) => x.open && x.dataset['attesa'] === '1')).toBe(true);
+    expect(d.some((x) => x.open)).toBe(false);
     expect(host.querySelectorAll('.scmeta')).toHaveLength(0);
-    vi.advanceTimersByTime(16);
-    expect(d.map((x) => x.querySelectorAll('.scmeta').length)).toEqual([1, 1, 1, 0, 0, 0, 0]);
     expect(d[0]?.dataset['id']).toBe('2026-11-07-A');
-    vi.advanceTimersByTime(16);
-    vi.advanceTimersByTime(16);
-    expect(d.map((x) => x.querySelectorAll('.scmeta').length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
-    expect(host.querySelector('details.sess[data-attesa]')).toBeNull();
+    apri(d[0]!);
+    expect(d.map((x) => x.querySelectorAll('.scmeta').length)).toEqual([1, 0, 0, 0, 0, 0, 0]);
     expect(host.querySelector('[data-a="elimina-seduta"]')).toBeNull();
     expect(host.querySelector('[data-a="briefing"]')).toBeNull();
+    expect(host.querySelector('[data-a="pag"][data-p="dati"]')).toBeNull();
     expect(host.querySelector('#landmarkBox')?.innerHTML).toBe('');
     expect(host.querySelector('#daSistemare')?.innerHTML).toBe('');
     // bp-3 §9.3 regola 5: la mappa guarda i 7 giorni fino all'ultima seduta pubblicata, non a oggi
     expect(host.querySelector('.mper')?.textContent).toBe('Ultimi 7 giorni · al 07/11');
-    // un toggle mentre il corpo è in attesa non lo disegna due volte
+    // un ridisegno tiene aperta la seduta già aperta, col suo corpo una volta sola
     f.v.disegna();
-    apri(dettagli()[0]!);
-    vi.advanceTimersByTime(100);
+    expect(dettagli()[0]!.open).toBe(true);
     expect(dettagli()[0]!.querySelectorAll('.scmeta')).toHaveLength(1);
     expect(f.modifiche).toEqual([]);
-    expect(f.s.ui.sedutaEspansa.size).toBe(0);
   });
 });
 

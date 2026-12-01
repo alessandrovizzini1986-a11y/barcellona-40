@@ -11,6 +11,7 @@ import { CHIAVE_PROVA } from '../aiuti/busta-node.ts';
 import { leggiIDB, metaDiProva } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { apri, card, giorno, tab } from './aiuti.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-16T18:30:00+01:00';
 const PALESTRA = { id: 'l1', nome: 'Palestra Prova 1', lat: 45.0703, lng: 7.6869 };
@@ -73,6 +74,7 @@ test('E-PQ-05: navigare, guardare e aprire senza toccare tasti non scrive nulla'
 
   // anteprima del trainer: si apre in un'altra scheda, in sola lettura
   await tab(page, 'history');
+  await apriPaginaStorico(page, 'dati');
   const [anteprima] = await Promise.all([context.waitForEvent('page'), page.locator('#btnAnteprima').click()]);
   await anteprima.waitForURL(/index\.html\?trainer/);
   await anteprima.waitForFunction(() => document.documentElement.dataset.ihAvvio !== undefined);

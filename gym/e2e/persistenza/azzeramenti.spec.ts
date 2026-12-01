@@ -10,6 +10,7 @@ import { serviArchivio } from '../aiuti/busta-node.ts';
 import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00';
 
@@ -33,6 +34,7 @@ async function apriStorico(page: Page): Promise<{ conferme: string[]; errori: Er
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.locator('nav.tabs button[data-v=history]').click();
+  await apriPaginaStorico(page, 'dati');
   return { conferme, errori };
 }
 

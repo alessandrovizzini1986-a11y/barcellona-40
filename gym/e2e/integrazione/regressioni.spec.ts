@@ -8,6 +8,7 @@ import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.t
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { registroPiattaforma } from '../aiuti/piattaforma.ts';
 import { apri, tab } from './aiuti.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-16T18:00:00+01:00';
 
@@ -25,6 +26,12 @@ test.describe('giro 1', () => {
     await page.goto('trainer.html#k=' + CHIAVE_PROVA);
     await page.waitForURL(/index\.html\?trainer/);
     await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
+    // dal 01/12 le tendine partono chiuse anche in vista trainer: si apre la pagina «Sedute» e si aprono tutte, così i
+    // corpi (§4.6, al toggle) ci sono tutti
+    await apriPaginaStorico(page, 'sedute');
+    const tendine = page.locator('#sessList details.sess');
+    for (const d of await tendine.all()) await d.locator('summary').click();
+    await expect(page.locator('#sessList details.sess:not([data-disegnata])')).toHaveCount(0);
     await expect(page.locator('#sessList details.sess[data-attesa]')).toHaveCount(0);   // corpi disegnati (§4.6)
     const modo = page.locator('#sessList .sch .scg.modo');
     await expect(modo.first()).toBeVisible();
@@ -50,6 +57,7 @@ test.describe('giro 1', () => {
     // (P12): con VERSIONE_APP = 'IronHorse 2.0' la riga usciva «IronHorse IronHorse 2.0»
     await apri(page, { ora: ORA, idb: { stato: stato([]) } });
     await tab(page, 'history');
+    await apriPaginaStorico(page, 'dati');
     await page.locator('#btnDiagnostica').click();
     await page.locator('#sheetHost [data-a="diag-copia"]').click();
     await expect.poll(async () => (await registroPiattaforma(page)).appunti).not.toBeNull();

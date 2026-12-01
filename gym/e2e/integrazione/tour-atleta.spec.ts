@@ -29,10 +29,10 @@ const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: strin
     'In recupero la barra in basso conta il tempo: −15, +15, ✕ e prossima serie. ☀\u00a0Schermo decide se resta acceso (se il telefono può).'],
   ['view-workout', APERTA + ' .serie.next .sotto', 'Live PR e la volta scorsa',
     '«prima\u00a0…» è la volta scorsa. Batti un record: ★\u00a0NEW\u00a0PR, anche sull\'1RM stimato. Il record di carico spuntato fa festa.'],
-  ['view-history', '#mappaMuscoli .mfig', 'Storico e mappa dei muscoli',
-    'Serie a settimana sulla sagoma: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.'],
-  ['view-history', '#datiHost .dati-card', 'Backup blindato e Briefing AI',
-    'Backup cifrato AES-256 e 5\u00a0copie automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.'],
+  ['view-history', '#storicoHub [data-p="muscoli"]', 'Storico e mappa dei muscoli',
+    'Lo Storico è un riepilogo: tocca una card per il dettaglio. In «Muscoli» la sagoma con le serie a settimana per muscolo.'],
+  ['view-history', '#storicoHub [data-p="dati"]', 'Backup blindato e Briefing AI',
+    'Backup cifrato AES-256 e 5\u00a0copie automatiche in «Dati e backup»; il 🤖\u00a0Briefing AI in «Ultima seduta».'],
 ];
 
 const dati = (): object => stato([
@@ -393,12 +393,12 @@ test.describe('a 360×640', () => {
   });
 });
 
-test('senza «riduci movimento»: scorrimento dolce, il buco arriva sulla mappa dei muscoli', async ({ page }) => {
+test('senza «riduci movimento»: scorrimento dolce, il buco arriva sulla card «Muscoli» del riepilogo', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await apri(page, { ora: ORA, tutorialVisto: false, idb: { stato: dati() } });
   await page.clock.runFor(1400);
   for (let n = 1; n <= 6; n++) { await passo(page, n); await avanti(page).click(); }
   await passo(page, 7);
-  await sulBersaglio(page, '#mappaMuscoli .mfig');
+  await sulBersaglio(page, PASSI[6]![1]);
   await cardDentro(page, 7);
 });

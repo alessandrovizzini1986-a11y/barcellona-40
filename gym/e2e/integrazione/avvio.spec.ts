@@ -10,6 +10,7 @@ import { leggiIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato, statoV3 } from '../aiuti/fixture.ts';
 import { registroPiattaforma } from '../aiuti/piattaforma.ts';
 import { apri, sedute, tab, toast } from './aiuti.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-16T18:30:00+01:00';
 const OGGI = '2026-11-16';
@@ -82,6 +83,7 @@ test('dopo un azzeramento (meta.noAutoRipristino) niente ripristino automatico, 
 test('«Copia dettagli»: la riga della versione è «IronHorse 2.0», col nome una volta sola (main.ts, impostaVersione)', async ({ page }) => {
   await apri(page, { ora: ORA, mirror: v3() });
   await tab(page, 'history');
+  await apriPaginaStorico(page, 'dati');
   await page.locator('#btnDiagnostica').click();
   await page.locator('#sheetHost [data-a="diag-copia"]').click();
   // il SW è bloccato negli E2E: resta la versione di main.ts, senza «· <versione SW>»

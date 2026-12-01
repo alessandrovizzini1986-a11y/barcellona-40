@@ -10,6 +10,7 @@ import { CHIAVI_TOUR, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta, registroPiattaforma } from '../aiuti/piattaforma.ts';
 import { scaricato } from '../aiuti/scaricato.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00';
 
@@ -35,6 +36,7 @@ async function apri(page: Page, segreti: object | undefined, o: { share?: boolea
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.locator('nav.tabs button[data-v=history]').click();
+  await apriPaginaStorico(page, 'dati');
 }
 
 /** Consegna in due tempi (C-45): se l'attivazione è scaduta compare il bottone «📤 Condividi storico.enc.json». */

@@ -3,8 +3,8 @@
    dopo il primo caricamento, anche con la chiave errata; sei passi su Storico e Report (il 4° è la novità «Settimana per
    esercizio», chiesta da Stefano), ognuno col buco esatto sul
    bersaglio vero e la card dentro la zona utile; Avanti, Indietro, cambio di tab, «Chiudi Tour», Salta, Esc, frecce;
-   le uniche scritture della vista trainer sono tour_trainer_v2_done e tour_trainer_novita_scheda_done = '1', solo alla
-   chiusura, e IndexedDB resta vuoto (D-T3); chi aveva già visto il tour riceve una volta il solo passo della novità;
+   le uniche scritture della vista trainer sono tour_trainer_v2_done e tour_trainer_novita_hub_done = '1', solo alla
+   chiusura, e IndexedDB resta vuoto (D-T3); chi aveva già visto il tour riceve una volta la novità (riepilogo dello Storico e passo 4);
    dopo un reload non riparte, il «?» (visibile, D-T5) lo riapre; un tocco nel buco non fa partire nulla; un hashchange a
    tour aperto rifà il passo coi dati (M6); testi in 3 righe a 360 px e buco anche in orizzontale. serviArchivio sempre
    attivo (C-11); orologio prima di goto; dati sintetici. Gli E2E non importano src/app: i testi sono copiati qui. */
@@ -24,19 +24,22 @@ const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: strin
     'Qui vedrai gli allenamenti che Alessandro pubblica: niente si modifica né si cancella. Il tour lo riapri dal «?» in alto.'],
   ['view-history', '[data-testid="banner-trainer"] > span', 'La chiave è nel link',
     'Niente password né file: lo storico arriva cifrato e lo apre la chiave in fondo al link (#k=…). Se non si apre, qui leggi perché.', null],
-  ['view-history', '#glance .ghero', 'Colpo d\'occhio e stalli',
-    'L\'anello è la % di serie a target dell\'ultima seduta. Scorri: esito e RIR per esercizio, sedute per settimana, stallo e fatica.',
-    'Qui conti le sedute degli ultimi 7 giorni e il totale. Con la prima seduta pubblicata compare l\'ultima a colpo d\'occhio.'],
-  ['view-history', '[data-testid="settimana"] .swnav', 'Novità, su tua richiesta',
-    'Come hai chiesto: «Tutta la scheda» affianca le 6 settimane di ogni esercizio; «Settimana» dà serie, 1RM e note.',
+  ['view-history', '#storicoHub [data-p="seduta"]', 'Colpo d\'occhio e stalli',
+    'L\'anello è la % di serie a target dell\'ultima seduta. Tocca la card: esito e RIR per esercizio, stallo e fatica.',
+    'Qui comparirà l\'ultima seduta a colpo d\'occhio: % a target, serie e volume. Per ora non c\'è nulla di pubblicato.'],
+  ['view-history', '#storicoHub [data-p="scheda"]', 'Novità, su tua richiesta',
+    'Come hai chiesto: tocca la card della scheda per le 6 settimane affiancate di ogni esercizio, o «Settimana» per una.',
     'Come hai chiesto: con le sedute pubblicate qui vedi una riga per esercizio, settimana per settimana.'],
-  ['view-history', '#mappaMuscoli .mfig', 'Muscoli e progressione',
-    'Serie a settimana per muscolo, 7 giorni o media 4 settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',
-    'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7 giorni o media 4 settimane.'],
+  ['view-history', '#storicoHub [data-p="muscoli"]', 'Muscoli e progressione',
+    'Serie a settimana per muscolo. Tocca la card per la mappa: un muscolo mostra gli esercizi. In «Progressi» il grafico.',
+    'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7\u00a0giorni o media 4\u00a0settimane.'],
   ['view-report', '#view-report .noprint', 'Report e PDF',
     'Qui leggi la scheda: target contro eseguito, settimana per settimana. Scegli periodo o allenamento, poi «Salva PDF».',
     'Con le sedute pubblicate qui leggi target contro eseguito. Scegli periodo o singolo allenamento, poi «Salva PDF».'],
 ];
+/** Il primo passo della novità (solo nel percorso novita-trainer): lo Storico in riepilogo. Poi viene PASSI[3]. */
+const RIEPILOGO = ['view-history', '#storicoHub [data-p="seduta"]', 'Storico in riepilogo',
+  'Niente più pagine lunghe: ogni card riassume, toccala per il dettaglio. «‹ Storico» o il tasto indietro per tornare.'] as const;
 
 function archivio(sessioni = true): object {
   return {
@@ -228,7 +231,7 @@ test('chiave errata: il tour parte lo stesso e spiega l\'errore; testi «senza d
   await fermo(page);
   await avanti(page).click();
   await passo(page, 3);
-  await sulBersaglio(page, '#histTop .tiles');
+  await sulBersaglio(page, PASSI[2]![1]);
   await expect(tut(page).locator('.tut-testo')).toHaveText(PASSI[2]![4]!);
   await cardDentro(page, 3);
   await fermo(page);
@@ -238,7 +241,7 @@ test('chiave errata: il tour parte lo stesso e spiega l\'errore; testi «senza d
     return tut(page).locator('.tut-testo').textContent();
   }, { timeout: 10_000 }).toBe(PASSI[2]![3]);
   await passo(page, 3);
-  await sulBersaglio(page, '#glance .ghero');
+  await sulBersaglio(page, PASSI[2]![1]);
   await cardDentro(page, 3);
   await fermo(page);
   expect(await voci(page)).toEqual([]);
@@ -253,14 +256,12 @@ test('archivio pubblicato ma vuoto: passi 3–6 coi testi «senza dati», sempre
   await apri(page, 'trainer.html#k=' + CHIAVE_PROVA);
   await expect(page.locator('[data-testid="banner-trainer"]')).toContainText('Nessuno storico pubblicato per ora.');
   await page.clock.runFor(1400);
-  const attesi = ['[data-testid="banner-trainer"]', '[data-testid="banner-trainer"] > span', '#histTop .tiles', '[data-testid="settimana"]',
-    '#mappaMuscoli .mfig', '#view-report .noprint'];
   for (let n = 1; n <= N; n++) {
     await passo(page, n);
     const [, , titolo, testo, senza] = PASSI[n - 1]!;
     await expect(tut(page).locator('.tut-titolo')).toHaveText(titolo);
     await expect(tut(page).locator('.tut-testo')).toHaveText(senza ?? testo);
-    await sulBersaglio(page, attesi[n - 1]!);
+    await sulBersaglio(page, PASSI[n - 1]![1]);
     await cardDentro(page, n);
     if (n < N) await avanti(page).click();
   }
@@ -308,20 +309,31 @@ test('D-T5: il «?» si vede in vista trainer (44×44, «Tour guidato») e riapr
   expect(await databasi(page)).toEqual([]);
 });
 
-test('tour già visto: parte una volta il solo passo «Novità», col buco sulla tabella; «Chiudi» scrive la sua chiave e non riparte', async ({ page }) => {
+test('tour già visto: parte una volta la novità in due passi (riepilogo, poi la card della scheda); «Chiudi» scrive la sua chiave e non riparte', async ({ page }) => {
   await page.addInitScript((k) => { if (!sessionStorage.getItem('giro')) { localStorage.setItem(k, '1'); sessionStorage.setItem('giro', '1'); } },
     CHIAVI_LS.tourTrainer);
   await apri(page, 'trainer.html#k=' + CHIAVE_PROVA);
   await page.clock.runFor(1400);
-  await passo(page, 1, 1);
-  await expect(tut(page)).toHaveAttribute('data-percorso', 'novita-trainer');
-  await expect(tut(page).locator('.tut-titolo')).toHaveText(PASSI[3]![2]);
-  await expect(tut(page).locator('.tut-testo')).toHaveText(PASSI[3]![3]);
-  await sulBersaglio(page, PASSI[3]![1]);
-  await cardDentro(page, 1);
-  await fermo(page);
+  const giro = async (n: number, [vista, sel, titolo, testo]: readonly [string, string, string, string, ...unknown[]]): Promise<void> => {
+    await passo(page, n, 2);
+    await expect(tut(page)).toHaveAttribute('data-percorso', 'novita-trainer');
+    await expect(tut(page).locator('.tut-titolo')).toHaveText(titolo);
+    await expect(tut(page).locator('.tut-testo')).toHaveText(testo);
+    await expect(page.locator('#' + vista)).toHaveClass(/\bon\b/);
+    await sulBersaglio(page, sel);
+    await cardDentro(page, n);
+    await fermo(page);
+    expect(await voci(page), 'passo ' + String(n)).toEqual([[CHIAVI_LS.tourTrainer, '1']]);   // la novità non scrive prima della chiusura
+    await expect(avanti(page)).toHaveText(n === 2 ? 'Chiudi' : 'Avanti');
+  };
+  await giro(1, RIEPILOGO);
   await expect(tut(page).locator('[data-a="tut-indietro"]')).toBeDisabled();
-  await expect(avanti(page)).toHaveText('Chiudi');
+  await avanti(page).click();
+  await giro(2, PASSI[3]!);
+  await tut(page).locator('[data-a="tut-indietro"]').click();
+  await giro(1, RIEPILOGO);
+  await avanti(page).click();
+  await giro(2, PASSI[3]!);
   await avanti(page).click();
   await expect(tut(page)).toHaveCount(0);
   expect(await voci(page)).toEqual(FINE);
@@ -376,6 +388,18 @@ test('D-T8, CRITICA G3: ridimensionamento e orizzontale, il passo si riallinea e
   await fermo(page);
 });
 
+/** Righe di testo e titolo della card, bottoni sotto i 44 px, «Avanti» che trabocca. */
+const misura = (page: Page): Promise<{ testo: number; titolo: number; piccoli: number; trabocca: boolean }> => page.evaluate(() => {
+  const righe = (sel: string): number => {
+    const el = document.querySelector(sel);
+    return el ? el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight) : 99;
+  };
+  const b = Array.from(document.querySelectorAll('#tutHost .tut-card button')).map((x) => x.getBoundingClientRect());
+  const av = document.querySelector('#tutHost [data-a="tut-avanti"]');
+  return { testo: righe('#tutHost .tut-testo'), titolo: righe('#tutHost .tut-titolo'),
+    piccoli: b.filter((r) => r.width < 44 || r.height < 44).length, trabocca: av ? av.scrollWidth > av.clientWidth : true };
+});
+
 test.describe('a 360×640', () => {
   test.use({ viewport: { width: 360, height: 640 } });
 
@@ -384,16 +408,7 @@ test.describe('a 360×640', () => {
     await page.clock.runFor(1400);
     for (let n = 1; n <= N; n++) {
       await passo(page, n);
-      const m = await page.evaluate(() => {
-        const righe = (sel: string): number => {
-          const el = document.querySelector(sel);
-          return el ? el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight) : 99;
-        };
-        const b = Array.from(document.querySelectorAll('#tutHost .tut-card button')).map((x) => x.getBoundingClientRect());
-        const av = document.querySelector('#tutHost [data-a="tut-avanti"]');
-        return { testo: righe('#tutHost .tut-testo'), titolo: righe('#tutHost .tut-titolo'),
-          piccoli: b.filter((r) => r.width < 44 || r.height < 44).length, trabocca: av ? av.scrollWidth > av.clientWidth : true };
-      });
+      const m = await misura(page);
       expect(m.testo, 'passo ' + String(n)).toBeLessThanOrEqual(3.05);
       expect(m.titolo, 'passo ' + String(n)).toBeLessThanOrEqual(1.05);
       expect(m.piccoli, 'passo ' + String(n)).toBe(0);
@@ -404,5 +419,25 @@ test.describe('a 360×640', () => {
       if (n < N) await avanti(page).click();
     }
     await expect(avanti(page)).toHaveText('Chiudi Tour');
+  });
+
+  test('D-T6: novità in 3 righe al massimo, titoli in una, «Chiudi» non va a capo; bottoni da 44 px; card dentro la zona', async ({ page }) => {
+    await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.tourTrainer);
+    await apri(page, 'trainer.html#k=' + CHIAVE_PROVA);
+    await page.clock.runFor(1400);
+    for (const [i, [, sel]] of [RIEPILOGO, PASSI[3]!].entries()) {
+      const n = i + 1;
+      await passo(page, n, 2);
+      const m = await misura(page);
+      expect(m.testo, 'passo ' + String(n)).toBeLessThanOrEqual(3.05);
+      expect(m.titolo, 'passo ' + String(n)).toBeLessThanOrEqual(1.05);
+      expect(m.piccoli, 'passo ' + String(n)).toBe(0);
+      expect(m.trabocca, 'passo ' + String(n)).toBe(false);
+      await sulBersaglio(page, sel);
+      await cardDentro(page, n);
+      await fermo(page);
+      if (n === 1) await avanti(page).click();
+    }
+    await expect(avanti(page)).toHaveText('Chiudi');
   });
 });

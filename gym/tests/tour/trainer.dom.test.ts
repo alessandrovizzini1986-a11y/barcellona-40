@@ -1,6 +1,6 @@
 // Spotlight Tour del trainer agganciato a avviaTrainer (D-T3, D-T4, D-T5, D-T6; SPEC-TOUR §1.5, §4.2; CRITICA M6): parte
 // da solo 900 ms dopo il primo caricamento, anche in errore; 6 passi su Storico e Report coi testi «senza dati» quando
-// l'archivio è vuoto; «Chiudi Tour» e Esc scrivono SOLO tour_trainer_v2_done e tour_trainer_novita_scheda_done = '1'
+// l'archivio è vuoto; «Chiudi Tour» e Esc scrivono SOLO tour_trainer_v2_done e tour_trainer_novita_hub_done = '1'
 // (le uniche scritture locali della vista trainer, D-T3); chi il tour l'aveva già visto riceve una volta il solo passo
 // della novità «Settimana per esercizio»; IndexedDB mai aperto; con la chiave non riparte; il «?» lo riapre; un hashchange a tour aperto rifà il
 // passo coi dati nuovi. Guscio vero di gym/index.html in happy-dom (ogni rettangolo 0×0: card al centro, senza buco),
@@ -76,12 +76,15 @@ describe('vista trainer senza chiave (errore): D-T4, D-T3', () => {
     expect(q('#toasts')?.childElementCount ?? 0).toBe(0);              // niente toast di fine per il trainer
   });
 
-  it('tour già visto ma novità no: parte da solo il solo passo della novità, «Chiudi» scrive la sua chiave, poi più niente', async () => {
+  it('tour già visto ma novità no: partono da sole le due novità, «Chiudi» scrive la sua chiave, poi più niente', async () => {
     localStorage.setItem(CHIAVI_LS.tourTrainer, '1');
     await avviaTrainer('storico');
-    await pronto(1, 1);
+    await pronto(1, 2);
     expect(q('#tutHost .tut')?.dataset['percorso']).toBe('novita-trainer');
     expect(testoDi('.tut-titolo')).toBe(PERCORSO_NOVITA_TRAINER.passi[0]!.titolo);
+    tocca('#tutHost [data-a="tut-avanti"]');
+    await pronto(2, 2);
+    expect(testoDi('.tut-titolo')).toBe(PERCORSO_NOVITA_TRAINER.passi[1]!.titolo);
     expect(testoDi('[data-a="tut-avanti"]')).toBe('Chiudi');
     tocca('#tutHost [data-a="tut-avanti"]');
     expect(q('#tutHost')?.childElementCount).toBe(0);

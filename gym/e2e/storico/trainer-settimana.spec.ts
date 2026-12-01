@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
 import { S, seduta } from '../aiuti/fixture.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-10-23T18:00:00+02:00';
 
@@ -20,10 +21,11 @@ function archivio(): object {
   return { formato: 'ironhorse-archivio', v: 4, aggiornato: '2026-10-21T19:00:00.000Z', sessioni: [a1, b1, a2], luoghi: [] };
 }
 
-/** Apre la vista trainer; si parte da «Tutta la scheda», poi (se chiesto) si passa a «Settimana». */
+/** Apre la vista trainer e la pagina «Scheda e settimane» dello Storico; si parte da «Tutta la scheda», poi (se chiesto) si passa a «Settimana». */
 async function apri(page: Page, modo: 'settimana' | 'scheda' = 'settimana'): Promise<void> {
   await page.goto('trainer.html#k=' + CHIAVE_PROVA);
   await page.waitForURL(/index\.html\?trainer/);
+  await apriPaginaStorico(page, 'scheda');
   await expect(page.locator('[data-testid="settimana"].scheda-intera .swtab')).toBeVisible();
   if (modo === 'settimana') {
     await page.locator('[data-a="sett-modo"][data-v="settimana"]').click();

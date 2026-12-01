@@ -9,6 +9,7 @@ import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 import { scaricato } from '../aiuti/scaricato.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00';
 const GENERICO = 'Qualcosa non ha funzionato. I dati salvati sono al sicuro. (Dettagli: Impostazioni → Diagnostica)';
@@ -72,6 +73,7 @@ test('E-PQ-10 (a): riquadro d\'errore, le altre tab funzionano, «Riprova» e «
   await expect(page.locator('#planList')).toBeVisible();
   await tab(page, 'history');
   await riquadro.locator('[data-a="errore-riprova"]').click();
+  await apriPaginaStorico(page, 'sedute');
   await expect(page.locator('#sessList')).toBeVisible();
   await expect(page.locator('#view-history .riquadro-errore')).toHaveCount(0);
 

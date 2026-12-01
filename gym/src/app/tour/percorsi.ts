@@ -62,11 +62,11 @@ export const PERCORSO_ATLETA: Percorso = {
       bersagli: [{ sel: APERTA + ' .serie.next .sotto' }, { sel: APERTA + ' .serie .sotto' }],
       testo: '«prima\u00a0…» è la volta scorsa. Batti un record: ★\u00a0NEW\u00a0PR, anche sull\'1RM stimato. Il record di carico spuntato fa festa.' },
     { v: 'storico', icona: '💪', titolo: 'Storico e mappa dei muscoli',
-      bersagli: [{ sel: '#mappaMuscoli .mfig' }, { sel: '#mappaMuscoli' }],
-      testo: 'Serie a settimana sulla sagoma: tocca un muscolo colorato per vedere da dove arrivano. Più giù MEV, MAV e MRV indicativi.' },
+      bersagli: [{ sel: '#storicoHub [data-p="muscoli"]' }],
+      testo: 'Lo Storico è un riepilogo: tocca una card per il dettaglio. In «Muscoli» la sagoma con le serie a settimana per muscolo.' },
     { v: 'storico', icona: '🔒', titolo: 'Backup blindato e Briefing AI',
-      bersagli: [{ sel: '#datiHost .dati-card', cima: true }, { sel: '#btnExport' }],
-      testo: 'Backup cifrato AES-256 e 5\u00a0copie automatiche. Più su, 🤖\u00a0Briefing per coach AI: un riepilogo anonimo da copiare.' },
+      bersagli: [{ sel: '#storicoHub [data-p="dati"]' }],
+      testo: 'Backup cifrato AES-256 e 5\u00a0copie automatiche in «Dati e backup»; il 🤖\u00a0Briefing AI in «Ultima seduta».' },
   ],
 };
 
@@ -74,9 +74,8 @@ export const PERCORSO_ATLETA: Percorso = {
  *  È il passo 4 del tour del trainer e, da solo, il percorso PERCORSO_NOVITA_TRAINER per chi il tour l'aveva già visto. */
 const PASSO_NOVITA_SETTIMANA: Passo = {
   v: 'storico', icona: '🆕', titolo: 'Novità, su tua richiesta',
-  bersagli: [{ sel: '[data-testid="settimana"] .swnav', unione: '[data-testid="settimana"] .swgiorno' },
-    { sel: '[data-testid="settimana"]', cima: true }],
-  testo: 'Come hai chiesto: «Tutta la scheda» affianca le 6 settimane di ogni esercizio; «Settimana» dà serie, 1RM e note.',
+  bersagli: [{ sel: '#storicoHub [data-p="scheda"]' }],
+  testo: 'Come hai chiesto: tocca la card della scheda per le 6 settimane affiancate di ogni esercizio, o «Settimana» per una.',
   testoSenzaDati: 'Come hai chiesto: con le sedute pubblicate qui vedi una riga per esercizio, settimana per settimana.',
 };
 
@@ -95,13 +94,13 @@ export const PERCORSO_TRAINER: Percorso = {
       bersagli: [{ sel: '[data-testid="errore-trainer"]' }, { sel: '[data-testid="banner-trainer"] > span', margineV: 4 }, { sel: '[data-testid="banner-trainer"]' }],
       testo: 'Niente password né file: lo storico arriva cifrato e lo apre la chiave in fondo al link (#k=…). Se non si apre, qui leggi perché.' },
     { v: 'storico', icona: '🎯', titolo: 'Colpo d\'occhio e stalli',
-      bersagli: [{ sel: '#glance .ghero' }, { sel: '#histTop .tiles' }],
-      testo: 'L\'anello è la % di serie a target dell\'ultima seduta. Scorri: esito e RIR per esercizio, sedute per settimana, stallo e fatica.',
-      testoSenzaDati: 'Qui conti le sedute degli ultimi 7\u00a0giorni e il totale. Con la prima seduta pubblicata compare l\'ultima a colpo d\'occhio.' },
+      bersagli: [{ sel: '#storicoHub [data-p="seduta"]' }],
+      testo: 'L\'anello è la % di serie a target dell\'ultima seduta. Tocca la card: esito e RIR per esercizio, stallo e fatica.',
+      testoSenzaDati: 'Qui comparirà l\'ultima seduta a colpo d\'occhio: % a target, serie e volume. Per ora non c\'è nulla di pubblicato.' },
     PASSO_NOVITA_SETTIMANA,
     { v: 'storico', icona: '💪', titolo: 'Muscoli e progressione',
-      bersagli: [{ sel: '#mappaMuscoli .mfig' }, { sel: '#mappaMuscoli' }],
-      testo: 'Serie a settimana per muscolo, 7\u00a0giorni o media 4\u00a0settimane: toccane uno per gli esercizi. Più giù il carico migliore per seduta.',
+      bersagli: [{ sel: '#storicoHub [data-p="muscoli"]' }],
+      testo: 'Serie a settimana per muscolo. Tocca la card per la mappa: un muscolo mostra gli esercizi. In «Progressi» il grafico.',
       testoSenzaDati: 'Quando arrivano le serie, la figura si colora muscolo per muscolo: serie a settimana, 7\u00a0giorni o media 4\u00a0settimane.' },
     { v: 'report', icona: '🖨️', titolo: 'Report e PDF',
       bersagli: [{ sel: '#view-report .noprint' }, { sel: '#btnPrint' }],
@@ -110,8 +109,15 @@ export const PERCORSO_TRAINER: Percorso = {
   ],
 };
 
-/** Solo il passo della novità: parte da solo una volta per chi aveva già visto il tour del trainer (trainer.ts). */
+/** Novità del 01/12: lo Storico in riepilogo (card grandi, dettaglio al tocco). Solo nel percorso della novità. */
+const PASSO_RIEPILOGO: Passo = {
+  v: 'storico', icona: '🗂️', titolo: 'Storico in riepilogo',
+  bersagli: [{ sel: '#storicoHub [data-p="seduta"]' }],
+  testo: 'Niente più pagine lunghe: ogni card riassume, toccala per il dettaglio. «‹ Storico» o il tasto indietro per tornare.',
+};
+
+/** Le novità per chi aveva già visto il tour del trainer: parte da sola una volta (trainer.ts). */
 export const PERCORSO_NOVITA_TRAINER: Percorso = {
   id: 'novita-trainer', ultimo: 'Chiudi', chiaviFine: [CHIAVI_LS.novitaTrainer], vistaFine: null, toastFine: false,
-  passi: [PASSO_NOVITA_SETTIMANA],
+  passi: [PASSO_RIEPILOGO, PASSO_NOVITA_SETTIMANA],
 };

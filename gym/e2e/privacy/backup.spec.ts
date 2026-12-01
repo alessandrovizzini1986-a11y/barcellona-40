@@ -13,6 +13,7 @@ import { CHIAVI_TOUR, leggiIDB, seminaIDB } from '../aiuti/dati.ts';
 import { S, seduta, stato, statoV3 } from '../aiuti/fixture.ts';
 import { piattaformaFinta } from '../aiuti/piattaforma.ts';
 import { scaricato } from '../aiuti/scaricato.ts';
+import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00';
 const IDS = ['2026-11-03-b1', '2026-11-05-b2'];
@@ -35,6 +36,7 @@ async function apri(page: Page, semina: object | null): Promise<string[]> {
   await page.goto('./');
   await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');
   await page.locator('nav.tabs button[data-v=history]').click();
+  await apriPaginaStorico(page, 'dati');
   return dialoghi;
 }
 

@@ -1,16 +1,18 @@
-/* E2E dello Storico in vista trainer (P10; INV-168, INV-190, §4.5, §4.6, bp-3 §9.3 regola 5, bp-4 §8.5, §10.4):
-   tendine aperte coi corpi disegnati a blocchi, niente «Elimina sessione», briefing, landmark né «Da sistemare»,
-   mappa sui 7 giorni fino all'ultima seduta pubblicata. Archivio cifrato servito con serviArchivio (C-11); orologio
-   prima di goto con lo scarto di Roma; dati sintetici. */
+/* E2E dello Storico in vista trainer (P10; INV-168, §4.5, §4.6, bp-3 §9.3 regola 5, bp-4 §8.5, §10.4): riepilogo
+   con le 5 card (niente «Dati e backup») e pagine di dettaglio con ritorno da «‹ Storico» e dal tasto indietro;
+   tendine chiuse col corpo al tocco (dal 01/12, prima tutte aperte: INV-190), niente «Elimina sessione», briefing,
+   landmark né «Da sistemare», mappa sui 7 giorni fino all'ultima seduta pubblicata. Archivio cifrato servito con
+   serviArchivio (C-11); orologio prima di goto con lo scarto di Roma; dati sintetici. */
 import { expect, test, type Page } from '@playwright/test';
 import { CHIAVI_LS } from '../../src/costanti.ts';
 import { CHIAVE_PROVA, bustaDiProva, serviArchivio } from '../aiuti/busta-node.ts';
 import { S, seduta } from '../aiuti/fixture.ts';
+import { apriPaginaStorico, cardStorico, sezioneStorico, type PaginaStorico } from '../aiuti/storico-pagine.ts';
 
 const ORA = '2026-11-20T18:00:00+01:00';
 const x = (n: number, kg: number, reps: number) => Array.from({ length: n }, () => S(kg, reps));
 
-/** Sette sedute chiuse della Scheda 2, l'ultima il 05/11: più di un blocco di corpi (3 per passo). */
+/** Sette sedute chiuse della Scheda 2, l'ultima il 05/11. */
 function archivio(): object {
   const date = ['2026-10-13', '2026-10-15', '2026-10-20', '2026-10-22', '2026-10-27', '2026-11-03', '2026-11-05'];
   return {
@@ -38,18 +40,54 @@ test.beforeEach(async ({ context, page }) => {
   await page.addInitScript((k) => { localStorage.setItem(k, '1'); }, CHIAVI_LS.novitaTrainer);
 });
 
-test('INV-190: tutte le sedute aperte, coi corpi che arrivano a blocchi dalla più recente (§4.6)', async ({ page }) => {
+test('riepilogo: 5 card senza «dati», il tocco apre la pagina, «‹ Storico» e il tasto indietro tornano (#k= resta)', async ({ page }) => {
   await apri(page);
-  await expect(page.locator('#sessList details.sess:not([open])')).toHaveCount(0);
+  const hub = page.locator('#storicoHub'), pag = page.locator('#storicoPag');
+  await expect(hub).toBeVisible();
+  await expect(pag).toBeHidden();
+  await expect(page.locator('#storicoHub button.hcard[data-a="pag"]')).toHaveCount(5);
+  await expect(cardStorico(page, 'dati')).toHaveCount(0);
+  const titoli: [PaginaStorico, string][] = [
+    ['seduta', 'Ultima seduta'], ['scheda', 'Scheda e settimane'], ['muscoli', 'Muscoli'], ['progressi', 'Progressi'], ['sedute', 'Sedute'],
+  ];
+  for (const [i, [p, titolo]] of titoli.entries()) {
+    await expect(cardStorico(page, p), p).toBeVisible();
+    await cardStorico(page, p).click();
+    await expect(hub).toBeHidden();
+    await expect(sezioneStorico(page, p)).toBeVisible();
+    await expect(page.locator('#storicoPag section.spag:visible')).toHaveCount(1);
+    await expect(page.locator('#spagTitolo')).toHaveText(titolo);
+    await expect(page).toHaveURL(/#k=/);
+    // a turno «‹ Storico» e il tasto indietro del browser
+    if (i % 2) await page.goBack();
+    else await page.locator('[data-a="pag-indietro"]').click();
+    await expect(hub).toBeVisible();
+    await expect(pag).toBeHidden();
+    await expect(page).toHaveURL(/#k=/);
+  }
+  expect(new URL(page.url()).hash).toBe('#k=' + CHIAVE_PROVA);
+});
+
+test('tendine chiuse, il corpo si disegna al tocco (§4.6; prima tutte aperte, INV-190)', async ({ page }) => {
+  await apri(page);
+  await apriPaginaStorico(page, 'sedute');
+  await expect(page.locator('#sessList details.sess[open]')).toHaveCount(0);
   await expect(page.locator('#sessList details.sess').first()).toHaveAttribute('data-id', '2026-11-05-t6');
   await page.clock.runFor(200);
-  await expect(page.locator('#sessList details.sess .scmeta')).toHaveCount(7);
-  await expect(page.locator('#sessList details.sess[data-attesa]')).toHaveCount(0);
+  await expect(page.locator('#sessList .scmeta')).toHaveCount(0);       // niente corpi disegnati in idle
+  const prima = page.locator('#sessList details.sess').first();
+  await prima.locator('summary').click();
+  await expect(prima).toHaveAttribute('open', '');
+  await expect(prima.locator('.scmeta')).toHaveCount(1);
+  await expect(page.locator('#sessList .scmeta')).toHaveCount(1);
+  await expect(page.locator('#sessList details.sess[open]')).toHaveCount(1);
 });
 
 test('INV-168, §4.5: niente «Elimina sessione», briefing, landmark né «Da sistemare»', async ({ page }) => {
   await apri(page);
-  await page.clock.runFor(200);
+  await apriPaginaStorico(page, 'sedute');
+  const tendine = page.locator('#sessList details.sess');
+  for (let i = 0; i < 7; i++) await tendine.nth(i).locator('summary').click();
   await expect(page.locator('#sessList .scmeta')).toHaveCount(7);
   await expect(page.locator('[data-a="elimina-seduta"]')).toHaveCount(0);
   await expect(page.locator('[data-a="briefing"]')).toHaveCount(0);
@@ -60,25 +98,37 @@ test('INV-168, §4.5: niente «Elimina sessione», briefing, landmark né «Da s
 
 test('bp-3 §9.3 regola 5: la mappa guarda i 7 giorni fino all\'ultima seduta pubblicata; colpo d\'occhio visibile', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'muscoli');
   await expect(page.locator('#mappaMuscoli .mper')).toHaveText('Ultimi 7 giorni · al 05/11');
   await expect(page.locator('#mappaMuscoli polygon[data-m="dorsali"]').first()).not.toHaveClass('m f0');
-  await expect(page.locator('#glance .eyebrow').first()).toHaveText('Ultima seduta · 05/11/26');
   await page.locator('#mappaMuscoli .mriga[data-m="pettorali"]').click();
   await expect(page.locator('[data-testid="mappa-dettaglio"]')).toContainText('Pettorali');
+  await apriPaginaStorico(page, 'seduta');
+  await expect(page.locator('#glance .eyebrow').first()).toBeVisible();
+  await expect(page.locator('#glance .eyebrow').first()).toHaveText('Ultima seduta · 05/11/26');
 });
 
 test('colpo d\'occhio cliccabile: la tessera porta alle serie dell\'esercizio, l\'anello alla seduta; anche da tastiera', async ({ page }) => {
   await apri(page);
+  await apriPaginaStorico(page, 'seduta');
   const seduta = page.locator('#sessList details.sess[data-id="2026-11-05-t6"]');
   const tessera = page.locator('#glance .gt', { hasText: 'Hack squat' });
   await expect(tessera).toHaveAttribute('role', 'button');
   await tessera.click();
+  await expect(sezioneStorico(page, 'sedute')).toBeVisible();                // la tessera porta alla pagina «sedute»
+  await expect(page.locator('#spagTitolo')).toHaveText('Sedute');
   await expect(seduta).toHaveAttribute('open', '');
   const serie = seduta.locator('.sc', { hasText: 'Hack squat' });
   await expect(serie).toBeInViewport();
   await expect(serie).toBeFocused();
+  // di nuovo sulla pagina «seduta», l'anello da tastiera; la tendina si richiude prima per vedere che si riapre
+  await seduta.locator('summary').click();
+  await expect(seduta).not.toHaveAttribute('open', '');
+  await apriPaginaStorico(page, 'seduta');
   await page.evaluate(() => { window.scrollTo(0, 0); });
   await page.locator('#glance .ghero').focus();
   await page.keyboard.press('Enter');
+  await expect(sezioneStorico(page, 'sedute')).toBeVisible();
+  await expect(seduta).toHaveAttribute('open', '');
   await expect(seduta).toBeInViewport();
 });
