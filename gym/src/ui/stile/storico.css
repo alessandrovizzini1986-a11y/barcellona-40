@@ -408,3 +408,8 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-med
 #chartBox .chart .lbl{font-size:16px}
 .swscorri{display:none;margin:0 0 6px;font-size:var(--t-micro);font-weight:var(--p-forte);color:var(--testo-3);text-align:center}
 @media (max-width:639px){.scheda-intera .swscorri{display:block}}
+
+/* audit del 01/12: il dettaglio del muscolo toccato sulla figura stava sotto la nav. Ora resta appiccicato in basso,
+   sopra la nav, finché la mappa è sullo schermo: niente scorrimento, la figura non si sposta sotto il dito */
+#mappaMuscoli .mdett:has(> b){position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+  z-index:var(--z-header);background:var(--e2);border:1px solid var(--bordo-attivo);border-radius:var(--r2);box-shadow:var(--ombra-l3)}

@@ -24,7 +24,7 @@ import { disegnaGrafico } from '../componenti/grafici.ts';
 import { $, $$, delega, esc } from '../dom.ts';
 import { fmtData } from '../formato.ts';
 import { testo } from '../testi.ts';
-import { mostraInZona, scorriSottoTestata } from '../scorri.ts';
+import { scorriSottoTestata } from '../scorri.ts';
 import { T as TB, apriBriefing } from './briefing-foglio.ts';
 import { colpoDOcchio } from './colpo-occhio.ts';
 import { T as TS, daSistemareHtml, vociDaSistemare } from './da-sistemare.ts';
@@ -371,11 +371,6 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         s.ui.mappa.muscolo = s.ui.mappa.muscolo === m ? null : m;
         disegnaMappa();
         if (riga) $<HTMLElement>('#mappaMuscoli .mriga[data-m="' + m + '"]', host)?.focus();
-        else {
-          // dalla figura il dettaglio (sotto la figura) restava sotto la nav: lo si porta in vista
-          const dett = $('#mappaMuscoli .mdett', host);
-          if (dett && win && s.ui.mappa.muscolo) mostraInZona(dett, win);
-        }
         return;
       }
       case 'sett-modo': {
