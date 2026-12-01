@@ -97,7 +97,37 @@ export function creaControlloBlocco(s: Servizi, d: { win: Window; doc: Document;
       '<button type="button" class="btn" data-a="bl-termina">Termina e salva</button></div></div>';
   }
 
+  /** Pillola fissa sopra la nav quando il pannello è ridotto: tempo che corre e tocco per riaprire (audit del 01/12:
+   *  dopo «Riduci» il conto spariva dalla vista). */
+  let pillola: HTMLButtonElement | null = null;
+  function aggiornaPillola(b: StatoBlocco | null): void {
+    if (!b || pannello) {
+      if (pillola) pillola.hidden = true;
+      return;
+    }
+    if (!pillola) {
+      pillola = doc.createElement('button');
+      pillola.type = 'button';
+      pillola.className = 'blk-pillola';
+      pillola.addEventListener('click', () => { apriPannello(); });
+      doc.body.appendChild(pillola);
+    }
+    pillola.hidden = false;
+    const ora = s.adesso();
+    const testoP = b.tipo === 'emom'
+      ? '⏱ EMOM · minuto ' + String(Math.min(minutiPassati(b, ora), b.min - 1) + 1) + '/' + String(b.min) + ' · ' + tempo(restanteMs(b, ora))
+      : '⏱ AMRAP · ' + tempo(restanteMs(b, ora)) + ' · ' + String(b.rip) + ' rip';
+    if (pillola.textContent !== testoP) pillola.textContent = testoP;
+    pillola.setAttribute('aria-label', 'Riapri il cronometro: ' + testoP.replace('⏱ ', ''));
+    // sopra la Focus Bar se c'è, altrimenti sopra la nav
+    const fb = doc.getElementById('focus-bar'), nav = doc.querySelector('nav.tabs');
+    const sopra = fb && !fb.hidden && fb.getBoundingClientRect().height > 0 ? fb : nav;
+    const cima = sopra ? sopra.getBoundingClientRect().top : win.innerHeight;
+    pillola.style.bottom = String(Math.max(16, Math.round(win.innerHeight - cima + 12))) + 'px';
+  }
+
   function disegna(b: StatoBlocco | null): void {
+    aggiornaPillola(b);
     if (!pannello) return;
     if (!b) { pannello.chiudi(); return; }
     const c = pannello.el.querySelector('.pan .blk-host');
@@ -110,7 +140,7 @@ export function creaControlloBlocco(s: Servizi, d: { win: Window; doc: Document;
     if (b.tipo === 'amrap') {
       if (salvaAmrap) {
         segna(b, b.ex[0] ?? '', b.idx[0] ?? 0, b.rip);
-        s.toast('AMRAP finito: ' + String(b.rip) + ' ripetizioni segnate', 'good');
+        s.toast('AMRAP finito: ' + String(b.rip) + (b.rip === 1 ? ' ripetizione segnata' : ' ripetizioni segnate'), 'good');
       }
     } else {
       s.toast('EMOM finito: ' + String(b.segnati) + (b.segnati === 1 ? ' serie segnata' : ' serie segnate'), 'good');
@@ -158,7 +188,7 @@ export function creaControlloBlocco(s: Servizi, d: { win: Window; doc: Document;
     if (!b) return;
     pannello = apriFoglio(d.host, {
       titolo: b.tipo === 'emom' ? 'Cronometro EMOM' : 'Cronometro AMRAP', corpo: grezzo('<div class="blk-host"></div>'),
-      classe: 'blocco', chiudiSfondo: false, onChiudi: () => { pannello = null; s.router.invalida('ui'); },
+      classe: 'blocco', chiudiSfondo: false, onChiudi: () => { pannello = null; aggiornaPillola(leggi()); s.router.invalida('ui'); },
     });
     pannello.el.addEventListener('click', (e) => {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-a]') : null;
@@ -169,7 +199,7 @@ export function creaControlloBlocco(s: Servizi, d: { win: Window; doc: Document;
       s.schermo.tocco();
       if (a === 'bl-riduci') { pannello?.chiudi(); return; }
       if (a === 'bl-termina') {
-        const domanda = cur.tipo === 'amrap' ? 'Fermare l\'AMRAP e salvare ' + String(cur.rip) + ' ripetizioni?'
+        const domanda = cur.tipo === 'amrap' ? 'Fermare l\'AMRAP e salvare ' + String(cur.rip) + (cur.rip === 1 ? ' ripetizione?' : ' ripetizioni?')
           : 'Fermare l\'EMOM? Quello che hai fatto nei minuti finiti resta segnato.';
         if (!s.conferma(domanda)) return;
         chiudiBlocco(cur, true);

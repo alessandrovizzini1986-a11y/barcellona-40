@@ -398,3 +398,13 @@ svg.mappa:has(.m.sel) .m:not(.sel){opacity:.45;animation:m-attenua var(--dur-med
 .spag-indietro{min-height:var(--tocco);padding:0 14px}
 .spag-tit{font-size:var(--t-sezione);font-weight:var(--p-pieno);margin:0}
 @media (max-width:359px){.hgrid{grid-template-columns:1fr}}
+
+/* audit del 01/12: «‹ Storico» fisso sotto la testata (--testata-fondo lo scrive ui/scorri.ts), tessere col segno
+   «Serie ›», niente riquadro vuoto senza figura, etichette del grafico leggibili, indicazione dello scorrimento */
+.spag-testa{position:sticky;top:var(--testata-fondo,0px);z-index:calc(var(--z-header) - 1);background:var(--e0);
+  margin:0 -4px 12px;padding:8px 4px;box-shadow:0 10px 12px -12px var(--e0)}
+#glance .gvai{display:block;margin-top:6px;font-size:var(--t-piccolo);font-weight:var(--p-forte);color:var(--acc)}
+#glance .gfig:has(> .gdot:only-child){display:none}
+#chartBox .chart .lbl{font-size:16px}
+.swscorri{display:none;margin:0 0 6px;font-size:var(--t-micro);font-weight:var(--p-forte);color:var(--testo-3);text-align:center}
+@media (max-width:639px){.scheda-intera .swscorri{display:block}}

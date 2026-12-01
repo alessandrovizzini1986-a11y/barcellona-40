@@ -818,7 +818,8 @@ export interface Vista {
 }
 export interface Router {
   avvia(viste: readonly Vista[], iniziale: IdVista): void;
-  mostra(id: IdVista, opz?: { transizione?: boolean; scrollTop?: boolean }): void;
+  /** scrollY: posizione da ripristinare (ignorata con scrollTop). */
+  mostra(id: IdVista, opz?: { transizione?: boolean; scrollTop?: boolean; scrollY?: number }): void;
   /** Coalescente (un solo ridisegno per frame); le viste nascoste restano "sporche". */
   invalida(motivo: MotivoRidisegno): void;
   /** Disegna subito se sporca (tutorial, stampa, beforeprint, test). */

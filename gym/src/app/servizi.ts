@@ -42,6 +42,9 @@ import { creaCelebrazioni } from '../ui/componenti/festa.ts';
 import { creaToast } from '../ui/componenti/toast.ts';
 import { creaSezioneDati } from '../ui/dati/sezione.ts';
 import { creaBottoneSu } from '../ui/scorri.ts';
+
+/** Il foglio «Seduta salvata» dopo la festa della chiusura (cavallo e banner durano circa 2,5 s). */
+const RITARDO_BACKUP_FINE_MS = 2600;
 import { EVENTO_SEDUTA_CHIUSA } from '../ui/allenamento/azioni.ts';
 import { creaIntestazione } from '../ui/intestazione.ts';
 import { creaApiLuogo } from '../ui/luogo.ts';
@@ -396,7 +399,14 @@ export function creaServizi(d: {
   // bottone «↑» per tornare in cima, in ogni vista (anche trainer)
   tenta('servizi.su', () => { creaBottoneSu(doc, win); }, 'errore');
   // a seduta chiusa il foglio «Seduta salvata» col backup da caricare nella chat (EVENTO_SEDUTA_CHIUSA, azioni.ts)
-  if (sezione) doc.addEventListener(EVENTO_SEDUTA_CHIUSA, () => { tenta('servizi.backupFine', () => { sezione.proponiBackupFine(); }, 'errore'); });
+  // il foglio arriva a festa finita (cavallo, coriandoli e toast lo coprivano) e con la pagina riportata in cima
+  if (sezione) {
+    doc.addEventListener(EVENTO_SEDUTA_CHIUSA, () => {
+      win.setTimeout(() => {
+        tenta('servizi.backupFine', () => { win.scrollTo({ top: 0, behavior: 'instant' }); sezione.proponiBackupFine(); }, 'errore');
+      }, RITARDO_BACKUP_FINE_MS);
+    });
+  }
   const proteggi = (v: Vista): Vista => proteggiVista(v, {
     apriExport: () => {
       if (sezione) sezione.apriExport();

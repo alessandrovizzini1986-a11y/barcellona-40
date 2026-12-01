@@ -31,6 +31,14 @@ test.describe('cronometro EMOM/AMRAP (Scheda 3)', () => {
     await pannello(page).locator('[data-a="bl-riduci"]').click();
     await expect(pannello(page)).toHaveCount(0);
     await expect(card(page, 'push-up-sbarra-emom').locator('[data-a="blocco"]')).toHaveText('⏱ Riapri il cronometro');
+    // ridotto: la pillola sopra la nav tiene il conto e riapre il pannello (audit del 01/12)
+    const pillola = page.locator('.blk-pillola');
+    await expect(pillola).toBeVisible();
+    await expect(pillola).toContainText(/EMOM · minuto 2\/10/);
+    await pillola.click();
+    await expect(pannello(page)).toBeVisible();
+    await expect(pillola).toBeHidden();
+    await pannello(page).locator('[data-a="bl-riduci"]').click();
     await page.clock.runFor(120_000);
     await page.reload();
     await page.waitForFunction(() => document.documentElement.dataset.ihAvvio === 'ok');

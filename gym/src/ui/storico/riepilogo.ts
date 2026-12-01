@@ -12,6 +12,9 @@ import { fmtData } from '../formato.ts';
 import { pctATarget } from './colpo-occhio.ts';
 import { durataMin, mezzogiornoDi, schedaDi, settDi, settimanaDi, statDi } from './modello.ts';
 
+/** Evento sul documento: chi lo manda (lo Spotlight Tour prima di aprirsi) riporta lo Storico al riepilogo. */
+export const EVENTO_RIEPILOGO = 'ih:storico-riepilogo';
+
 /** Le pagine di dettaglio dello Storico. */
 export type PaginaStorico = 'seduta' | 'scheda' | 'muscoli' | 'progressi' | 'sedute' | 'dati';
 export const PAGINE: readonly PaginaStorico[] = ['seduta', 'scheda', 'muscoli', 'progressi', 'sedute', 'dati'];

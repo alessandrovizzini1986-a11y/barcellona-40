@@ -24,7 +24,7 @@ import { disegnaGrafico } from '../componenti/grafici.ts';
 import { $, $$, delega, esc } from '../dom.ts';
 import { fmtData } from '../formato.ts';
 import { testo } from '../testi.ts';
-import { scorriSottoTestata } from '../scorri.ts';
+import { mostraInZona, scorriSottoTestata } from '../scorri.ts';
 import { T as TB, apriBriefing } from './briefing-foglio.ts';
 import { colpoDOcchio } from './colpo-occhio.ts';
 import { T as TS, daSistemareHtml, vociDaSistemare } from './da-sistemare.ts';
@@ -36,7 +36,7 @@ import { sommariStorico } from './modello.ts';
 import { opzioniGrafico, puntiProgressione, sceltaGrafico, suggerimentoGrafico } from './progressione.ts';
 import { schedaCompilata } from './scheda-compilata.ts';
 import { corpoSeduta, listaSedute, riepilogoTop } from './sedute.ts';
-import { PAGINE, TITOLI, modelloRiepilogo, riepilogoHtml, type PaginaStorico } from './riepilogo.ts';
+import { EVENTO_RIEPILOGO, PAGINE, TITOLI, modelloRiepilogo, riepilogoHtml, type PaginaStorico } from './riepilogo.ts';
 import {
   modelloScheda, modelloSettimana, schedaHtml, schedeConSedute, settimaneConSedute, settimanaHtml, type ChiaveSettimana,
 } from './settimana.ts';
@@ -76,6 +76,8 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   /** Il <details> dei landmark resta com'era fra un disegno e l'altro (chiuso all'inizio, bp-4 §8.5). */
   let landmarkAperto = false;
   let graficoInCoda = false;
+  /** true quando l'esercizio del grafico l'ha scelto chi usa la pagina: da lì in poi non lo si cambia più. */
+  let graficoScelto = false;
   /** La pagina di dettaglio aperta (null = riepilogo). Solo memoria; il tasto indietro la chiude (history.pushState). */
   let paginaAperta: PaginaStorico | null = null;
   /** La settimana scelta con le frecce (solo memoria); null = l'ultima con sedute. */
@@ -158,9 +160,12 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     const tit = $('#spagTitolo', host);
     if (tit) tit.textContent = p ? TITOLI[p] : '';
     if (p === 'progressi') graficoDopo();
+    if (p === 'scheda') allaSettimana();                 // da nascosta la tabella non ha misure
   };
   /** Quante pagine dello Storico sono nella cronologia sopra il riepilogo (0 = riepilogo). */
   let profondita = 0;
+  /** L'ultima pagina chiusa: al ritorno sul riepilogo il fuoco va sulla sua card. */
+  let ultimaChiusa: PaginaStorico | null = null;
   /** Apre una pagina: ogni passaggio è un passo della cronologia, così il tasto indietro torna alla pagina di prima
    *  (dalla tessera della seduta all'elenco e indietro alla seduta); «‹ Storico» salta tutti i passi. */
   const vaiPagina = (p: PaginaStorico): void => {
@@ -181,11 +186,23 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     const nuova = o && PAGINE.includes(o.ihStorico as PaginaStorico) ? o.ihStorico as PaginaStorico : null;
     profondita = nuova && typeof o?.liv === 'number' ? o.liv : 0;
     if (nuova === paginaAperta) return;
+    if (paginaAperta) ultimaChiusa = paginaAperta;
     applicaPagina(nuova);
     win?.scrollTo({ top: 0, behavior: 'auto' });
-    if (nuova === null) $<HTMLElement>('#storicoHub [data-a="pag"]', host)?.focus({ preventScroll: true });
-    else $<HTMLElement>('#spagTitolo', host)?.focus({ preventScroll: true });
+    if (nuova === null) {
+      ($<HTMLElement>('#storicoHub [data-a="pag"][data-p="' + (ultimaChiusa ?? '') + '"]', host) ??
+        $<HTMLElement>('#storicoHub [data-a="pag"]', host))?.focus({ preventScroll: true });
+    } else $<HTMLElement>('#spagTitolo', host)?.focus({ preventScroll: true });
   });
+  // la tab «Storico» toccata mentre lo Storico è già aperto torna al riepilogo (secondo tocco = radice); la cattura
+  // arriva prima del router, quando la vista è ancora quella di prima del tocco
+  doc.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!(t instanceof Element) || !t.closest('nav.tabs button[data-v="history"]')) return;
+    if (host.classList.contains('on') && paginaAperta !== null) tornaAlRiepilogo();
+  }, true);
+  // il tour (e chi altro ne ha bisogno) chiede il riepilogo: i suoi passi indicano le card
+  doc.addEventListener(EVENTO_RIEPILOGO, () => { if (paginaAperta !== null) tornaAlRiepilogo(); });
 
   /** Colpo d'occhio cliccabile (richiesta di Stefano del 01/12): l'anello porta alla seduta nell'elenco, una tessera alle
    *  serie di quell'esercizio. Il markup resta quello della 1.0 (gli oro lo confrontano): ruolo, fuoco e azione si
@@ -204,7 +221,11 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     for (const gt of $$('#glance .gt', host)) {
       const nome = gt.querySelector('b')?.textContent ?? '';
       rendi(gt, 'vai-esercizio', nome);
+      // segno che la tessera si tocca (dopo il disegno: il markup del colpo d'occhio resta quello della 1.0)
+      if (!gt.querySelector('.gvai')) gt.insertAdjacentHTML('beforeend', '<span class="gvai" aria-hidden="true">Serie ›</span>');
     }
+    const hero = $('#glance .ghero .grow', host);
+    if (hero && !hero.querySelector('.gvai')) hero.insertAdjacentHTML('beforeend', '<span class="gvai" aria-hidden="true">Serie della seduta ›</span>');
   };
 
   /** Apre la seduta nell'elenco (disegnando il corpo se manca) e porta lo schermo alla seduta o all'esercizio. */
@@ -221,6 +242,15 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
     meta.focus({ preventScroll: true });
   };
 
+  /** «Tutta la scheda» è più larga dello schermo: la si porta sull'ultima settimana con sedute (la colonna dell'esercizio
+   *  resta ferma a sinistra), così si vede subito la settimana di adesso e si scorre indietro. */
+  const allaSettimana = (): void => {
+    const box = $('#settimanaBox .swscroll', host), th = $<HTMLElement>('#settimanaBox th.swora', host);
+    const fisso = $<HTMLElement>('#settimanaBox thead .swfix', host);
+    if (!box || !th || box.scrollWidth <= box.clientWidth) return;
+    box.scrollLeft = Math.max(0, th.offsetLeft - (fisso?.offsetWidth ?? 0) - 8);
+  };
+
   const vista: Vista = {
     id: 'storico',
     host,
@@ -229,6 +259,9 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       const d = s.dominio, ctx = s.contesto(), adesso = s.adesso();
       const es = tuttiEs(d, ctx);
       s.ui.graficoEx = sceltaGrafico(es, s.ui.graficoEx);
+      if (!graficoScelto && s.ui.graficoEx && puntiProgressione(d, s.ui.graficoEx).punti.length < 2) {
+        s.ui.graficoEx = es.find((x) => puntiProgressione(d, x.id).punti.length >= 2)?.id ?? s.ui.graficoEx;
+      }
       // §5.1: prima tutte le stringhe, poi le assegnazioni, così un errore non lascia la vista aggiornata a metà
       const glance = colpoDOcchio(d, ctx);
       const top = riepilogoTop(d, adesso);
@@ -258,6 +291,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       collegaGlance(chiuseConSerie(d).pop()?.id ?? null);
       metti('#histTop', top);
       metti('#settimanaBox', sett);
+      allaSettimana();
       mettiMappa(mappa);
       metti('#volumeBox', volume);
       const sel = $<HTMLSelectElement>('#chartEx', host);
@@ -337,19 +371,24 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         s.ui.mappa.muscolo = s.ui.mappa.muscolo === m ? null : m;
         disegnaMappa();
         if (riga) $<HTMLElement>('#mappaMuscoli .mriga[data-m="' + m + '"]', host)?.focus();
+        else {
+          // dalla figura il dettaglio (sotto la figura) restava sotto la nav: lo si porta in vista
+          const dett = $('#mappaMuscoli .mdett', host);
+          if (dett && win && s.ui.mappa.muscolo) mostraInZona(dett, win);
+        }
         return;
       }
       case 'sett-modo': {
         const v = el.dataset['v'];
-        if (!trainer || (v !== 'settimana' && v !== 'scheda')) return;
+        if (v !== 'settimana' && v !== 'scheda') return;
         modoSett = v;
         metti('#settimanaBox', htmlSettimana());
+        allaSettimana();
         $<HTMLElement>('#settimanaBox [data-a="sett-modo"][data-v="' + v + '"]', host)?.focus();
         return;
       }
       case 'sett-prec':
       case 'sett-succ': {
-        if (!trainer) return;
         const passo = azione === 'sett-prec' ? -1 : 1;
         if (modoSett === 'scheda') {
           const m = modelloScheda(s.dominio, s.contesto(), schedaScelta);
@@ -363,6 +402,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
           settimana = nuova;
         }
         metti('#settimanaBox', htmlSettimana());
+        allaSettimana();
         // il fuoco resta sulla freccia premuta; se è finita in fondo (disabilitata) passa all'altra
         const f = $<HTMLButtonElement>('#settimanaBox [data-a="' + azione + '"]', host);
         (f && !f.disabled ? f : $<HTMLButtonElement>('#settimanaBox [data-a="' + (azione === 'sett-prec' ? 'sett-succ' : 'sett-prec') + '"]', host))?.focus();
@@ -407,6 +447,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   delega(host, 'change', (azione, el) => {
     if (azione !== 'grafico' || !(el instanceof HTMLSelectElement)) return;
     s.ui.graficoEx = el.value;                            // r.3135: onchange = disegnaGrafico
+    graficoScelto = true;
     disegnaGraficoScelto();
   });
 

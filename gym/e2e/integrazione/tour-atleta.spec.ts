@@ -326,7 +326,9 @@ test('CRITICA M7: col cassetto aperto il «?» lo chiude; tasti e frecce sotto i
   const prima = await impronta(page);
   await riga(page, 'hack-squat', 0).locator('button.val[data-a="num"][data-f="kg"]').click();
   await expect(page.locator('#cassetto.aperto')).toBeVisible();
-  await page.locator('#btnHelp').click();
+  // col cassetto aperto la testata si ritira (audit del 01/12) e il «?» non si tocca: il clic arriva diretto, la garanzia
+  // da provare resta la stessa (il tour chiude il cassetto e sotto di lui non si scrive nulla)
+  await page.locator('#btnHelp').dispatchEvent('click');
   await passo(page, 1);
   await expect(page.locator('#cassetto')).toBeHidden();
   await page.keyboard.press('7');

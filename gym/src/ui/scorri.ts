@@ -48,6 +48,21 @@ export function scorriSottoTestata(el: Element, win: Window): void {
   win.setTimeout(fine, 900);                             // senza scrollend (Safari vecchi) o scorrimento nullo
 }
 
+/** Porta `el` nella zona utile (fra la testata e la nav o la Focus Bar) scorrendo il minimo; se è più alto della zona
+ *  ne mostra la cima. */
+export function mostraInZona(el: Element, win: Window): void {
+  const doc = win.document;
+  const r = el.getBoundingClientRect();
+  const alto = fondoTestata(doc) + MARGINE_PX;
+  const fb = doc.getElementById('focus-bar'), nav = doc.querySelector('nav.tabs');
+  const sotto = fb && !fb.hidden && fb.getBoundingClientRect().height > 0 ? fb : nav;
+  const basso = (sotto ? sotto.getBoundingClientRect().top : win.innerHeight) - MARGINE_PX;
+  let d = 0;
+  if (r.bottom > basso) d = r.bottom - basso;
+  if (r.top - d < alto) d = r.top - alto;
+  if (Math.abs(d) > 2) win.scrollBy({ top: d, behavior: riduciMovimento(win) ? 'auto' : 'smooth' });
+}
+
 /** Il bottone «↑» per tornare in cima: compare oltre `soglia` (predefinita due altezze di schermo). */
 export function creaBottoneSu(doc: Document, win: Window, soglia = (): number => win.innerHeight * 1.5): HTMLButtonElement {
   const b = doc.createElement('button');
@@ -65,6 +80,8 @@ export function creaBottoneSu(doc: Document, win: Window, soglia = (): number =>
   let inCoda = false;
   const aggiorna = (): void => {
     inCoda = false;
+    // fondo della testata come variabile CSS: lo usa «‹ Storico», fisso subito sotto di lei
+    doc.documentElement.style.setProperty('--testata-fondo', String(Math.round(fondoTestata(doc))) + 'px');
     const mostra = win.scrollY > soglia() && !doc.body.classList.contains('cassetto-aperto') && !doc.querySelector('#sheetHost .sheet');
     if (b.hidden === mostra) b.hidden = !mostra;
     if (!mostra) return;
@@ -81,5 +98,6 @@ export function creaBottoneSu(doc: Document, win: Window, soglia = (): number =>
   };
   win.addEventListener('scroll', pianifica, { passive: true });
   win.addEventListener('resize', pianifica);
+  pianifica();
   return b;
 }

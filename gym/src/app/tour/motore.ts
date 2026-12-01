@@ -17,6 +17,7 @@
      sovrapposti; Avanti e Indietro valgono solo a card pronta, Esc sempre.
    - Ridisegno a ogni scorrimento (un frame), riallineamento a ogni ridimensionamento o rotazione; stili scritti solo se
      cambiano. Tour chiuso = #tutHost vuoto e nessun ascoltatore, salvo il click delegato registrato una volta qui. */
+import { EVENTO_RIEPILOGO } from '../../ui/storico/riepilogo.ts';
 import type { IdVista, Servizi } from '../../types.ts';
 import { chiuseConSerie } from '../../dominio/metriche.ts';
 import { annota, tenta } from '../../errori/diagnostica.ts';
@@ -500,6 +501,8 @@ export function creaTour(s: Servizi, host: HTMLElement, opz: OpzioniTour): Tour 
       indice = 0;
       partenza = { vista: s.router.visibile(), y: win.scrollY };
       if (s.cassetto.aperto() !== null) s.cassetto.chiudi();
+      // i passi sullo Storico indicano le card del riepilogo: una pagina di dettaglio aperta si chiude
+      doc.dispatchEvent(new CustomEvent(EVENTO_RIEPILOGO));
       host.innerHTML = SCHELETRO;
       const radice = nodo(host, '.tut');
       n = {

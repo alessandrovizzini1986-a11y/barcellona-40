@@ -23,7 +23,7 @@ const SCHELETRO = '<div id="printhead"><h1>Report allenamenti · Alessandro Vizz
   '<div class="card noprint"><div class="row">' +
   '<select id="repPeriod" class="grow" data-a="periodo" aria-label="Periodo o singola giornata"></select>' +
   '<button class="btn pri" id="btnPrint" data-a="stampa">🖨️ Salva PDF</button></div>' +
-  '<p class="muted" style="margin-top:9px">Su Android: «Salva PDF» → destinazione «Salva come PDF», poi condividilo su WhatsApp col trainer.</p>' +
+  '<p class="muted noshare" style="margin-top:9px">Su Android: «Salva PDF» → destinazione «Salva come PDF», poi condividilo su WhatsApp col trainer.</p>' +
   '</div><div id="reportBody"></div>';
 
 export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaCompilata(sessione: Sessione): string }): Vista {

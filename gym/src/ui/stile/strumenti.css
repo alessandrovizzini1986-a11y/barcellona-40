@@ -280,3 +280,14 @@ body.focus-aperto #focus-bar{bottom:calc(82px + env(safe-area-inset-bottom));z-i
 .blk-round{min-height:var(--tasto-h);font-size:var(--t-titolo)}
 .blk-azioni{display:flex;gap:8px}
 .blk-azioni .btn{flex:1;min-height:var(--tocco)}
+
+/* audit del 01/12: col cassetto aperto la testata si ritira (su 640 px restavano 58 px fra testata e cassetto, meno di
+   una riga) e la riga in modifica si ferma 12 px sotto il bordo invece che sotto la testata */
+body.cassetto-aperto header.top{transform:translateY(-110%);transition:transform var(--dur-media) var(--ease)}
+body.cassetto-aperto .serie{scroll-margin-top:12px}
+
+/* pillola del cronometro ridotto (blocco.ts): sopra la nav, a sinistra (a destra c'è «↑»), tocco = riapre il pannello */
+.blk-pillola{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px);
+  z-index:var(--z-fb);min-height:var(--tocco);padding:0 16px;border-radius:99px;font:inherit;font-weight:var(--p-pieno);
+  font-variant-numeric:tabular-nums;color:var(--inchiostro);background:var(--grad-ambra);border:0;box-shadow:var(--glow-ambra);cursor:pointer}
+.blk-pillola[hidden]{display:none}

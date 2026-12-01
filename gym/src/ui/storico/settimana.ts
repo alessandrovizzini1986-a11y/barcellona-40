@@ -432,8 +432,11 @@ export function schedaHtml(m: ModelloScheda | null): string {
   const freccia = (a: 'sett-prec' | 'sett-succ', attiva: boolean, etichetta: string, segno: string): string =>
     '<button type="button" class="btn swnavb" data-a="' + a + '" aria-label="' + esc(etichetta) + '"' + (attiva ? '' : ' disabled') + '>' + segno + '</button>';
   const sett = Array.from({ length: m.settimane }, (_, k) => k);
+  // l'ultima settimana con almeno una seduta: la vista ci porta lo scorrimento orizzontale
+  const ora = Math.max(0, ...m.gruppi.flatMap((g) => g.righe.flatMap((r) => r.celle.flatMap((c, k) => (c ? [k] : [])))));
   const testa = '<thead><tr><th scope="col" class="swfix">' + esc(T.esercizio) + '</th>' +
-    sett.map((k) => '<th scope="col">S' + String(k + 1) + '<small>' + esc(dataCorta(piuGiorni(m.inizio, k * 7))) + '</small></th>').join('') +
+    sett.map((k) => '<th scope="col"' + (k === ora ? ' class="swora"' : '') + '>S' + String(k + 1) + '<small>' +
+      esc(dataCorta(piuGiorni(m.inizio, k * 7))) + '</small></th>').join('') +
     '<th scope="col">' + esc(T.andamento) + '</th></tr></thead>';
   const corpo = m.gruppi.map((g) => '<tbody class="swg"><tr class="swgiorno"><th colspan="' + String(m.settimane + 2) +
     '" scope="colgroup"><span class="swgn">' + esc(g.nome) + '</span></th></tr>' +
@@ -445,6 +448,7 @@ export function schedaHtml(m: ModelloScheda | null): string {
     '<div class="swnav">' + freccia('sett-prec', m.indice > 0, T.schedaPrec, '‹') +
     '<div class="swtit" aria-live="polite"><b>' + esc(titolo) + '</b><span>' + esc(sotto) + '</span></div>' +
     freccia('sett-succ', m.indice < m.totale - 1, T.schedaSucc, '›') + '</div>' +
+    '<p class="swscorri" aria-hidden="true">‹ scorri la tabella per tutte le settimane ›</p>' +
     '<div class="swscroll swlargo" tabindex="0" role="region" aria-label="' + esc(T.scorri) + '"><table class="swtab swmat" style="--sw-n:' + String(m.settimane) + '"><caption class="swcap">' + esc(T.titoloScheda + ': ' + titolo) + '</caption>' +
     testa + corpo + '</table></div><p class="muted swleg">' + esc(T.legendaScheda) + '</p></div>';
 }

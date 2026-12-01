@@ -55,6 +55,8 @@ export function creaRouter(d: { nav: HTMLElement; doc: Document; win: Window; ap
     d.win.requestAnimationFrame(frame);
   };
 
+  /** scrollY lasciato in ogni vista, per tornarci cambiando tab. */
+  const posizioni = new Map<string, number>();
   const router: Router = {
     get gen() { return gen; },
 
@@ -70,7 +72,11 @@ export function creaRouter(d: { nav: HTMLElement; doc: Document; win: Window; ap
           const id = idDaDataV(b?.dataset['v']);
           if (!id || !viste.has(id)) return;
           d.aptica.vibra('tap', 'tocco');
-          router.mostra(id, { transizione: true, scrollTop: true });
+          // la tab già aperta porta in cima; un'altra tab torna dov'era rimasta (audit del 01/12: si perdeva il punto)
+          const stessa = id === visibile;
+          posizioni.set(visibile, d.win.scrollY);
+          if (stessa) router.mostra(id, { transizione: true, scrollTop: true });
+          else router.mostra(id, { transizione: true, scrollY: posizioni.get(id) ?? 0 });
         });
         d.win.addEventListener('beforeprint', () => {
           if (viste.has('report')) router.assicuraDisegnata('report');
@@ -91,6 +97,7 @@ export function creaRouter(d: { nav: HTMLElement; doc: Document; win: Window; ap
         const v = viste.get(id);
         if (v && v.genDisegnata < gen) disegna(v);
         if (opz.scrollTop) d.win.scrollTo({ top: 0, behavior: 'instant' });
+        else if (opz.scrollY !== undefined) d.win.scrollTo({ top: opz.scrollY, behavior: 'instant' });
       };
       // View Transition dove c'è e senza «riduci movimento» (r.3468), altrimenti cambio secco
       if (opz.transizione && typeof d.doc.startViewTransition === 'function' && !riduciMovimento(d.win)) {
