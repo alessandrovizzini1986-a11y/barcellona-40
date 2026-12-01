@@ -26,6 +26,9 @@ import { corrente, modelloRampa, prossimoPlank, rampeManuali, type Corrente } fr
 
 const nulla = (): Promise<void> => Promise.resolve();
 
+/** Evento sul documento a seduta chiusa: lo ascolta la sezione Dati per proporre il backup di fine seduta. */
+export const EVENTO_SEDUTA_CHIUSA = 'ih:seduta-chiusa';
+
 /** Ultimo passo di ogni gesto: azzera l'inattività e rivaluta il wake lock, in modo sincrono (bp-2 §7.3). */
 function gesto(s: Servizi): void {
   s.schermo.tocco();
@@ -282,6 +285,8 @@ export const azioni: {
     const chiusa = ref.x;
     if (chiusa) applicaEffetti(s, esitoChiusura(s.dominio, s.contesto(), { sessione: chiusa, volPrec, adesso }));
     gesto(s);
+    // a seduta chiusa la sezione Dati propone il backup di fine seduta (servizi.ts ascolta l'evento)
+    if (chiusa) globalThis.document?.dispatchEvent(new CustomEvent(EVENTO_SEDUTA_CHIUSA, { detail: { id } }));
     return p;
   },
 

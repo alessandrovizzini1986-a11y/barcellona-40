@@ -57,3 +57,17 @@ test.describe('annullo della seduta (INV-103)', () => {
     await expect(toast(page, 'Nessuna sessione da annullare')).toBeVisible();
   });
 });
+
+test.describe('backup di fine seduta (richiesta del 01/12)', () => {
+  test('chiusa la seduta compare «Seduta salvata»: «⬇ Scarica il backup» consegna il backup in chiaro, «Più tardi» chiude', async ({ page }) => {
+    await apri(page, { ora: ORA_S2, stato: conDueSerie(), fermo: true });
+    await page.locator('#btnCloseSession').click();
+    const foglio = page.locator('#sheetHost .sheet', { hasText: 'Seduta salvata' });
+    await expect(foglio).toBeVisible();
+    await expect(foglio).toContainText('caricalo nella chat con Claude');
+    const [scarica] = await Promise.all([page.waitForEvent('download'), foglio.locator('[data-a="backup-fine"]').click()]);
+    expect(scarica.suggestedFilename()).toMatch(/^ironhorse-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    await expect(toast(page, /Backup/)).toBeVisible();
+    await expect(foglio).toHaveCount(0);
+  });
+});

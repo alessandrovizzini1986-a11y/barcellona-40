@@ -34,6 +34,10 @@ import {
 /** Testi nuovi di P06 che non stanno nel catalogo di ui/testi.ts (P07): rapporto P06. I bottoni della 1.0 (r.959–983)
  *  sono verbatim. */
 const T = {
+  fineTitolo: 'Seduta salvata ✅',
+  fineSpiega: 'Scarica il backup di oggi e caricalo nella chat con Claude: così aggiorna lo storico che vede Stefano.',
+  fineBottone: '⬇ Scarica il backup',
+  fineDopo: 'Più tardi',
   importa: '⬆️ Importa backup',
   ripristina: '☁️ Ripristina dal sito',
   azzeraStorico: '🧹 Azzera lo storico',
@@ -78,7 +82,7 @@ const installata = (): boolean => {
 const testoErrore = (e: unknown): string => (e instanceof ErroreCifratura ? messaggioCifratura(e.codice, 'app-backup') : testo('errore.azione'));
 
 export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<string | null>; installazione: 'ios' | 'nessuno';
-  rapporto: RapportoAvvio | null; idb: IDBFactory | null; storage: Storage | null }): { disegna(host: HTMLElement): void; apriExport(): void } {
+  rapporto: RapportoAvvio | null; idb: IDBFactory | null; storage: Storage | null }): { disegna(host: HTMLElement): void; apriExport(): void; proponiBackupFine(): void } {
   const collegati = new WeakSet<HTMLElement>();
   let host: HTMLElement | null = null;
   /** Letti in modo asincrono a ogni disegno (solo lettura): undefined = non ancora letti. */
@@ -198,6 +202,30 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     delega(f.el, 'click', (azione) => {
       if (azione === 'backup-chiaro') { f.chiudi(); s.esegui('esporta-chiaro', via(esportaChiaro)); }
       else if (azione === 'backup-cifrato') { f.chiudi(); s.esegui('esporta-cifrato', via(() => esportaCifrato(riquadro))); }
+    });
+  };
+
+  /** Fine seduta (richiesta del 01/12): foglio con «⬇ Scarica il backup», il file da caricare nella chat di Claude per
+   *  aggiornare lo storico di Stefano. Il salvataggio parte dal tocco sul bottone (iOS vuole un gesto fresco), senza
+   *  la conferma dell'export in chiaro: il foglio dice già a cosa serve il file. */
+  const proponiBackupFine = (): void => {
+    const f = apriFoglio(hostFogli(), {
+      titolo: T.fineTitolo, classe: 'dati-foglio',
+      corpo: html`<div class="body"><p>${T.fineSpiega}</p></div>
+        <button type="button" class="btn pri dati-largo" data-a="backup-fine">${T.fineBottone}</button>
+        <button type="button" class="btn ghost dati-largo" data-close>${T.fineDopo}</button>`,
+    });
+    delega(f.el, 'click', (azione) => {
+      if (azione !== 'backup-fine') return;
+      f.chiudi();
+      s.esegui('backup-fine', () => {
+        const { nome, blob } = backupInChiaro(stato(), dati());
+        return s.salvaFile(nome, blob, 'application/json').then((e) => {
+          if (e === 'annullato') return;
+          segnaExport();
+          s.toast(testo('backup.scaricato'), 'good');
+        });
+      });
     });
   };
 
@@ -543,6 +571,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
      *  (P12), che serve proprio quando lo Storico, e con lui #datiHost, non si disegna. Se anche l'export lancia (foglio
      *  o flusso dopo la scelta) scarica il salvagente: il catch di proteggiVista non lo vedrebbe mai (C-03). */
     apriExport() { esegui('esporta', conSalvagente(() => { sceltaBackup(true); })); },
+    proponiBackupFine,
     disegna(h) {
       host = h;
       if (s.modo === 'trainer') { h.innerHTML = ''; return; }

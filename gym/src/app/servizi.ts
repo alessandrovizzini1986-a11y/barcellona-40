@@ -41,6 +41,7 @@ import { creaVistaAllenamento } from '../ui/allenamento/vista.ts';
 import { creaCelebrazioni } from '../ui/componenti/festa.ts';
 import { creaToast } from '../ui/componenti/toast.ts';
 import { creaSezioneDati } from '../ui/dati/sezione.ts';
+import { EVENTO_SEDUTA_CHIUSA } from '../ui/allenamento/azioni.ts';
 import { creaIntestazione } from '../ui/intestazione.ts';
 import { creaApiLuogo } from '../ui/luogo.ts';
 import { creaVistaReport } from '../ui/report/vista.ts';
@@ -391,6 +392,8 @@ export function creaServizi(d: {
     versioneApp: versioneSW, installazione: suggerisciInstallazione(win), rapporto: d.rapporto,
     idb: tenta('servizi', () => win.indexedDB) ?? null, storage,
   });
+  // a seduta chiusa il foglio «Seduta salvata» col backup da caricare nella chat (EVENTO_SEDUTA_CHIUSA, azioni.ts)
+  if (sezione) doc.addEventListener(EVENTO_SEDUTA_CHIUSA, () => { tenta('servizi.backupFine', () => { sezione.proponiBackupFine(); }, 'errore'); });
   const proteggi = (v: Vista): Vista => proteggiVista(v, {
     apriExport: () => {
       if (sezione) sezione.apriExport();
