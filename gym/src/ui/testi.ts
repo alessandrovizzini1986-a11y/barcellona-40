@@ -85,6 +85,7 @@ export const TESTI: Readonly<Record<string, string>> = {
   'plank.completato': 'Plank {sec}" completato',
   'plank.restano': ' · ne restano {n}',
   'plank.finito': ' · esercizio finito',
+  'plank.oraLato': ' · ora {lato}',
   'timer.riscaldamento': 'Timer riscaldamento avviato',
   'timer.stretching': 'Timer stretching avviato',
 

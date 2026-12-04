@@ -14,7 +14,8 @@ import { testo } from '../testi.ts';
 import { scorriSottoTestata } from '../scorri.ts';
 import { applicaEffetti } from './effetti.ts';
 import { disegnaFocus } from './focus.ts';
-import { corrente } from './modello.ts';
+import { corrente, prossimoPlank } from './modello.ts';
+import { nomeLato } from './riga-serie.ts';
 
 /** Il giorno piatto della seduta stessa (scheda e settimana della seduta, non del calendario). */
 function giornoDi(s: Servizi, ses: Sessione) {
@@ -60,7 +61,10 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
     if (!x) return no;
     const restano = (x.esercizi[exId] ?? []).filter((r) => !r.fatta).length + Math.max(0, ex.serie - (x.esercizi[exId]?.length ?? 0));
     if (viva) {
-      sv.toast(testo('plank.completato', { sec: secondi }) + (restano ? testo('plank.restano', { n: restano }) : testo('plank.finito')), 'good');
+      // side plank: si dice quale lato tocca adesso invece di quante ne restano (richiesta del 04/12)
+      const prossimo = sv.dominio.cat.defById(exId)?.lati === true && restano ? prossimoPlank(ex, x) : null;
+      sv.toast(testo('plank.completato', { sec: secondi }) + (prossimo ? testo('plank.oraLato', { lato: nomeLato(prossimo.idx) })
+        : restano ? testo('plank.restano', { n: restano }) : testo('plank.finito')), 'good');
       // INV-129: stesso esitoSpunta della spunta manuale (record, allenamento completato); il motore ha già vibrato
       // «esercizio» e gestisce recupero e cavallo, quindi qui niente vibrazioni (una sola per spunta, INV-095).
       // «✔ {nome} completato» ripeterebbe il toast qui sopra («· esercizio finito»): la 1.0 ne dava uno (r.2832)

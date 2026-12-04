@@ -48,6 +48,7 @@ describe('testi.ts', () => {
   it('ogni testo ereditato è nella 1.0 verbatim, a meno dei segnaposto (INV-249); le eccezioni sono solo i testi nuovi dichiarati', () => {
     const v1 = readFileSync(new URL('../oracolo-v1/index.html', import.meta.url), 'utf8');
     const NUOVI = new Set([
+      'plank.oraLato',                            // side plank a lati alternati (richiesta del 04/12)
       // contratto §5.5
       'contesto.daSeduta', 'schermo.limite', 'azione.occupato', 'salva.fallito', 'condividi.android', 'azzera.copia', 'browser.vecchio',
       // bp-3 §15

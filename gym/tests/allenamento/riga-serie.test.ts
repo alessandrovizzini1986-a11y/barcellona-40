@@ -2,10 +2,10 @@
 // aria-label completi, prefisso «A» per gli assistiti, niente colonna kg per il plank, esc() su tutto ciò che viene dai
 // dati. Pure, in node.
 import { describe, expect, it } from 'vitest';
-import { FIG } from '../../src/catalogo/catalogo.ts';
+import { FIG, catalogo } from '../../src/catalogo/catalogo.ts';
 import type { EsercizioPiatto } from '../../src/types.ts';
 import { cardEsercizio, listaHtml } from '../../src/ui/allenamento/card.ts';
-import { costruisciModelloAllenamento, corrente, type ModelloCard } from '../../src/ui/allenamento/modello.ts';
+import { costruisciModelloAllenamento, corrente, modelloCard, type ModelloCard } from '../../src/ui/allenamento/modello.ts';
 import { badgeLive, etichettaKg, intestazioneColonne, rigaSerie, type ModelloRiga } from '../../src/ui/allenamento/riga-serie.ts';
 import { ORA_S1, S, banco } from './aiuti.ts';
 
@@ -239,6 +239,37 @@ describe('card (INV-076, INV-081, INV-126)', () => {
       '<span class="muted">Parte il countdown: a fine tempo vibra e segna la serie da sola. Lo schermo resta acceso.</span></div>');
     expect(cardEsercizio(aperta, { ...AMB, plankInCorso: 'plank', schermoSupportato: false })).toContain('>■ Ferma il plank</button>' +
       '<span class="muted">Parte il countdown: a fine tempo vibra e segna la serie da sola.</span>');
+  });
+
+  it('side plank a lati alternati: «1 SX», «1 DX», aria «Lato destro 1», bottone «▶ Avvia destro 1» (04/12)', () => {
+    const mp = costruisciModelloAllenamento(b1.s);
+    const p = mp.card.find((c) => c.ex.id === 'plank') as ModelloCard;
+    const sx = rigaSerie(riga(p.ex, { i: 0, lato: 'sx', reps: { valore: 20, origine: 'target' } }));
+    const dx = rigaSerie(riga(p.ex, { i: 1, lato: 'dx', reps: { valore: 20, origine: 'target' } }));
+    expect(sx).toContain('>1<i class="mx lato">SX</i></span>');
+    expect(dx).toContain('>1<i class="mx lato">DX</i></span>');
+    expect(dx).toContain('aria-label="Lato destro 1, secondi: 20, proposto. Modifica"');
+    expect(dx).toContain('aria-label="Lato destro 1 fatta"');
+    const aperta = { ...p, aperto: true, righe: [], plank: { idx: 3, sec: 20 }, lati: true as const };
+    expect(cardEsercizio(aperta, AMB)).toContain('data-a="plank">▶ Avvia destro 2 · 20"</button>');
+    // senza lati resta tutto come prima
+    expect(rigaSerie(riga(p.ex, { i: 1 }))).toContain('>2</span>');
+  });
+
+  it('Scheda 3 vera, giorno B: il side plank ha 6 righe SX/DX alternate e parte da «sinistro 1»', () => {
+    const b3 = banco({ cat: catalogo, ora: '2026-12-04T18:00:00', giorno: 'B' });
+    const m3 = costruisciModelloAllenamento(b3.s);
+    const c = m3.card.find((x) => x.ex.id === 'side-plank') as ModelloCard;
+    expect(c.ex.serie).toBe(6);
+    expect(c.plank).toEqual({ idx: 0, sec: 20 });
+    expect(c.target).toBe('3 × 20" per lato');
+    const h = cardEsercizio({ ...c, aperto: true, righe: [] }, AMB);
+    expect(h).toContain('▶ Avvia sinistro 1 · 20"');
+    expect(h).toContain('3 serie per lato · rec 30&quot; fra un lato e l&#39;altro · Core');
+    expect(c.sommario).toBe('3 × 20" per lato');
+    const g = corrente(b3.s).giorno;
+    const aperta = g ? modelloCard(b3.s, corrente(b3.s), g, c.ex, { attivo: null, aperto: true }) : null;
+    expect(aperta?.righe.map((r) => r.lato)).toEqual(['sx', 'dx', 'sx', 'dx', 'sx', 'dx']);
   });
 
   it('RT: «30 ripetizioni totali», cronometro, «▶ Parti», campo «RT fatte», «■ Chiudi e salva» (INV-130)', () => {

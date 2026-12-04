@@ -107,3 +107,25 @@ test.describe('cronometro EMOM/AMRAP (Scheda 3)', () => {
     expect(await serieIDB(page, 'chin-up-fronte-amrap', 0)).toEqual({ kg: null, reps: 6, fatta: true });   // corpo: kg vuoto, come la spunta
   });
 });
+
+test.describe('side plank a lati alternati (Scheda 3, richiesta del 04/12)', () => {
+  test('6 righe 1 SX, 1 DX…; il countdown segna «sinistro 1» e il bottone passa a «destro 1»', async ({ page }) => {
+    await apri(page, ORA_S3);
+    await page.locator('#dayChips button[data-g="B"]').click();
+    await apriCard(page, 'side-plank');
+    const c = card(page, 'side-plank');
+    await expect(c.locator('.serie')).toHaveCount(6);
+    await expect(c.locator('.serie .n')).toHaveText(['1SX', '1DX', '2SX', '2DX', '3SX', '3DX']);
+    const avvia = c.locator('[data-a="plank"]');
+    await expect(avvia).toHaveText('▶ Avvia sinistro 1 · 20"');
+    await avvia.click();
+    await page.clock.runFor(21_000);
+    await expect(c.locator('.serie.fatta')).toHaveCount(1);
+    await expect(c.locator('.serie').first()).toHaveClass(/fatta/);
+    await expect(avvia).toHaveText('▶ Avvia destro 1 · 20"');
+    await expect(page.locator('.toast').filter({ hasText: 'Plank 20" completato · ora destro 1' })).toHaveCount(1);
+    await c.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: test.info().outputPath('side-plank.png') });
+    expect((await new AxeBuilder({ page }).include('#workoutList article.ex[data-ex="side-plank"]').analyze()).violations).toEqual([]);
+  });
+});

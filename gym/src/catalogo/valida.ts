@@ -200,6 +200,12 @@ function validaEsercizio(e: Oggetto, pe: string, settimane: number, errore: Segn
     }
   }
 
+  // Regola 13: serie alternate sinistro/destro, solo a tempo e in numero pari ogni settimana
+  if (e.lati !== undefined) {
+    if (e.lati !== true || e.tipo !== 'tempo') errore(pe + ' › lati', 'solo true, su un esercizio a tempo');
+    else if (Array.isArray(e.w) && !e.w.every((s) => Array.isArray(s) && s.length % 2 === 0)) errore(pe + ' › lati', 'serie in numero pari ogni settimana (un sinistro e un destro)');
+  }
+
   // Regola 8
   if (e.passo !== undefined && (!numero(e.passo) || e.passo <= 0)) errore(pe + ' › passo', 'deve essere > 0');
   if (e.doppio !== undefined && e.doppio !== 'lato' && e.doppio !== 'mano') errore(pe + ' › doppio', 'deve essere lato o mano');

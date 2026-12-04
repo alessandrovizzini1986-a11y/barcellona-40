@@ -16,6 +16,13 @@ export interface ModelloRiga {
   /** In più rispetto a §3.10 (facoltativo): la serie della volta scorsa da cui viene `prec`, per la forma parlata di
    *  bp-4 §9.1 («la volta scorsa 17,5 chili per lato per 10»). */
   precSerie?: Serie | null;
+  /** In più rispetto a §3.10 (facoltativo): il lato della serie per gli esercizi con `lati` (side plank). */
+  lato?: 'sx' | 'dx';
+}
+
+/** «sinistro 2» per la serie i di un esercizio a lati alternati (serie pari = sinistro). */
+export function nomeLato(i: number): string {
+  return (i % 2 === 0 ? 'sinistro ' : 'destro ') + String(Math.floor(i / 2) + 1);
 }
 
 /** INV-077 (r.2304): l'intestazione della colonna dei kg. */
@@ -67,15 +74,16 @@ function bottoneKg(m: ModelloRiga): string {
 function bottoneReps(m: ModelloRiga): string {
   const { ex, reps } = m, n = m.i + 1, tempo = ex.tipo === 'tempo';
   const nome = tempo ? 'secondi' : 'ripetizioni';
+  const chi = m.lato ? 'Lato ' + nomeLato(m.i) : 'Serie ' + String(n);
   let corpo: string, aria: string;
   if (reps.valore === null) {
     corpo = m.max ? (m.ultimaReps !== null ? 'max (' + fmtNum(m.ultimaReps) + ')' : 'max') : tempo ? 'sec' : 'rip';
-    aria = 'Serie ' + String(n) + ', ' + (m.max
+    aria = chi + ', ' + (m.max
       ? nome + ': max' + (m.ultimaReps !== null ? ', la volta scorsa ' + fmtNum(m.ultimaReps) : '')
       : corpo + ': vuoto');
   } else {
     corpo = esc(fmtNum(reps.valore));
-    aria = 'Serie ' + String(n) + ', ' + nome + ': ' + fmtNum(reps.valore) + (reps.origine === 'scritto' ? '' : ', proposto');
+    aria = chi + ', ' + nome + ': ' + fmtNum(reps.valore) + (reps.origine === 'scritto' ? '' : ', proposto');
   }
   return valore(m, 'reps', corpo, aria, reps.origine !== 'scritto');
 }
@@ -127,14 +135,17 @@ function sotto(m: ModelloRiga): string {
 /** bp-3 §6.1. Classi: fatta, pr, maxset, next, in-modifica (§5.3); «tempo» toglie la colonna kg (INV-083). */
 export function rigaSerie(m: ModelloRiga): string {
   const { ex, i } = m;
+  const chi = m.lato ? 'Lato ' + nomeLato(i) : 'Serie ' + String(i + 1);
   const id = (m.prefissoId ?? '') + 'sr-' + esc(ex.id) + '-' + String(i);
   const cls = 'serie' + (ex.tipo === 'tempo' ? ' tempo' : '') + (m.fatta ? ' fatta' : '') + (m.pr ? ' pr' : '') +
     (m.max ? ' maxset' : '') + (m.next ? ' next' : '') + (m.inModifica ? ' in-modifica' : '');
   const kg = ex.tipo === 'tempo' ? '' : ex.corpo ? '<div class="fld ro"><span>' + esc(ex.corpo) + '</span></div>' : bottoneKg(m);
   const ck = m.sola
-    ? (m.fatta ? '<span class="ck" role="img" aria-label="Serie ' + String(i + 1) + ' fatta">✓</span>' : '<span class="ck"></span>')
-    : '<button class="ck" data-a="ck" aria-pressed="' + String(m.fatta) + '" aria-label="Serie ' + String(i + 1) + ' fatta">✓</button>';
+    ? (m.fatta ? '<span class="ck" role="img" aria-label="' + chi + ' fatta">✓</span>' : '<span class="ck"></span>')
+    : '<button class="ck" data-a="ck" aria-pressed="' + String(m.fatta) + '" aria-label="' + chi + ' fatta">✓</button>';
   return '<div class="' + cls + '" data-i="' + String(i) + '" role="group" aria-labelledby="' + id + '">' +
-    '<span class="n tnum" id="' + id + '">' + String(i + 1) + (m.max ? '<i class="mx">MAX</i>' : '') + '</span>' +
+    '<span class="n tnum" id="' + id + '">' + (m.lato
+      ? String(Math.floor(i / 2) + 1) + '<i class="mx lato">' + (m.lato === 'sx' ? 'SX' : 'DX') + '</i>'
+      : String(i + 1) + (m.max ? '<i class="mx">MAX</i>' : '')) + '</span>' +
     kg + bottoneReps(m) + ck + sotto(m) + '</div>';
 }

@@ -75,6 +75,8 @@ export interface ModelloCard {
   readonly righe: readonly ModelloRiga[];
   /** Bottone del plank (INV-126): la prossima serie non fatta e i suoi secondi; null se finito o non a tempo. */
   readonly plank: { readonly idx: number; readonly sec: number } | null;
+  /** Serie alternate sinistro/destro (side plank, `lati` nel catalogo): righe SX/DX, «3 per lato». */
+  readonly lati?: true;
   /** HTML di statoProgTxt (r.1539–1545, C-17) da accodare alla regola. */
   readonly progHtml: string;
   readonly target: string;
@@ -135,7 +137,7 @@ export function prossimoPlank(ex: EsercizioPiatto, ses: Sessione | null): { idx:
 }
 
 function modelloRiga(s: ServiziModello, ex: EsercizioPiatto, i: number, ses: Sessione | null, next: boolean,
-  record: number | null): ModelloRiga {
+  record: number | null, lati = false): ModelloRiga {
   const d = s.dominio;
   const serie = ses?.esercizi[ex.id]?.[i];
   const tg = ex.target[i];
@@ -159,6 +161,7 @@ function modelloRiga(s: ServiziModello, ex: EsercizioPiatto, i: number, ses: Ses
     precSerie: prec,
     live,
     inModifica: !!c && c.exId === ex.id && c.i === i,
+    ...(lati ? { lato: i % 2 === 0 ? 'sx' as const : 'dx' as const } : {}),
   };
 }
 
@@ -205,13 +208,17 @@ export function modelloCard(s: ServiziModello, c: Corrente, g: GiornoPiatto, ex:
   const nextIdx = arr.findIndex((x) => !x.fatta);
   const n = Math.max(ex.serie, arr.length);
   const righe: ModelloRiga[] = [];
+  // side plank: serie alternate sinistro/destro (richiesta del 04/12: «3 per un lato e 3 per l'altro»)
+  const lati = d.cat.defById(ex.id)?.lati === true;
   if (o.aperto && ex.tipo !== 'rt') {
     for (let i = 0; i < n; i++) {
       const next = ex.id === o.attivo && (nextIdx === -1 ? i === arr.length : i === nextIdx);
-      righe.push(modelloRiga(s, ex, i, ses, next, record));
+      righe.push(modelloRiga(s, ex, i, ses, next, record, lati));
     }
   }
   const plank = prossimoPlank(ex, ses);
+  // «6 × 20"» con i lati è «3 × 20" per lato»
+  const tgt = lati ? targetTxt(ex).replace(/^(\d+) × (.*)$/, (_, n: string, r: string) => String(Number(n) / 2) + ' × ' + r + ' per lato') : targetTxt(ex);
   const haUltima = ultimaSerie(d, ex.id, 0) !== null;
   const rr = ex.target.some((t) => !('rt' in t) && t.max) ? d.record().recordRip(ex.id, ses?.id) : null;
   const ultima = haUltima && (record !== null || rr !== null)
@@ -221,10 +228,11 @@ export function modelloCard(s: ServiziModello, c: Corrente, g: GiornoPiatto, ex:
     record: record !== null && arr.some((x) => x.fatta && x.kg !== null && x.kg > record),
     pt: !!ses?.ptEx?.[ex.id],
     gruppo: GRUPPI[gruppoDi(ex)].nome,
-    sommario: finito ? '✓ ' + compatta(arr.filter((x) => x.fatta).map((x) => fattoBreve(x, ex))) : targetTxt(ex),
+    sommario: finito ? '✓ ' + compatta(arr.filter((x) => x.fatta).map((x) => fattoBreve(x, ex))) : tgt,
     righe, plank,
     progHtml: ex.regola ? testoProgHtml(infoProg(d, c.ctx, ex.id)) : '',
-    target: targetTxt(ex),
+    target: tgt,
+    ...(lati ? { lati: true as const } : {}),
     settimana: c.ctx.settimana,
     ultima,
     rir: finito && ex.tipo === 'carico' ? { v: ses?.rir?.[ex.id] ?? null } : null,

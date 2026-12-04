@@ -55,6 +55,9 @@ export interface EsercizioComune {
   readonly ss?: string; readonly ssPos?: 1 | 2; readonly giri?: number;
   readonly ssRec?: number; readonly ssRecTxt?: string;
   readonly blocco?: BloccoDef;
+  /** Esercizio a tempo fatto un lato per volta (side plank, Scheda 3): le serie di `w` si alternano sinistro, destro,
+   *  sinistro… (serie pari = sinistro), quindi sono il doppio delle serie per lato. */
+  readonly lati?: true;
 }
 export interface EsCarico extends EsercizioComune { readonly tipo: 'carico'; readonly w?: Settimane; readonly prog?: Prog }
 export interface EsTempo extends EsercizioComune { readonly tipo: 'tempo'; readonly w: Settimane }

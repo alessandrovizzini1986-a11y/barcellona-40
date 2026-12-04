@@ -330,3 +330,21 @@ describe('scheda nuova di prova (procedura §7.6)', () => {
     expect(valida(sc, f, g)).toEqual(validaCatalogo(SCHEDE, FIG, GUIDA));
   });
 });
+
+describe('Regola 13: lati alternati (side plank, richiesta del 04/12)', () => {
+  it('il side plank vero ha lati e 6 serie ogni settimana', () => {
+    const e = es(schede(), 'side-plank');
+    expect(e.lati).toBe(true);
+    for (const s of e.w) expect(s).toHaveLength(6);
+  });
+  it('solo su esercizi a tempo', () => {
+    const sc = schede();
+    es(sc, 'push-up-sbarra-emom').lati = true;
+    trova(valida(sc), 'errore', 'lati', /solo true, su un esercizio a tempo/);
+  });
+  it('serie dispari: errore', () => {
+    const sc = schede();
+    es(sc, 'side-plank').w[0].pop();
+    trova(valida(sc), 'errore', 'lati', /numero pari/);
+  });
+});

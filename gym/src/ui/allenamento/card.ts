@@ -10,7 +10,7 @@ import { tenta } from '../../errori/diagnostica.ts';
 import { bloccoSalvato, type StatoBlocco } from '../../dominio/blocco.ts';
 import type { ModelloCard } from './modello.ts';
 import { rampaHtml } from './rampa.ts';
-import { intestazioneColonne, rigaSerie } from './riga-serie.ts';
+import { intestazioneColonne, nomeLato, rigaSerie } from './riga-serie.ts';
 import { cardRT } from './rt.ts';
 
 /** Ciò che il modello puro non sa: plank in corso (motore) e schermo acceso disponibile (bp-2 §7.4). */
@@ -64,7 +64,7 @@ export function titoloCard(c: ModelloCard): string {
 /** INV-076: «N giri»/«N serie» · «→ recTxt» o «rec recTxt» · gruppo · «kg a mano». */
 export function rigaTarget(c: ModelloCard): string {
   const e = c.ex;
-  return (e.ss ? String(e.serie) + ' giri' : String(e.serie) + ' serie') + ' · ' +
+  return (e.ss ? String(e.serie) + ' giri' : c.lati ? String(e.serie / 2) + ' serie per lato' : String(e.serie) + ' serie') + ' · ' +
     (e.ssPos === 1 ? '→ ' + e.recTxt : 'rec ' + (e.recTxt || String(e.rec) + 's')) + ' · ' + c.gruppo + (e.perMano ? ' · kg a mano' : '');
 }
 
@@ -81,7 +81,8 @@ export function rigaPlank(c: ModelloCard, a: Ambiente): string {
   if (!c.plank) return rigaBlocco(c, a);
   const inCorso = a.plankInCorso === c.ex.id;
   return '<div class="plankrow"><button class="btn pri" data-a="plank">' +
-    (inCorso ? '■ Ferma il plank' : '▶ Avvia serie ' + String(c.plank.idx + 1) + ' · ' + String(c.plank.sec) + '"') + '</button>' +
+    (inCorso ? '■ Ferma il plank' : '▶ Avvia ' + (c.lati ? nomeLato(c.plank.idx) : 'serie ' + String(c.plank.idx + 1)) + ' · ' +
+      String(c.plank.sec) + '"') + '</button>' +
     '<span class="muted">Parte il countdown: a fine tempo vibra e segna la serie da sola.' + (a.schermoSupportato ? ' Lo schermo resta acceso.' : '') +
     '</span></div>';
 }
