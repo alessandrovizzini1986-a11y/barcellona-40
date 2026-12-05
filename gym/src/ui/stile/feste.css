@@ -1,0 +1,60 @@
+/* Addobbi delle feste (richiesta del 05/12, ui/feste.ts): body.feste dal 1° dicembre al 6 gennaio, poi spariscono da
+   soli. Sobri: è un'app da palestra, niente copre i comandi né riceve tocchi (pointer-events:none). Con «riduci
+   movimento» luci e neve restano ferme. Colori solo dai token --fest-*. */
+
+/* neve leggera dentro la testata: due strati di fiocchi a velocità diverse */
+body.feste header.top::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.26;
+  background-image:radial-gradient(circle,var(--fest-neve) 0 1.3px,transparent 1.8px),
+    radial-gradient(circle,color-mix(in srgb,var(--fest-neve) 70%,transparent) 0 .9px,transparent 1.4px);
+  background-size:90px 70px,53px 47px;background-position:0 0,25px 13px;animation:fs-neve 16s linear infinite}
+@keyframes fs-neve{to{background-position:0 70px,-28px 107px}}
+
+/* filo di lucine appeso al bordo della testata */
+body.feste header.top::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:12px;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,var(--fest-rosso) 0 3px,transparent 3.6px) 0 0/56px 12px repeat-x,
+    radial-gradient(circle at 50% 50%,var(--fest-oro) 0 3px,transparent 3.6px) 14px 0/56px 12px repeat-x,
+    radial-gradient(circle at 50% 50%,var(--fest-verde) 0 3px,transparent 3.6px) 28px 0/56px 12px repeat-x,
+    radial-gradient(circle at 50% 50%,var(--fest-blu) 0 3px,transparent 3.6px) 42px 0/56px 12px repeat-x;
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--fest-oro) 55%,transparent));animation:fs-luci 1.6s ease-in-out infinite alternate}
+@keyframes fs-luci{from{opacity:.65}to{opacity:1}}
+
+/* cappello di Babbo Natale sulla foto (solo con la testata aperta) */
+body.feste header.top .r1{position:relative}
+body.feste header.top .r1::before{content:'';position:absolute;left:9px;top:-9px;width:28px;height:20px;pointer-events:none;
+  background:linear-gradient(to top,var(--fest-neve) 0 6px,var(--fest-rosso) 6px);clip-path:polygon(62% 0,100% 100%,0 100%);
+  transform:rotate(14deg);transform-origin:50% 100%}
+body.feste header.top .r1::after{content:'';position:absolute;left:30px;top:-11px;width:8px;height:8px;border-radius:50%;
+  background:var(--fest-neve);pointer-events:none}
+body.feste.scrolled header.top .r1::before,body.feste.scrolled header.top .r1::after{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  body.feste header.top::before,body.feste header.top::after{animation:none}
+}
+
+/* coriandoli di fine seduta nei colori del Natale, con qualche fiocco di neve tondo */
+body.feste #party i:nth-child(4n+1){background:var(--fest-rosso)!important}
+body.feste #party i:nth-child(4n+2){background:var(--fest-verde)!important}
+body.feste #party i:nth-child(4n+3){background:var(--fest-oro)!important}
+body.feste #party i:nth-child(4n){width:9px;height:9px;border-radius:50%;background:var(--fest-neve)!important}
+
+/* Sfida delle feste: l'albero di 10 palline che si accendono una per seduta, stella alla decima */
+.feste-sfida{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:12px 16px;border-radius:16px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--fest-verde) 12%,var(--e1)),var(--e1));
+  border:1px solid color-mix(in srgb,var(--fest-verde) 30%,transparent)}
+.feste-sfida.completo{border-color:color-mix(in srgb,var(--fest-oro) 55%,transparent)}
+.fs-albero{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px}
+.fs-albero::before{content:'';position:absolute;left:2px;right:2px;top:15px;bottom:7px;
+  background:color-mix(in srgb,var(--fest-verde) 32%,transparent);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.fs-stella{position:relative;font-size:17px;line-height:1;color:var(--tasto)}
+.feste-sfida.completo .fs-stella{color:var(--fest-oro);text-shadow:0 0 10px var(--fest-oro)}
+.fs-riga{position:relative;display:flex;gap:4px}
+.fs-p{width:10px;height:10px;border-radius:50%;background:var(--tasto)}
+.fs-p.on{background:var(--fest-rosso);box-shadow:0 0 7px color-mix(in srgb,var(--fest-rosso) 70%,transparent)}
+.fs-p.on:nth-child(3n+2){background:var(--fest-oro);box-shadow:0 0 7px color-mix(in srgb,var(--fest-oro) 70%,transparent)}
+.fs-p.on:nth-child(3n){background:var(--fest-blu);box-shadow:0 0 7px color-mix(in srgb,var(--fest-blu) 70%,transparent)}
+.fs-tronco{position:relative;width:8px;height:6px;border-radius:1px;background:color-mix(in srgb,var(--ambra) 45%,var(--e2))}
+.fs-testo{display:flex;flex-direction:column;gap:1px;min-width:0}
+.fs-testo b{font-size:15px;font-weight:900;letter-spacing:-.01em}
+.fs-conto{font-size:20px;font-weight:900;color:var(--testo)}
+.fs-testo small{font-size:var(--t-micro);color:var(--testo-3)}
+.fs-nota{margin-top:3px;font-size:var(--t-piccolo);font-weight:800;color:var(--acc)}

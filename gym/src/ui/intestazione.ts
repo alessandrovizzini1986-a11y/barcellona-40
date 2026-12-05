@@ -7,6 +7,7 @@ import type { DataISO, Dominio, EpochMs, Servizi } from '../types.ts';
 import { COSTANTI } from '../costanti.ts';
 import { aggiungiGiorni, dataLocale } from '../catalogo/calendario.ts';
 import { $, delega, esc } from './dom.ts';
+import { inFeste, salutoFeste } from './feste.ts';
 import { testo } from './testi.ts';
 
 /** r.1878–1884: prima delle 6, delle 12, delle 18, poi sera. */
@@ -64,7 +65,10 @@ export function creaIntestazione(host: HTMLElement, s: Servizi): { disegna(): vo
   const aggiorna = (): void => {
     const adesso = s.adesso();
     const hi = $('#hiText', host);
-    if (hi) hi.textContent = trainer ? testo('intestazione.trainer') : saluto(new Date(adesso));
+    const oggi = dataLocale(adesso);
+    if (hi) hi.textContent = trainer ? testo('intestazione.trainer') : salutoFeste(oggi, saluto(new Date(adesso)));
+    // addobbi delle feste (luci, neve, cappello: stile/feste.css), dal 1/12 al 6/1
+    doc.body.classList.toggle('feste', inFeste(oggi));
 
     const when = $('#whenText', host);
     if (when) {

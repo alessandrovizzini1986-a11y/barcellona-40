@@ -14,6 +14,7 @@ import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
 import { tenta } from '../../errori/diagnostica.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
 import { scorriSottoTestata } from '../scorri.ts';
+import { sfidaOggi } from '../feste.ts';
 import { azioni, spuntaSerie } from './azioni.ts';
 import { ambienteDi, cardEsercizio, listaHtml, type Ambiente } from './card.ts';
 import { creaControlloBlocco, type ControlloBlocco } from './blocco.ts';
@@ -28,7 +29,7 @@ const MIRATI: ReadonlySet<MotivoRidisegno> = new Set<MotivoRidisegno>(['serie-va
 
 function scheletro(): string {
   return '<p class="testata-seduta" hidden></p>' +
-    '<div id="prossimo"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
+    '<div id="feste"></div><div id="prossimo"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
     '<div class="chips" id="dayChips" role="group" aria-label="Giorni della scheda"></div>' +
     '<div id="workoutList"></div><div id="stretch"></div>' +
     '<div class="card notebox noprint"><div class="eyebrow">Note della seduta</div>' +
@@ -269,7 +270,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
       hero.hidden = m.hero === null;
     }
     const blocchi: [string, string][] = [
-      ['#prossimo', prossimoHtml(m.prossimo)], ['#warmup', riscaldamentoHtml(m.warm)], ['#dayChips', chipHtml(m.chip)],
+      ['#feste', sfidaOggi(s.dominio, s.adesso())], ['#prossimo', prossimoHtml(m.prossimo)], ['#warmup', riscaldamentoHtml(m.warm)], ['#dayChips', chipHtml(m.chip)],
       ['#workoutList', listaHtml(m.card, amb)], ['#stretch', stretchingHtml(m.stretch)],
     ];
     const lista = $('#workoutList', host);

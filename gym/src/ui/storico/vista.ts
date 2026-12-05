@@ -25,6 +25,7 @@ import { $, $$, delega, esc } from '../dom.ts';
 import { fmtData } from '../formato.ts';
 import { testo } from '../testi.ts';
 import { scorriSottoTestata } from '../scorri.ts';
+import { sfidaOggi } from '../feste.ts';
 import { T as TB, apriBriefing } from './briefing-foglio.ts';
 import { colpoDOcchio } from './colpo-occhio.ts';
 import { T as TS, daSistemareHtml, vociDaSistemare } from './da-sistemare.ts';
@@ -271,7 +272,8 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
       const opzioni = opzioniGrafico(es);
       const voci = trainer ? [] : vociDaSistemare(s.archivio.stato, adesso, ctx);
       const sistemare = trainer ? '' : daSistemareHtml(voci);
-      const hub = riepilogoHtml(modelloRiepilogo(d, ctx, {
+      // la Sfida delle feste in cima al riepilogo, così la vede anche Stefano (dal 1/12 al 6/1)
+      const hub = sfidaOggi(d, adesso) + riepilogoHtml(modelloRiepilogo(d, ctx, {
         trainer, adesso, daSistemare: voci.length,
         ultimoBackup: trainer ? null : tenta('storico.backup', () => s.archivio.meta.ultimoExportIl) ?? null }), trainer);
       // dal 01/12 anche in vista trainer le tendine partono chiuse (prima tutte aperte, INV-190)
