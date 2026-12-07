@@ -92,9 +92,10 @@ test.describe('cronometro EMOM/AMRAP (Scheda 3)', () => {
     await expect(pannello(page).locator('.blk-conto b')).toHaveText('6');
     const r = await new AxeBuilder({ page }).include('.sheet.blocco').analyze();
     expect(r.violations.filter((x) => x.impact === 'critical' || x.impact === 'serious').map((x) => x.id + ': ' + x.nodes.map((n) => n.target.join(' ')).join(', '))).toEqual([]);
-    for (const b of await pannello(page).locator('button').all()) {
-      const box = await b.boundingBox();
-      expect(box && box.height >= 44).toBe(true);
+    // il pannello si ridisegna a ogni secondo: si rilegge ogni bottone per indice invece di tenere nodi che si staccano
+    const bottoni = pannello(page).locator('button');
+    for (let i = 0, n = await bottoni.count(); i < n; i++) {
+      await expect.poll(async () => (await bottoni.nth(i).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
     await page.clock.runFor(11 * 60_000 + 50_000);
     let toast = '';

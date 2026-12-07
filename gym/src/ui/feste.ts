@@ -3,15 +3,18 @@
    - inFeste / stagione: le date limite (vale ogni anno).
    - salutoFeste: Vigilia, Natale, Santo Stefano, 31/12, 1/1, Befana; negli altri giorni il saluto di sempre con 🎄.
    - modelloSfida / sfidaHtml: «Sfida delle feste», ispirata ai calendari dell'avvento delle app di allenamento
-     (StrengthLog, FizzUp) e alle sfide di fine anno (Festive 500 di Strava): un albero di 10 palline (righe 1+2+3+4), una
-     per seduta chiusa nel periodo, con la stella in cima alla decima. 10 = 2 sedute a settimana per circa 5 settimane.
+     (StrengthLog, FizzUp) e alle sfide di fine anno (Festive 500 di Strava): un albero di 9 palline (righe 1+3+5), una
+     per seduta chiusa nel periodo, con la stella in cima alla nona. 9 = le sedute che si possono davvero fare (07/12: fatte
+     1, 4 e 7 dicembre, in programma 10, 14, 17, 21, 28 e 30, poi stop fino all'8 gennaio): la stella si può accendere.
    Luci, neve e cappello sono solo CSS (body.feste, stile/feste.css). Puro, solo lettura. */
 import type { DataISO, Dominio, EpochMs } from '../types.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
 import { esc } from './dom.ts';
 
-/** Sedute per accendere tutto l'albero (righe 1+2+3+4). */
-export const OBIETTIVO_FESTE = 10;
+/** Righe dell'albero dall'alto: una pallina per seduta. */
+const RIGHE = [1, 3, 5] as const;
+/** Sedute per accendere tutto l'albero e la stella. */
+export const OBIETTIVO_FESTE = RIGHE.reduce((a, b) => a + b, 0);
 
 /** Primo e ultimo giorno delle feste che contengono `data`; null fuori dal periodo. */
 export function stagione(data: DataISO): { inizio: DataISO; fine: DataISO } | null {
@@ -52,11 +55,11 @@ export function modelloSfida(d: Dominio, oggi: DataISO): ModelloSfida | null {
 /** La sfida di oggi, pronta da mettere in pagina ('' fuori dal periodo): per le viste che non leggono il calendario. */
 export const sfidaOggi = (d: Dominio, adesso: EpochMs): string => sfidaHtml(modelloSfida(d, dataLocale(adesso)));
 
-/** L'albero: righe dall'alto (1, 2, 3, 4 palline); si accende dal basso, come si addobba. */
+/** L'albero: righe dall'alto (1, 3, 5 palline); si accende dal basso, come si addobba. */
 export function sfidaHtml(m: ModelloSfida | null): string {
   if (!m) return '';
   const accese = Math.min(m.fatte, m.obiettivo), completo = m.fatte >= m.obiettivo;
-  const righe = [1, 2, 3, 4];
+  const righe: readonly number[] = RIGHE;
   // indice di accensione: la riga in basso (4 palline) per prima
   const html = righe.map((n, r) => {
     const sotto = righe.slice(r + 1).reduce((a, b) => a + b, 0);
