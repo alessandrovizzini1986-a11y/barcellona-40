@@ -24,12 +24,22 @@ describe('oro frasi.json: fraseProssima del modello = quella letta dal DOM della
     expect(oro.casi.some((c) => c.frase === '')).toBe(true);
     expect(oro.casi.filter((c) => c.frase !== '').length).toBeGreaterThan(80);
   });
+  /** Deviazione voluta dalla 1.0 (11/12, «la voce mi diceva l'esercizio precedente»): in questi casi l'RT dei push up,
+   *  mai iniziato, sta prima di un esercizio già cominciato. La 1.0 restava ferma sull'RT (frase vuota); ora lo si
+   *  considera superato e la voce annuncia la serie dell'esercizio in corso. */
+  const SUPERATI: Readonly<Record<number, string>> = { 95: 'Alzate laterali', 111: 'Curl', 113: 'Alzate laterali', 117: 'Curl' };
   it.each(oro.casi)('caso $seme (scheda $scheda, giorno $giorno)', (c) => {
     const d = dominioSu(c.aperta ? [...c.storico, c.aperta] : c.storico);
     const ctx = calcolaContesto(d, ms(c.ora), c.aperta);
     const g = giornoCorrente(ctx, c.giorno);
     if (!g) throw new Error('giorno ' + c.giorno);
-    expect(fraseProssima(prossimaSerie(d, ctx, g, c.aperta))).toBe(c.frase);
+    const frase = fraseProssima(prossimaSerie(d, ctx, g, c.aperta));
+    const atteso = SUPERATI[c.seme];
+    if (atteso === undefined) expect(frase).toBe(c.frase);
+    else {
+      expect(c.frase).toBe('');
+      expect(frase).toContain(atteso);
+    }
   });
   it.each(oro.numVoce)('numVoce($n) = «$testo»', ({ n, testo }) => {
     expect(numVoce(n)).toBe(testo);

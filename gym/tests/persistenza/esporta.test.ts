@@ -84,9 +84,9 @@ describe('archivio pubblicato (bp-1 §14.2, D-49)', () => {
 });
 
 describe('proiezione.ts (C-26, C-37)', () => {
-  it('CAMPI_PUBBLICI: i campi della 1.0 più scheda e settimana, nell\'ordine di types.ts', () => {
+  it('CAMPI_PUBBLICI: i campi della 1.0 più scheda, settimana e saltati (11/12: Stefano vede gli esercizi saltati), nell\'ordine di types.ts', () => {
     expect(CAMPI_PUBBLICI).toEqual(['id', 'data', 'giorno', 'scheda', 'settimana', 'chiusa', 'inizio', 'fine', 'esercizi', 'rt', 'warm',
-      'luogoId', 'luogoNome', 'pt', 'ptEx', 'rir', 'note', 'ricostruita']);
+      'luogoId', 'luogoNome', 'pt', 'ptEx', 'saltati', 'rir', 'note', 'ricostruita']);
   });
   it('pubblicabile: chiusa === true e almeno una serie fatta === true; accetta v2, v3 e v4', () => {
     expect(pubblicabile({ chiusa: true, esercizi: { x: [{ fatta: true }] } })).toBe(true);

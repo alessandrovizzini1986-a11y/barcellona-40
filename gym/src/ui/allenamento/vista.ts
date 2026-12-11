@@ -397,6 +397,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
         s.router.invalida('ui');
         break;
       case 'rampa-ck': s.esegui('rampa', () => azioni.rampaSpunta(s, exId, Number(el.dataset['k']))); break;
+      case 'salta': s.esegui('salta', () => azioni.salta(s, exId)); break;
       case 'focus': {
         const g = corrente(s).giorno;
         apriFocus(s, g ? g.esercizi.findIndex((e) => e.id === exId) : 0);

@@ -184,6 +184,8 @@ export interface Sessione {
   luogoNome?: string;
   pt?: boolean;
   ptEx?: Record<string, boolean>;
+  /** Esercizi dichiarati saltati («⏭ Salto questo esercizio», 11/12): la voce e la Focus Bar li passano. */
+  saltati?: Record<string, boolean>;
   rir?: Record<string, Rir>;
   note?: string;
   ricostruita?: boolean;
@@ -271,7 +273,7 @@ export interface MarcaMirror { schema: 4; rev: number; firma: string; scrittoIl:
 
 export type MotivoModifica =
   | 'serie-valore' | 'serie-passo' | 'serie-fatta' | 'serie-tolta' | 'rt' | 'rir' | 'warm' | 'nota-seduta'
-  | 'pt' | 'inizio' | 'luogo' | 'pref' | 'resoconto' | 'rampa'
+  | 'pt' | 'saltati' | 'inizio' | 'luogo' | 'pref' | 'resoconto' | 'rampa'
   | 'chiusura' | 'chiudi-dimenticata' | 'annulla-seduta' | 'scarta-bozza' | 'elimina-seduta'
   | 'import' | 'ripristino-snapshot' | 'recupero-legacy' | 'azzera-storico' | 'azzera-tutto'
   | 'migrazione' | 'adozione-mirror' | 'riconciliazione' | 'bonifica';
@@ -395,7 +397,7 @@ export interface BackupV4 {
  *  settimana. FUORI: scartati, ancora, chiusaIl, rampa, warmOpen e ogni campo sconosciuto. */
 export type CampoPubblico =
   | 'id' | 'data' | 'giorno' | 'scheda' | 'settimana' | 'chiusa' | 'inizio' | 'fine' | 'esercizi' | 'rt' | 'warm'
-  | 'luogoId' | 'luogoNome' | 'pt' | 'ptEx' | 'rir' | 'note' | 'ricostruita';
+  | 'luogoId' | 'luogoNome' | 'pt' | 'ptEx' | 'saltati' | 'rir' | 'note' | 'ricostruita';
 export type SedutaPubblica = Pick<Sessione, CampoPubblico>;
 /** Archivio pubblicato per il trainer, contenuto della busta storico.enc.json (bp-1 §14.2). Deviazione dichiarata da
  *  INV-198 (forma v2 con `scheda` calcolata): §8 D-49. */

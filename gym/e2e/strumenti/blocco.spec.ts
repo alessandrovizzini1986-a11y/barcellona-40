@@ -5,7 +5,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { registroPiattaforma } from '../aiuti/piattaforma.ts';
-import { apri, apriCard, card, serieIDB } from './sala.ts';
+import type { Stato } from '../../src/types.ts';
+import { leggiIDB } from '../aiuti/dati.ts';
+import { apri, apriCard, card, serieIDB, tocchiAlmeno44 } from './sala.ts';
 
 const ORA_S3 = '2026-12-01T18:00:00+01:00';
 const pannello = (page: Page) => page.locator('.sheet.blocco');
@@ -55,6 +57,10 @@ test.describe('cronometro EMOM/AMRAP (Scheda 3)', () => {
     }
     expect(toast).toContain('EMOM finito: 10 serie segnate');
     await expect(pannello(page)).toHaveCount(0);
+    // finito l'EMOM l'app passa all'esercizio dopo e chiude questa card (11/12: gli esercizi prima, mai iniziati, sono
+    // superati): la si riapre per contare le serie
+    await expect(card(page, 'rematore-bilanciere')).toHaveClass(/\bactive\b/);
+    await apriCard(page, 'push-up-sbarra-emom');
     await expect(fatte(page, 'push-up-sbarra-emom')).toHaveCount(10);
     expect(await serieIDB(page, 'push-up-sbarra-emom', 9)).toEqual({ kg: null, reps: 5, fatta: true });
     expect(await page.evaluate(() => localStorage.getItem('gym_blocco_v1'))).toBeNull();
@@ -128,5 +134,27 @@ test.describe('side plank a lati alternati (Scheda 3, richiesta del 04/12)', () 
     await c.scrollIntoViewIfNeeded();
     await page.screenshot({ path: test.info().outputPath('side-plank.png') });
     expect((await new AxeBuilder({ page }).include('#workoutList article.ex[data-ex="side-plank"]').analyze()).violations).toEqual([]);
+  });
+});
+
+test.describe('esercizi saltati (richiesta dell\'11/12)', () => {
+  test('«⏭ Salto questo esercizio»: card tratteggiata «⏭ Saltato», si passa al prossimo, salvato; «↩ Lo faccio comunque» lo rimette', async ({ page }) => {
+    await apri(page, ORA_S3);
+    await page.locator('#dayChips button[data-g="B"]').click();
+    await apriCard(page, 'dip-elastico-amrap');
+    const dip = card(page, 'dip-elastico-amrap');
+    await dip.locator('[data-a="salta"]').click();
+    await expect(page.locator('.toast').filter({ hasText: 'saltato: si passa al prossimo' })).toHaveCount(1);
+    await expect(dip).toHaveClass(/\bsaltato\b/);
+    await expect(dip.locator('.sum')).toHaveText('⏭ Saltato');
+    // l'esercizio attivo è quello dopo (gli stacchi non sono iniziati: restano primi)
+    await expect(card(page, 'stacchi-rumeni-bilanciere')).toHaveClass(/\bactive\b/);
+    await expect.poll(async () => ((await leggiIDB(page)).stato as Stato | null)?.sessioni[0]?.saltati).toEqual({ 'dip-elastico-amrap': true });
+    await apriCard(page, 'dip-elastico-amrap');
+    await expect(dip.locator('[data-a="salta"]')).toHaveText('↩ Lo faccio comunque');
+    expect((await new AxeBuilder({ page }).include('#workoutList article.ex[data-ex="dip-elastico-amrap"]').analyze()).violations).toEqual([]);
+    await dip.locator('[data-a="salta"]').click();
+    await expect(dip).not.toHaveClass(/\bsaltato\b/);
+    await tocchiAlmeno44(dip);
   });
 });

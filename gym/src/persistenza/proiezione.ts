@@ -6,7 +6,7 @@ import type { CampoPubblico, SedutaPubblica, Sessione } from '../types.ts';
 /** I campi che la 1.0 pubblicava più scheda e settimana, nell'ordine di types.ts. */
 export const CAMPI_PUBBLICI: readonly CampoPubblico[] = [
   'id', 'data', 'giorno', 'scheda', 'settimana', 'chiusa', 'inizio', 'fine', 'esercizi', 'rt', 'warm',
-  'luogoId', 'luogoNome', 'pt', 'ptEx', 'rir', 'note', 'ricostruita',
+  'luogoId', 'luogoNome', 'pt', 'ptEx', 'saltati', 'rir', 'note', 'ricostruita',
 ];
 
 const eOggetto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);

@@ -37,7 +37,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 describe('POLITICA (K1)', () => {
   const TUTTI: MotivoModifica[] = [
     'serie-valore', 'serie-passo', 'serie-fatta', 'serie-tolta', 'rt', 'rir', 'warm', 'nota-seduta', 'pt', 'inizio', 'luogo', 'pref',
-    'resoconto', 'rampa', 'chiusura', 'chiudi-dimenticata', 'annulla-seduta', 'scarta-bozza', 'elimina-seduta', 'import',
+    'resoconto', 'rampa', 'saltati', 'chiusura', 'chiudi-dimenticata', 'annulla-seduta', 'scarta-bozza', 'elimina-seduta', 'import',
     'ripristino-snapshot', 'recupero-legacy', 'azzera-storico', 'azzera-tutto', 'migrazione', 'adozione-mirror', 'riconciliazione', 'bonifica',
   ];
   it('copre tutti i motivi, nessuno in più', () => {
@@ -49,7 +49,7 @@ describe('POLITICA (K1)', () => {
     const attesa: Record<MotivoModifica, Politica> = {
       'serie-valore': digita, 'nota-seduta': digita, resoconto: digita,
       'serie-passo': tocco, 'serie-fatta': tocco, 'serie-tolta': tocco, rt: tocco, rir: tocco, warm: tocco, pt: tocco,
-      inizio: tocco, luogo: tocco, pref: tocco, rampa: tocco,
+      inizio: tocco, luogo: tocco, pref: tocco, rampa: tocco, saltati: tocco,   // saltati: 11/12
       chiusura: { rinvioMs: 0, struttura: true, snapshot: 'post', consentiCalo: false, durability: 'strict' },
       'chiudi-dimenticata': { rinvioMs: 0, struttura: true, snapshot: 'post', consentiCalo: false, durability: 'strict' },
       'annulla-seduta': { rinvioMs: 0, struttura: false, snapshot: 'pre', consentiCalo: false, durability: 'default' },

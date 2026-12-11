@@ -387,3 +387,10 @@ body.cassetto-aperto .focus .fx-nav{display:none}
 @media print{
   #view-workout,.focus{display:none!important}
 }
+
+/* 11/12: esercizio dichiarato saltato: card attenuata, il bottone per saltarlo o riprenderlo in fondo alla card */
+.card.ex.saltato{border-style:dashed}
+.card.ex.saltato .sum{color:var(--testo-2)}
+.saltarow{margin-top:12px;display:flex;justify-content:flex-end}
+.btn.salta{min-height:var(--tocco);padding:0 14px;font-size:var(--t-piccolo);font-weight:var(--p-forte);color:var(--testo-2);
+  background:transparent;border:1px dashed var(--linea-ui)}

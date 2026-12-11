@@ -8,7 +8,7 @@ import type {
 } from '../../types.ts';
 import { trovaSessioneAperta } from '../../persistenza/bonifica.ts';
 import { giornoCorrente } from '../../dominio/esercizi.ts';
-import { esercizioAttivo, esercizioFinito, giornoSuggerito, partnerDi, serieFatte, stimaMinuti, ultimaVoltaGiorno } from '../../dominio/giorno.ts';
+import { esercizioAttivo, esercizioFinito, giornoSuggerito, partnerDi, saltato, serieFatte, stimaMinuti, ultimaVoltaGiorno } from '../../dominio/giorno.ts';
 import { GRUPPI, gruppoDi, progressoScheda, statSessione } from '../../dominio/metriche.ts';
 import { valoreMostrato } from '../../dominio/prossima.ts';
 import { infoProg } from '../../dominio/progressioni.ts';
@@ -72,6 +72,8 @@ export interface ModelloCard {
   readonly pt: boolean; readonly gruppo: string;
   /** Sommario della card chiusa: «✓ 3× 20×8» o il target (INV-076). */
   readonly sommario: string;
+  /** Dichiarato saltato in questa seduta (11/12): card attenuata, «⏭ Saltato», la voce lo passa. */
+  readonly saltato: boolean;
   readonly righe: readonly ModelloRiga[];
   /** Bottone del plank (INV-126): la prossima serie non fatta e i suoi secondi; null se finito o non a tempo. */
   readonly plank: { readonly idx: number; readonly sec: number } | null;
@@ -217,6 +219,7 @@ export function modelloCard(s: ServiziModello, c: Corrente, g: GiornoPiatto, ex:
     }
   }
   const plank = prossimoPlank(ex, ses);
+  const salta = saltato(ses, ex.id) && !finito;
   // «6 × 20"» con i lati è «3 × 20" per lato»
   const tgt = lati ? targetTxt(ex).replace(/^(\d+) × (.*)$/, (_, n: string, r: string) => String(Number(n) / 2) + ' × ' + r + ' per lato') : targetTxt(ex);
   const haUltima = ultimaSerie(d, ex.id, 0) !== null;
@@ -228,7 +231,8 @@ export function modelloCard(s: ServiziModello, c: Corrente, g: GiornoPiatto, ex:
     record: record !== null && arr.some((x) => x.fatta && x.kg !== null && x.kg > record),
     pt: !!ses?.ptEx?.[ex.id],
     gruppo: GRUPPI[gruppoDi(ex)].nome,
-    sommario: finito ? '✓ ' + compatta(arr.filter((x) => x.fatta).map((x) => fattoBreve(x, ex))) : tgt,
+    sommario: finito ? '✓ ' + compatta(arr.filter((x) => x.fatta).map((x) => fattoBreve(x, ex))) : salta ? '⏭ Saltato' : tgt,
+    saltato: salta,
     righe, plank,
     progHtml: ex.regola ? testoProgHtml(infoProg(d, c.ctx, ex.id)) : '',
     target: tgt,

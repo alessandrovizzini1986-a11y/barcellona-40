@@ -35,7 +35,7 @@ const TOCCO = pol(0, false, 'nessuno', false, 'default');
 export const POLITICA: Readonly<Record<MotivoModifica, Politica>> = {
   'serie-valore': DIGITA, 'nota-seduta': DIGITA, resoconto: DIGITA,
   'serie-passo': TOCCO, 'serie-fatta': TOCCO, 'serie-tolta': TOCCO, rt: TOCCO, rir: TOCCO, warm: TOCCO, pt: TOCCO,
-  inizio: TOCCO, luogo: TOCCO, pref: TOCCO, rampa: TOCCO,
+  inizio: TOCCO, saltati: TOCCO, luogo: TOCCO, pref: TOCCO, rampa: TOCCO,
   chiusura: pol(0, true, 'post', false, 'strict'),
   'chiudi-dimenticata': pol(0, true, 'post', false, 'strict'),
   'annulla-seduta': pol(0, false, 'pre', false, 'default'),

@@ -114,7 +114,15 @@ export function corpoCard(c: ModelloCard, a: Ambiente): string {
     (e.regola ? '<div class="regola"><b>📈 Regola del trainer</b> · ' + esc(e.regola) + '<span data-z="prog">' + c.progHtml + '</span></div>' : '') +
     '<div class="tgline">Target settimana ' + String(c.settimana) + ' · ' + esc(c.target) + '</div>' +
     '<div data-z="ultima">' + rigaUltima(c) + '</div>' +
-    '<div data-z="rir">' + rigaRir(c) + '</div>';
+    '<div data-z="rir">' + rigaRir(c) + '</div>' + rigaSalta(c);
+}
+
+/** 11/12: «⏭ Salto questo esercizio» (la voce e la Focus Bar lo passano) e il ritorno «↩ Lo faccio comunque». Non su un
+ *  esercizio già finito. */
+export function rigaSalta(c: ModelloCard): string {
+  if (c.finito) return '';
+  return '<div class="saltarow"><button class="btn salta" data-a="salta" data-ex="' + esc(c.ex.id) + '">' +
+    (c.saltato ? '↩ Lo faccio comunque' : '⏭ Salto questo esercizio') + '</button></div>';
 }
 
 /** INV-076. Classi: exdone, active, chiuso; colore --exc per esercizio (INV-085). */
@@ -124,7 +132,7 @@ export function cardEsercizio(c: ModelloCard, a: Ambiente): string {
   const att = rigaAttrezzo(c);
   const bottone = e.fig ? '<button class="figbtn" data-a="come" data-ex="' + esc(e.id) + '" aria-label="Come si fa">' + figuraSVG(e.id, a.fig) + '</button>'
     : e.desc ? '<button class="howbtn" data-a="come" data-ex="' + esc(e.id) + '" aria-label="Come si fa">📖</button>' : '';
-  return '<article class="card ex' + (c.finito ? ' exdone' : '') + (c.attivo ? ' active' : '') + (c.aperto ? '' : ' chiuso') +
+  return '<article class="card ex' + (c.finito ? ' exdone' : '') + (c.attivo ? ' active' : '') + (c.aperto ? '' : ' chiuso') + (c.saltato ? ' saltato' : '') +
     '" data-ex="' + esc(e.id) + '" style="--exc:' + colorEx(e.id) + '">' +
     '<div class="head" data-a="testa"><div class="miniring" data-z="anello">' + ringSVG(e.serie ? c.fatte / e.serie : 0, 38) +
     '<i>' + String(c.fatte) + '/' + String(e.serie) + '</i></div>' +

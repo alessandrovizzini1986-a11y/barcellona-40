@@ -215,6 +215,8 @@ export const azioni: {
   annullaSeduta(s: Servizi): Promise<void>;
   cambiaGiorno(s: Servizi, giorno: string): void;
   rir(s: Servizi, exId: string, v: Rir): Promise<void>; pt(s: Servizi): Promise<void>; ptEx(s: Servizi, exId: string): Promise<void>;
+  /** 11/12: dichiara saltato (o riprende) un esercizio della seduta; la voce e la Focus Bar lo passano. */
+  salta(s: Servizi, exId: string): Promise<void>;
   warm(s: Servizi, i: number): Promise<void>; warmGo(s: Servizi, i: number): Promise<void>; warmApri(s: Servizi): Promise<void>;
   stretch(s: Servizi): Promise<void>; stretchGo(s: Servizi): Promise<void>; nota(s: Servizi, testo: string): Promise<void>;
   plank(s: Servizi, exId: string): Promise<void>;
@@ -364,6 +366,23 @@ export const azioni: {
       else pe[exId] = true;
     });
     s.aptica.vibra('tap', 'tocco');
+    gesto(s);
+    return p;
+  },
+
+  salta(s, exId) {
+    const c = corrente(s), g = c.giorno, ex = esercizio(g, exId);
+    if (!g || !ex) return nulla();
+    let ora = false;
+    const p = suSeduta(s, c, g, 'saltati', (x) => {
+      const sa = x.saltati ?? (x.saltati = {});
+      if (sa[exId]) delete sa[exId];
+      else sa[exId] = true;
+      ora = sa[exId] === true;
+      if (Object.keys(sa).length === 0) delete x.saltati;
+    });
+    s.aptica.vibra('tap', 'tocco');
+    s.toast(ora ? '⏭ ' + ex.nome + ' saltato: si passa al prossimo' : '↩ ' + ex.nome + ' rimesso in lista', 'good');
     gesto(s);
     return p;
   },

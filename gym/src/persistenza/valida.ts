@@ -67,6 +67,7 @@ const RIPARABILI: readonly [campo: string, valido: (v: unknown) => boolean, atte
   ['pt', eBooleano, 'atteso vero/falso'],
   ['ricostruita', eBooleano, 'atteso vero/falso'],
   ['ptEx', (v) => tutti(v, eBooleano), 'atteso un oggetto di vero/falso'],
+  ['saltati', (v) => tutti(v, eBooleano), 'atteso un oggetto di vero/falso'],
   ['rir', (v) => tutti(v, (r) => r === 0 || r === 1 || r === 2 || r === 3), 'atteso un oggetto di valori 0–3'],
   ['note', (v) => typeof v === 'string', 'atteso testo'],
   ['luogoId', (v) => typeof v === 'string', 'atteso testo'],

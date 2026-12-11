@@ -41,25 +41,50 @@ export function esercizioFinito(ex: EsercizioPiatto, s: Sessione | null): boolea
   return serieFatte(s, ex.id) >= ex.serie;
 }
 
-export function giornoCompleto(g: GiornoPiatto, s: Sessione | null): boolean {
-  return g.esercizi.every((e) => esercizioFinito(e, s));
+/** Esercizi dichiarati saltati in questa seduta («⏭ Salto questo esercizio», richiesta dell'11/12). */
+export function saltato(s: Sessione | null, exId: string): boolean {
+  return s?.saltati?.[exId] === true;
 }
 
-/** r.2261–2272 (INV-073): il primo non completato; nella coppia del superset alterna A, B, A, B. */
+export function giornoCompleto(g: GiornoPiatto, s: Sessione | null): boolean {
+  return g.esercizi.every((e) => esercizioFinito(e, s) || saltato(s, e.id));
+}
+
+/** Almeno una serie fatta (o l'RT avviato). */
+function iniziato(e: EsercizioPiatto, s: Sessione | null): boolean {
+  if (e.tipo === 'rt') { const r = s?.rt?.[e.id]; return (r?.sec ?? 0) > 0 || !!r?.start; }
+  return serieFatte(s, e.id) > 0;
+}
+
+/** r.2261–2272 (INV-073): il primo non completato; nella coppia del superset alterna A, B, A, B.
+ *  In più (11/12, «la voce mi diceva l'esercizio precedente»): si passano gli esercizi dichiarati saltati e quelli mai
+ *  iniziati che stanno PRIMA dell'ultimo esercizio con serie fatte (li si è superati). Se dopo non resta nulla, si torna
+ *  ai superati (si possono recuperare in fondo); i saltati restano fuori. Senza salti è identico alla 1.0. */
 export function esercizioAttivo(g: GiornoPiatto, s: Sessione | null): string | null {
+  let ultimo = -1;
+  g.esercizi.forEach((e, k) => { if (iniziato(e, s)) ultimo = k; });
+  const superato = (e: EsercizioPiatto, k: number): boolean => k < ultimo && !iniziato(e, s);
+  return primoDa(g, s, (e, k) => saltato(s, e.id) || superato(e, k)) ?? primoDa(g, s, (e) => saltato(s, e.id));
+}
+
+function primoDa(g: GiornoPiatto, s: Sessione | null, passa: (e: EsercizioPiatto, k: number) => boolean): string | null {
   const es = g.esercizi;
   const nF = (e: EsercizioPiatto): number => serieFatte(s, e.id);
   for (let k = 0; k < es.length; k++) {
     const e = es[k], b = es[k + 1];
     if (!e) break;
     if (e.ssPos === 1 && b && b.ss === e.ss) {
-      if (nF(e) > nF(b) && nF(b) < b.serie) return b.id;
-      if (nF(e) < e.serie) return e.id;
-      if (nF(b) < b.serie) return b.id;
+      const pa = passa(e, k), pb = passa(b, k + 1);
+      if (!pa && !pb) {
+        if (nF(e) > nF(b) && nF(b) < b.serie) return b.id;
+        if (nF(e) < e.serie) return e.id;
+        if (nF(b) < b.serie) return b.id;
+      } else if (!pa && !esercizioFinito(e, s)) return e.id;
+      else if (!pb && !esercizioFinito(b, s)) return b.id;
       k++;
       continue;
     }
-    if (!esercizioFinito(e, s)) return e.id;
+    if (!passa(e, k) && !esercizioFinito(e, s)) return e.id;
   }
   return null;
 }
