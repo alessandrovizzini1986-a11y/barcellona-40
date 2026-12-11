@@ -7,7 +7,7 @@
      per seduta chiusa nel periodo, con la stella in cima alla nona. 9 = le sedute che si possono davvero fare (07/12: fatte
      1, 4 e 7 dicembre, in programma 10, 14, 17, 21, 28 e 30, poi stop fino all'8 gennaio): la stella si può accendere.
    Luci, neve e cappello sono solo CSS (body.feste, stile/feste.css). Puro, solo lettura. */
-import type { DataISO, Dominio, EpochMs } from '../types.ts';
+import type { DataISO, Dominio, EpochMs, Sessione } from '../types.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
 import { esc } from './dom.ts';
 
@@ -41,15 +41,30 @@ export function salutoFeste(data: DataISO, base: string): string {
   }
 }
 
-export interface ModelloSfida { readonly fatte: number; readonly obiettivo: number; readonly ultimoGiorno: boolean }
+export interface ModelloSfida {
+  readonly fatte: number; readonly obiettivo: number; readonly ultimoGiorno: boolean;
+  /** Per ogni seduta contata, in ordine di data: true se ha esercizi saltati (la sua pallina tremola). Facoltativo. */
+  readonly tremano?: readonly boolean[];
+}
 
-/** Sedute chiuse con almeno una serie fatta, nel periodo delle feste che contiene `oggi`; null fuori dal periodo. */
+/** 11/12: una seduta «a metà» ha almeno un esercizio del giorno dichiarato saltato o senza nessuna serie fatta (né RT).
+ *  Gli esercizi del giorno vengono dal catalogo; senza, da quelli scritti nella seduta. */
+export function conSalti(d: Dominio, s: Sessione): boolean {
+  if (Object.values(s.saltati ?? {}).some((v) => v)) return true;
+  const def = d.cat.schedaPerId(s.scheda)?.giorni.find((g) => g.id === s.giorno);
+  const ids = def ? def.esercizi.map((e) => e.id) : Object.keys(s.esercizi);
+  return ids.some((id) => !(s.esercizi[id] ?? []).some((x) => x.fatta) && !((s.rt?.[id]?.sec ?? 0) > 0));
+}
+
+/** Sedute chiuse con almeno una serie fatta, nel periodo delle feste che contiene `oggi`; null fuori dal periodo.
+ *  Una seduta saltata del tutto non accende nulla; una con esercizi saltati accende una pallina che tremola. */
 export function modelloSfida(d: Dominio, oggi: DataISO): ModelloSfida | null {
   const st = stagione(oggi);
   if (!st) return null;
-  const fatte = d.sessioni().filter((s) => s.chiusa && s.data >= st.inizio && s.data <= st.fine &&
-    Object.values(s.esercizi).some((serie) => serie.some((x) => x.fatta))).length;
-  return { fatte, obiettivo: OBIETTIVO_FESTE, ultimoGiorno: oggi === st.fine };
+  const contate = d.sessioni().filter((s) => s.chiusa && s.data >= st.inizio && s.data <= st.fine &&
+    Object.values(s.esercizi).some((serie) => serie.some((x) => x.fatta)))
+    .sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
+  return { fatte: contate.length, obiettivo: OBIETTIVO_FESTE, ultimoGiorno: oggi === st.fine, tremano: contate.map((s) => conSalti(d, s)) };
 }
 
 /** La sfida di oggi, pronta da mettere in pagina ('' fuori dal periodo): per le viste che non leggono il calendario. */
@@ -60,12 +75,17 @@ export function sfidaHtml(m: ModelloSfida | null): string {
   if (!m) return '';
   const accese = Math.min(m.fatte, m.obiettivo), completo = m.fatte >= m.obiettivo;
   const righe: readonly number[] = RIGHE;
-  // indice di accensione: la riga in basso (4 palline) per prima
+  // indice di accensione: la riga in basso (5 palline) per prima, in ordine di data
   const html = righe.map((n, r) => {
     const sotto = righe.slice(r + 1).reduce((a, b) => a + b, 0);
-    return '<span class="fs-riga">' + Array.from({ length: n }, (_, k) =>
-      '<i class="fs-p' + (sotto + k < accese ? ' on' : '') + '"></i>').join('') + '</span>';
+    return '<span class="fs-riga">' + Array.from({ length: n }, (_, k) => {
+      const i = sotto + k;
+      return '<i class="fs-p' + (i < accese ? ' on' + (m.tremano?.[i] ? ' trema' : '') : '') + '"></i>';
+    }).join('') + '</span>';
   }).join('');
+  const nTrema = (m.tremano ?? []).slice(0, accese).filter(Boolean).length;
+  const legenda = nTrema ? '<small class="fs-trema">⚡ ' + (nTrema === 1 ? '1 pallina tremola' : String(nTrema) + ' palline tremolano') +
+    ': ' + (nTrema === 1 ? 'seduta' : 'sedute') + ' con esercizi saltati</small>' : '';
   const mancano = m.obiettivo - accese;
   const nota = completo
     ? (m.fatte > m.obiettivo ? '🌟 Albero completo, e ' + String(m.fatte - m.obiettivo) + ' in più!' : '🌟 Albero completo: stella accesa!')
@@ -75,5 +95,5 @@ export function sfidaHtml(m: ModelloSfida | null): string {
     String(m.fatte) + ' sedute su ' + String(m.obiettivo) + '">' +
     '<span class="fs-albero" aria-hidden="true"><span class="fs-stella">★</span>' + html + '<span class="fs-tronco"></span></span>' +
     '<span class="fs-testo"><b>🎄 Sfida delle feste</b><span class="fs-conto tnum">' + String(m.fatte) + ' di ' + String(m.obiettivo) +
-    ' sedute</span><small>dal 1° dicembre al 6 gennaio</small><span class="fs-nota">' + esc(nota) + '</span></span></section>';
+    ' sedute</span><small>dal 1° dicembre al 6 gennaio</small><span class="fs-nota">' + esc(nota) + '</span>' + legenda + '</span></section>';
 }

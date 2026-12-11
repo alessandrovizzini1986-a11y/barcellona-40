@@ -26,6 +26,11 @@ test.describe('addobbi delle feste', () => {
     await expect(sfida(page).locator('.fs-conto')).toHaveText('3 di 9 sedute');
     await expect(sfida(page).locator('.fs-p.on')).toHaveCount(3);
     await expect(sfida(page)).toContainText('Ancora 6 per accendere la stella');
+    // sedute sintetiche col solo side plank: gli altri esercizi del giorno risultano saltati, le palline tremolano
+    await expect(sfida(page).locator('.fs-p.on.trema')).toHaveCount(3);
+    await expect(sfida(page).locator('.fs-trema')).toHaveText('⚡ 3 palline tremolano: sedute con esercizi saltati');
+    const opacita = await sfida(page).locator('.fs-p.on.trema').first().evaluate((el) => getComputedStyle(el).animationName);
+    expect(opacita).toBe('fs-fulmina');
     // le luci non prendono il tocco: «?» e «📍» restano premibili
     await page.locator('#btnHelp').click({ trial: true });
     await page.screenshot({ path: test.info().outputPath('feste-allenamento.png') });

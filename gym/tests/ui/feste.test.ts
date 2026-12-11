@@ -1,10 +1,11 @@
 // Addobbi delle feste (richiesta del 05/12): date limite, saluti, conteggio della Sfida e HTML dell'albero.
 import { describe, expect, it } from 'vitest';
 import type { Dominio, Sessione } from '../../src/types.ts';
-import { OBIETTIVO_FESTE, inFeste, modelloSfida, salutoFeste, sfidaHtml, stagione } from '../../src/ui/feste.ts';
+import { catalogo } from '../../src/catalogo/catalogo.ts';
+import { OBIETTIVO_FESTE, conSalti, inFeste, modelloSfida, salutoFeste, sfidaHtml, stagione } from '../../src/ui/feste.ts';
 import { S, seduta } from '../fabbrica/sintetico.ts';
 
-const dominio = (ss: Sessione[]): Dominio => ({ sessioni: () => ss } as unknown as Dominio);
+const dominio = (ss: Sessione[]): Dominio => ({ sessioni: () => ss, cat: catalogo } as unknown as Dominio);
 
 describe('periodo delle feste', () => {
   it('dal 1° dicembre al 6 gennaio compresi, ogni anno', () => {
@@ -38,7 +39,7 @@ describe('Sfida delle feste', () => {
   const ss = [chiusa('2026-11-30'), chiusa('2026-12-01'), chiusa('2026-12-15', false), chiusa('2027-01-06'), chiusa('2027-01-07')];
 
   it('conta le sedute chiuse con almeno una serie fatta fra il 1/12 e il 6/1', () => {
-    expect(modelloSfida(dominio(ss), '2026-12-20')).toEqual({ fatte: 2, obiettivo: OBIETTIVO_FESTE, ultimoGiorno: false });
+    expect(modelloSfida(dominio(ss), '2026-12-20')).toMatchObject({ fatte: 2, obiettivo: OBIETTIVO_FESTE, ultimoGiorno: false });
     expect(modelloSfida(dominio(ss), '2027-01-06')?.ultimoGiorno).toBe(true);
     expect(modelloSfida(dominio(ss), '2027-01-07')).toBeNull();
     expect(sfidaHtml(null)).toBe('');
@@ -59,5 +60,29 @@ describe('Sfida delle feste', () => {
     expect(sfidaHtml({ fatte: 11, obiettivo: 9, ultimoGiorno: false })).toContain('e 2 in più!');
     expect(sfidaHtml({ fatte: 8, obiettivo: 9, ultimoGiorno: true })).toContain('Ultimo giorno: manca 1 seduta');
     expect(sfidaHtml({ fatte: 6, obiettivo: 9, ultimoGiorno: true })).toContain('Ultimo giorno: mancano 3 sedute');
+  });
+});
+
+describe('pallina che sta per fulminarsi (11/12)', () => {
+  const giornoB = (data: string, saltati?: Record<string, boolean>, senza: readonly string[] = []): Sessione => {
+    const def = catalogo.schedaPerId(3)?.giorni.find((g) => g.id === 'B');
+    const esercizi = Object.fromEntries((def?.esercizi ?? []).filter((e) => !senza.includes(e.id)).map((e) => [e.id, [S(10, 5)]]));
+    return { ...seduta({ id: data, data, settimana: 2, giorno: 'B', scheda: 3, esercizi }), ...(saltati ? { saltati } : {}) };
+  };
+  it('esercizi del giorno senza serie o dichiarati saltati → tremola; giorno intero → no', () => {
+    const d = dominio([]);
+    expect(conSalti(d, giornoB('2026-12-04'))).toBe(false);
+    expect(conSalti(d, giornoB('2026-12-11', undefined, ['dip-elastico-amrap', 'chin-up-box']))).toBe(true);
+    expect(conSalti(d, giornoB('2026-12-14', { 'side-plank': true }))).toBe(true);
+  });
+  it('le palline accese seguono le date: quella della seduta a metà ha .trema, e c\'è la riga di spiegazione', () => {
+    const d = dominio([giornoB('2026-12-11', undefined, ['dip-elastico-amrap']), giornoB('2026-12-04')]);
+    const m = modelloSfida(d, '2026-12-12');
+    expect(m?.tremano).toEqual([false, true]);
+    const h = sfidaHtml(m);
+    expect(h.match(/fs-p on trema/g)).toHaveLength(1);
+    expect(h.match(/fs-p on"/g)).toHaveLength(1);
+    expect(h).toContain('⚡ 1 pallina tremola: seduta con esercizi saltati');
+    expect(sfidaHtml({ fatte: 2, obiettivo: 9, ultimoGiorno: false })).not.toContain('fs-trema');
   });
 });
