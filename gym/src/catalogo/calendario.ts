@@ -1,6 +1,6 @@
 /* Date locali, settimane, scheda di una seduta (contratto §3.2, inventario §5). Puro: l'ora arriva come argomento.
    Le date 'AAAA-MM-GG' sono nel fuso del telefono (mai toISOString, r.1057). */
-import type { CatalogoMinimo, DataISO, EpochMs, SchedaDef, SchedaMinima, SessioneLike } from '../types.ts';
+import type { CatalogoMinimo, DataISO, EpochMs, SchedaDef, SchedaMinima, Sessione, SessioneLike } from '../types.ts';
 
 const GIORNO_MS = 864e5;
 
@@ -34,6 +34,57 @@ export function settimanaDi(iso: DataISO, sc: SchedaMinima): number {
   const d = new Date(iso + 'T12:00').getTime();
   const w = Math.floor((d - g0) / (7 * GIORNO_MS)) + 1;
   return Math.max(1, Math.min(sc.settimane, w));
+}
+
+/** Settimana di calendario della scheda senza limiti (0 o meno = prima dell'inizio). */
+function settimanaGrezza(iso: DataISO, sc: SchedaMinima): number {
+  return Math.floor((new Date(iso + 'T12:00').getTime() - new Date(sc.inizio + 'T00:00').getTime()) / (7 * GIORNO_MS)) + 1;
+}
+
+/** Richiesta del 21/12 («la settimana 4 l'ho saltata e mi proponevi i pesi della 5: tienine conto sempre»): la settimana
+ *  del PROGRAMMA non è quella del calendario. Si parte dalla settimana di calendario della prima seduta con serie fatte
+ *  nella scheda (com'era: chi comincia in ritardo parte da lì) e si avanza di una per ogni settimana di calendario
+ *  PRECEDENTE in cui c'è stata almeno una seduta; una settimana senza sedute non fa avanzare. Senza buchi coincide con
+ *  settimanaDi. Limitata a [1, settimane]. Dalla Scheda 3. `sedute`: tutte (si contano solo quelle della scheda, con serie fatte). */
+export function settimanaEffettiva(iso: DataISO, sc: SchedaMinima, sedute: readonly SessioneLike[], cat: CatalogoMinimo): number {
+  return Math.max(1, Math.min(sc.settimane, effettivaLibera(iso, sc, sedute, cat)));
+}
+
+/** Fuori periodo con le settimane saltate (dalla Scheda 3): 'prima' dell'inizio, 'dopo' solo quando sono state fatte
+ *  tutte le settimane del programma (non a una data fissa: ogni settimana saltata sposta la fine). Schede 1 e 2: date. */
+export function fuoriProgramma(iso: DataISO, sc: SchedaMinima & Pick<SchedaDef, 'inizio' | 'fine'>, sedute: readonly SessioneLike[],
+  cat: CatalogoMinimo): 'prima' | 'dopo' | '' {
+  if (sc.id < 3) return fuoriPeriodo(iso, sc);
+  if (iso < sc.inizio) return 'prima';
+  return effettivaLibera(iso, sc, sedute, cat) > sc.settimane ? 'dopo' : '';
+}
+
+function effettivaLibera(iso: DataISO, sc: SchedaMinima, sedute: readonly SessioneLike[], cat: CatalogoMinimo): number {
+  const c = settimanaGrezza(iso, sc);
+  // le Schede 1 e 2 (l'universo della 1.0) restano col calendario, come le ha già viste Stefano
+  if (sc.id < 3) return c;
+  const fatte = new Set<number>();
+  for (const s of sedute) {
+    if (!Object.values(s.esercizi).some((serie) => serie.some((x) => x.fatta)) &&
+      !Object.values(s.rt ?? {}).some((r) => (r.sec ?? 0) > 0)) continue;
+    if (schedaDellaSeduta(s, cat).id !== sc.id) continue;
+    const w = settimanaGrezza(s.data, sc);
+    if (w >= 1 && w < c) fatte.add(w);
+  }
+  return fatte.size ? Math.min(...fatte) + fatte.size : c;
+}
+
+/** 21/12: riallinea `settimana` delle sedute (dalla Scheda 3 in poi: le schede prima restano come le ha viste Stefano)
+ *  alla settimana del programma. Muta le sedute; restituisce quante ne ha cambiate. Idempotente. */
+export function ricalcolaSettimane(sedute: Sessione[], cat: CatalogoMinimo): number {
+  let n = 0;
+  for (const s of sedute) {
+    const sc = schedaDellaSeduta(s, cat);
+    if (sc.id < 3 || s.chiusa === false && !s.ancora) continue;
+    const w = settimanaEffettiva(s.data, sc, sedute, cat);
+    if (s.settimana !== w) { s.settimana = w; n++; }
+  }
+  return n;
 }
 
 /** r.1483–1493 (schedaDi): la scheda, non solo il suo id. */

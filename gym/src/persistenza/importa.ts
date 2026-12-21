@@ -7,6 +7,7 @@ import type {
 } from '../types.ts';
 import { COSTANTI } from '../costanti.ts';
 import { contaChiuse } from './anello.ts';
+import { ricalcolaSettimane } from '../catalogo/calendario.ts';
 import { bonifica, ordinaSessioni, segnali, sessioneInCorso } from './bonifica.ts';
 import { fnv1a } from './firma.ts';
 import { riconosciFormato } from './formati.ts';
@@ -75,6 +76,9 @@ function pronto(src: Sorgente, tipo: TipoFormato, grezzo: Record<string, unknown
   }
   for (const a of v.avvisi) registro.push(a.percorso ? a.percorso + ': ' + a.messaggio : a.messaggio);
   const b = bonifica(v.stato, d.adesso);
+  // 21/12: le sedute dalla Scheda 3 prendono la settimana del programma (le settimane saltate non contano)
+  const riallineate = ricalcolaSettimane(b.stato.sessioni, d.cat);
+  if (riallineate) registro.push(String(riallineate) + (riallineate === 1 ? ' seduta riportata' : ' sedute riportate') + ' alla settimana del programma (settimane saltate).');
   if (b.rimosse.length) registro.push('Tolte ' + String(b.rimosse.length) + ' sedute vuote mai usate: ' + b.rimosse.map((r) => r.id).join(', ') + '.');
   if (b.bozze.length) registro.push(String(b.bozze.length) + ' bozze con valori scritti ma non spuntati: restano da sistemare.');
   if (b.dimenticate.length) registro.push(String(b.dimenticate.length) + ' sedute con serie fatte mai chiuse: restano da sistemare.');

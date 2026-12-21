@@ -58,7 +58,7 @@ export function modelloRiepilogo(d: Dominio, ctx: Contesto, o: { trainer: boolea
       minuti: durataMin(s), serie: st.serie, vol: st.vol, su: conta('up'), ok: conta('ok'), giu: conta('down'), part: conta('part'),
     };
     const mie = chiuse.filter((x) => schedaDi(d, x).id === sc.id);
-    const oggiW = o.trainer ? w : settimanaDi(ctx.oggi, sc);
+    const oggiW = o.trainer ? w : ctx.scheda.id === sc.id ? ctx.settimana : settimanaDi(ctx.oggi, sc);
     scheda = { nome: sc.nome, settimana: Math.max(w, oggiW), settimane: sc.settimane, fatte: mie.length, previste: sc.sedute * sc.settimane };
     record = mie.reduce((n, x) => n + Object.keys(x.esercizi).filter((id) => esitoEs(d, ctx, x, id)?.pr === true).length, 0);
   }

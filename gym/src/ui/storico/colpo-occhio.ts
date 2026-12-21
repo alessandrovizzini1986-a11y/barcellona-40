@@ -49,8 +49,9 @@ export function righeDaSapere(esiti: readonly EsitoNominato[]): (readonly [Class
 
 /** INV-159 (r.3045–3055): giorni × settimane della scheda, l'ultima seduta di ogni cella; colonna di OGGI evidenziata;
  *  cella vuota tratteggiata se la settimana è passata. */
-function griglia(d: Dominio, sc: SchedaDef, mie: readonly Sessione[], oggi: string): string {
-  const wNow = settimanaDi(oggi, sc);
+function griglia(d: Dominio, sc: SchedaDef, mie: readonly Sessione[], ctx: Contesto): string {
+  // 21/12: la settimana di adesso è quella del programma (ctx, settimane saltate escluse) se la scheda è quella di oggi
+  const wNow = ctx.scheda.id === sc.id ? ctx.settimana : settimanaDi(ctx.oggi, sc);
   const sett = Array.from({ length: sc.settimane }, (_, i) => i + 1);
   return '<div class="gweeks" style="--n:' + String(sc.settimane) + '">' +
     '<span></span>' + sett.map((w) => '<span class="wh' + (w === wNow ? ' now' : '') + '">S' + String(w) + '</span>').join('') +
@@ -126,7 +127,7 @@ export function colpoDOcchio(d: Dominio, ctx: Contesto): string {
         (s.pt === true ? '<span class="on">🧑‍🏫 PT</span>' : '') + '</div></div></div>' +
     '<div class="gtiles">' + tessere + '</div>' +
     (segnali ? '<div class="gsig"><div class="eyebrow">Da sapere</div><ul>' + segnali + '</ul></div>' : '') +
-    '<div class="gcard"><div class="eyebrow">' + esc(sc.nome) + ' · sedute fatte</div>' + griglia(d, sc, mie, ctx.oggi) +
+    '<div class="gcard"><div class="eyebrow">' + esc(sc.nome) + ' · sedute fatte</div>' + griglia(d, sc, mie, ctx) +
       '<div class="glegend"><span><i class="on"></i>a target</span><span><i class="on mid"></i>quasi</span>' +
       '<span><i class="on low"></i>sotto</span><span><i class="miss"></i>saltata</span></div></div>' +
     (fatica ? '<div class="gcard gval"><div class="eyebrow">Da valutare · stallo e fatica</div><ul>' + fatica + '</ul></div>'

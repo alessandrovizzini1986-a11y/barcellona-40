@@ -5,7 +5,7 @@
      bonifica(). Pura e senza orologio: ancora = inizio ?? mezzogiorno della data; data e settimana restano intatte.
    Le sedute chiuse non si toccano mai. */
 import type { CatalogoMinimo, EpochMs, Sessione } from '../types.ts';
-import { dataLocale, mezzogiornoDi, settimanaDi } from '../catalogo/calendario.ts';
+import { dataLocale, mezzogiornoDi, settimanaEffettiva } from '../catalogo/calendario.ts';
 
 export type EsitoAncora = 'ancorata' | 'rilasciata' | 'invariata';
 
@@ -16,14 +16,15 @@ export function haLavoro(s: Readonly<Sessione>): boolean {
 }
 
 /** bp-1 §7.2. Idempotente. La scheda non segue l'ancora: resta quella degli esercizi. */
-export function aggiornaAncora(s: Sessione, adesso: EpochMs, cat: CatalogoMinimo): EsitoAncora {
+export function aggiornaAncora(s: Sessione, adesso: EpochMs, cat: CatalogoMinimo, sedute: readonly Sessione[] = []): EsitoAncora {
   if (s.chiusa) return 'invariata';
   const lavoro = haLavoro(s);
   if (lavoro && s.ancora == null) {
     s.ancora = adesso;
     s.data = dataLocale(adesso);
     const sc = cat.schedaPerId(s.scheda);
-    if (sc) s.settimana = settimanaDi(s.data, sc);
+    // 21/12: settimana del programma, non del calendario (le settimane saltate non contano)
+    if (sc) s.settimana = settimanaEffettiva(s.data, sc, sedute, cat);
     if (s.inizio == null) s.inizio = adesso;          // come r.2445
     return 'ancorata';
   }

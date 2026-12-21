@@ -1,7 +1,7 @@
 /* Contesto (contratto §3.5, C-05, D-40, N-08): «la seduta in corso vince sul calendario». Puro e idempotente.
    `inCorso` = sessioneInCorso dello stato, passata da app/contesto-vivo.ts (il dominio non importa persistenza/). */
 import type { Contesto, Dominio, EpochMs, Sessione } from '../types.ts';
-import { dataLocale, fuoriPeriodo, settimanaDi } from '../catalogo/calendario.ts';
+import { dataLocale, fuoriProgramma, settimanaEffettiva } from '../catalogo/calendario.ts';
 
 export function calcolaContesto(d: Dominio, adesso: EpochMs, inCorso: Sessione | null): Contesto {
   const oggi = dataLocale(adesso);                                   // sempre la data vera
@@ -14,9 +14,11 @@ export function calcolaContesto(d: Dominio, adesso: EpochMs, inCorso: Sessione |
     };
   }
   const scheda = d.cat.schedaPerData(oggi);
-  const settimana = settimanaDi(oggi, scheda);
+  // 21/12: le settimane saltate non fanno avanzare il programma
+  const settimana = settimanaEffettiva(oggi, scheda, d.sessioni(), d.cat);
   return {
     adesso, oggi, scheda, settimana, schedaSettimana: d.schedaSettimana(settimana, scheda),
-    fuori: fuoriPeriodo(oggi, scheda), daSeduta: null, rev: d.rev,
+    // niente «periodo concluso» in anticipo: le settimane saltate spostano la fine
+    fuori: fuoriProgramma(oggi, scheda, d.sessioni(), d.cat), daSeduta: null, rev: d.rev,
   };
 }

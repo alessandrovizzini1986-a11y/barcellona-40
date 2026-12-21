@@ -7,7 +7,7 @@
 import type { VoceDiagnostica } from '../types.ts';
 import { CHIAVI_LS, COSTANTI } from '../costanti.ts';
 import { catalogo } from '../catalogo/catalogo.ts';
-import { dataLocale } from '../catalogo/calendario.ts';
+import { dataLocale, ricalcolaSettimane } from '../catalogo/calendario.ts';
 import { ripristinaDalSito } from '../condivisione/ripristino.ts';
 import { chiuseConSerie, statSessione } from '../dominio/metriche.ts';
 import { annota, collegaDeposito, collegaSegreti, impostaVersione, tenta, tentaAsync } from '../errori/diagnostica.ts';
@@ -70,6 +70,10 @@ export async function avviaProprietario(): Promise<void> {
     persistenzaStorage: 'storage' in win.navigator ? win.navigator.storage : null,
     installata: tenta('avvio', () => win.matchMedia('(display-mode: standalone)').matches) ?? false,
   });
+  // 21/12: una volta sola, le sedute salvate con la settimana del calendario passano a quella del programma
+  if (archivio.modalita !== 'sola-lettura' && ricalcolaSettimane(structuredClone(archivio.stato.sessioni), catalogo) > 0) {
+    await tentaAsync('avvio.settimane', archivio.modifica('bonifica', (st) => { ricalcolaSettimane(st.sessioni, catalogo); }));
+  }
   const kv = archivio.kv;
   collegaDeposito(kv ? {
     carica: async () => { const x = await kv.leggi('diagnostica'); return Array.isArray(x) ? (x as VoceDiagnostica[]) : []; },

@@ -392,7 +392,7 @@ class ArchivioVivo implements Archivio {
     for (const s of this._stato.sessioni) {
       if (s.chiusa) continue;
       const prima = lavoroPrima.get(s.id);
-      if (prima === undefined || prima !== haLavoro(s)) aggiornaAncora(s, adesso, this.d.catalogo);
+      if (prima === undefined || prima !== haLavoro(s)) aggiornaAncora(s, adesso, this.d.catalogo, this._stato.sessioni);
     }
     this._stato.sessioni = ordinaSessioni(this._stato.sessioni);
     togliUndefined(this._stato);
