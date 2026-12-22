@@ -22,6 +22,7 @@ import { apriFocus, chiudiFocus, disegnaFocus, focusHtml, focusVai, modelloFocus
 import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
 import { pannelloSchermo, pannelloVoce } from './pannello-voce.ts';
+import { creaPercorso } from './percorso-vista.ts';
 import { prossimoHtml } from './prossimo.ts';
 import { riscaldamentoHtml, stretchingHtml } from './riscaldamento.ts';
 
@@ -29,7 +30,7 @@ const MIRATI: ReadonlySet<MotivoRidisegno> = new Set<MotivoRidisegno>(['serie-va
 
 function scheletro(): string {
   return '<p class="testata-seduta" hidden></p>' +
-    '<div id="feste"></div><div id="prossimo"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
+    '<div id="feste"></div><div id="prossimo"></div><div id="percorso"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
     '<div class="chips" id="dayChips" role="group" aria-label="Giorni della scheda"></div>' +
     '<div id="workoutList"></div><div id="stretch"></div>' +
     '<div class="card notebox noprint"><div class="eyebrow">Note della seduta</div>' +
@@ -161,6 +162,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
   const blocco: ControlloBlocco | null = s.modo === 'proprietario' && win
     ? creaControlloBlocco(s, { win, doc, host: doc.getElementById('sheetHost') ?? doc.body, storage: tenta('blocco', () => win.localStorage) ?? null })
     : null;
+  const percorso = creaPercorso(s, host);
   let firma = '';
   let scorriAlPrimo = false;
   let tick: number | null = null;
@@ -280,6 +282,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
       if (el) el.innerHTML = h;
     }
     if (lista && prima) segnaVisti(lista, prima);
+    percorso.disegna(m);
     const note = $<HTMLTextAreaElement>('#noteSeduta', host);
     if (note && doc.activeElement !== note) note.value = m.note;
     dopo(m);
@@ -312,6 +315,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     const amb = ambienteDi(s);
     const hero = $('#hero', host);
     if (hero) scriviHero(hero, heroHtml(m.hero, pannelli()));
+    percorso.disegna(m);
     const warm = $('#warmup', host), stretch = $('#stretch', host);
     if (warm) warm.innerHTML = riscaldamentoHtml(m.warm);
     if (stretch) stretch.innerHTML = stretchingHtml(m.stretch);
@@ -362,6 +366,14 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
         }
         s.aptica.vibra('tap', 'tocco');
         s.router.invalida('ui');
+        break;
+      }
+      case 'percorso-vai': {
+        s.ui.aperti.add(exId);
+        s.ui.chiusi.delete(exId);
+        s.aptica.vibra('tap', 'tocco');
+        disegna();
+        scorri($$('#workoutList article.ex', host).find((x) => x.dataset['ex'] === exId));
         break;
       }
       case 'num':

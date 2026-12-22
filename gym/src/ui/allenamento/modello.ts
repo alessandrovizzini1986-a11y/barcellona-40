@@ -19,6 +19,7 @@ import { valutaLive } from '../../dominio/live-pr.ts';
 import { secondiRT } from '../../dominio/rt.ts';
 import { testoProgHtml } from '../formato.ts';
 import { testo } from '../testi.ts';
+import { ritmo } from './percorso.ts';
 import type { ModelloRiga } from './riga-serie.ts';
 
 export type ServiziModello = Pick<Servizi, 'dominio' | 'archivio' | 'ui' | 'contesto' | 'adesso' | 'modo'>;
@@ -281,7 +282,8 @@ export function costruisciModelloAllenamento(s: ServiziModello): ModelloAllename
   // INV-070: solo con esercizi e seduta non iniziata
   const prossimo: ModelloProssimo | null = g.esercizi.length && !ses?.inizio ? {
     giorno: g.id, nome: g.nome, esercizi: g.esercizi.length, serie: g.esercizi.reduce((n, e) => n + e.serie, 0),
-    minuti: stimaMinuti(g), quando: ultimaVoltaGiorno(d, g.id, ctx.oggi),
+    // 22/12: la stima della 1.0 corretta col ritmo vero, la stessa dell'arrivo del «Percorso di oggi»
+    minuti: Math.round(stimaMinuti(g) * ritmo(d, g.id, ctx.scheda.id)), quando: ultimaVoltaGiorno(d, g.id, ctx.oggi),
     righe: g.esercizi.map((e) => {
       const su = suggerimento(d, ctx, e);
       return { id: e.id, nome: e.nome, ss: !!e.ss, txt: su.txt, su: su.su, delta: su.delta, serieTxt: su.serieTxt };

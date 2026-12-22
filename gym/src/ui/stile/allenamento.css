@@ -394,3 +394,35 @@ body.cassetto-aperto .focus .fx-nav{display:none}
 .saltarow{margin-top:12px;display:flex;justify-content:flex-end}
 .btn.salta{min-height:var(--tocco);padding:0 14px;font-size:var(--t-piccolo);font-weight:var(--p-forte);color:var(--testo-2);
   background:transparent;border:1px dashed var(--linea-ui)}
+
+/* ---------------- IL PERCORSO DI OGGI (22/12, percorso.ts): la seduta come altimetria. Si anima solo transform. ---------------- */
+.percorso{padding:14px 16px 12px;margin:16px 0 14px;border-radius:26px;border:1px solid var(--linea-2);box-shadow:var(--ombra-l1);
+  background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 60%),linear-gradient(180deg,var(--e2),var(--e1))}
+.pz-testa{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+.pz-eta{font-size:12px;font-weight:700;color:var(--testo-2)}
+.pz-eta b{font-size:17px;font-weight:900;color:var(--testo);font-family:var(--num)}
+.pz-zona{position:relative;height:132px;margin:4px -16px 0;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pz-zona svg{display:block;width:100%;height:100%;overflow:visible}
+.pz-zona .pz-cavallo svg{height:auto}
+.pz-c,.pz-lc,.pz-o{fill:none;vector-effect:non-scaling-stroke}
+.pz-m{fill:color-mix(in srgb,var(--exc) 15%,transparent)}
+.pz-c{stroke:color-mix(in srgb,var(--exc) 50%,transparent);stroke-width:1.5}
+.pz-c.salt{stroke:var(--testo-off);stroke-dasharray:2 5}
+.pz-l{fill:color-mix(in srgb,var(--exc) 58%,transparent)}
+.pz-lc{stroke:var(--exc);stroke-width:2.5}
+.pz-o{stroke:var(--testo);stroke-opacity:.6;stroke-width:1.5;stroke-dasharray:4 4}
+.pz-mira{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--e0);border:3px solid var(--acc)}
+.pz-cavallo{position:absolute;width:50px;margin:-33px 0 0 -25px;pointer-events:none}
+.pz-cavallo .cv{transform-origin:50% 100%}
+.pz-cavallo.corre .cv{animation:cv-galoppa .18s ease-in-out infinite alternate}
+.pz-riga{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:8px}
+.pz-dove{flex:1;min-width:0}
+.pz-dove b{display:block;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-dove small{display:block;font-size:12px;line-height:1.35;color:var(--testo-2);font-variant-numeric:tabular-nums}
+.pz-dove i{font-style:normal;font-weight:800;color:var(--acc)}
+.pz-prima{white-space:nowrap}
+.pz-vai{flex:none;min-height:var(--tocco);min-width:64px}
+.pz-leg{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:11.5px;color:var(--testo-2)}
+.pz-leg b{margin-left:auto;color:var(--ok);font-weight:800}
+.pz-tr{width:18px;border-top:2px dashed var(--testo-2)}
+@media print{.percorso{display:none}}
