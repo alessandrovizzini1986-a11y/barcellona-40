@@ -109,7 +109,7 @@
 .nxt li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:13.5px}
 .nxt li:last-child{border-bottom:none}
 .nxt li .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--exc,var(--testo-3))}
-.nxt li .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxt li .nm{flex:1;min-width:0;font-weight:700;line-height:1.25;overflow-wrap:anywhere}   /* a capo, non «Push down monobracci…» */
 .nxt li .nm .ss{color:var(--c5)}
 .nxt li .kg{font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;font-family:var(--num)}
 /* il carico che sale è una progressione: smeraldo (SPEC §1.4) */

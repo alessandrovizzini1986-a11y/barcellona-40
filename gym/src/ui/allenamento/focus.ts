@@ -5,7 +5,7 @@
    «Eseguito col personal trainer», un <input type="checkbox" switch> dentro la label, decisione 2 di P14). */
 import type { Servizi } from '../../types.ts';
 import { esercizioFinito } from '../../dominio/giorno.ts';
-import { suggerimento, targetTxt } from '../../dominio/target.ts';
+import { suggerimento } from '../../dominio/target.ts';
 import { $, esc } from '../dom.ts';
 import { colorEx } from '../colori.ts';
 import { figuraSVG } from '../componenti/figure.ts';
@@ -44,7 +44,7 @@ export function focusHtml(m: ModelloFocus, a: Ambiente): string {
   const c = m.card, e = c.ex;
   const att = rigaAttrezzo(c);
   const pill = (t: string): string => '<span class="pill">' + esc(t) + '</span>';
-  const meta = pill(c.gruppo) + (e.ss ? pill('⇄ superset · ' + String(e.giri) + ' giri') : '') + pill(targetTxt(e)) +
+  const meta = pill(c.gruppo) + (e.ss ? pill('⇄ superset · ' + String(e.giri) + ' giri') : '') + pill(c.target) +
     pill(e.ssPos === 1 ? '→ ' + e.recTxt : 'rec ' + (e.recTxt || String(e.rec) + 's')) +
     (m.delta ? pill(m.delta + ' rispetto alla settimana scorsa') : '') +
     (c.ultima?.record ? pill('record ' + c.ultima.record + ' kg') : '');

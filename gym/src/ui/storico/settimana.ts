@@ -120,6 +120,19 @@ function piuGiorni(iso: DataISO, n: number): DataISO {
   return String(d.getFullYear()) + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
+/** Lunedì della settimana di calendario di `iso`. */
+function lunediDi(iso: DataISO): DataISO {
+  return piuGiorni(iso, -((new Date(iso + 'T12:00').getDay() + 6) % 7));
+}
+
+/** 22/12: con le settimane saltate la settimana 4 del programma può cadere una settimana dopo: valgono le date delle
+ *  sedute, non quelle nominali della scheda. */
+function periodoDi(sedute: readonly Sessione[], nominale: DataISO): { dal: DataISO; al: DataISO } {
+  const date = sedute.map((s) => s.data).sort();
+  const dal = date[0] ? lunediDi(date[0]) : nominale;
+  return { dal, al: piuGiorni(lunediDi(date.at(-1) ?? nominale), 6) };
+}
+
 const fatteDi = (s: Sessione, id: string) => (s.esercizi[id] ?? []).filter((x) => x.fatta);
 
 /** Il modo in cui valoreProg misura la seduta (INV-161): serve a confrontare solo valori della stessa natura. */
@@ -226,7 +239,7 @@ export function modelloSettimana(d: Dominio, ctx: Contesto, scelta: ChiaveSettim
   const sedute = chiuseConSerie(d).filter((s) => stessa(chiaveDi(d, s), chiave));
   const sc: SchedaDef = d.cat.schedaPerId(chiave.scheda) ?? schedaDi(d, sedute[0] as Sessione);
   const w = chiave.settimana;
-  const dal = piuGiorni(sc.inizio, (w - 1) * 7), al = piuGiorni(dal, 6);
+  const { dal, al } = periodoDi(sedute, piuGiorni(sc.inizio, (w - 1) * 7));
   const idsScheda = new Set(sc.giorni.map((g) => g.id));
   const giorni = [...sc.giorni.map((g) => ({ id: g.id, nome: g.nome, defs: g.esercizi })),
     // giorni delle sedute che la scheda non conosce (non dovrebbe succedere): esercizi dal catalogo
@@ -342,7 +355,9 @@ export interface RigaScheda {
   readonly andamento: Confronto | null;
 }
 export interface ModelloScheda {
-  readonly schedaId: number; readonly schedaNome: string; readonly settimane: number; readonly inizio: DataISO;
+  readonly schedaId: number; readonly schedaNome: string; readonly settimane: number;
+  /** Prima e ultima seduta; lunedì vero di ogni settimana, null se non (ancora) fatta. */
+  readonly dal: DataISO; readonly al: DataISO; readonly lunedi: readonly (DataISO | null)[];
   readonly sedute: number;
   readonly gruppi: readonly { readonly id: string; readonly nome: string; readonly righe: readonly RigaScheda[] }[];
   /** Posizione fra le schede con sedute (0 = la più vecchia). */
@@ -397,7 +412,7 @@ export function modelloScheda(d: Dominio, ctx: Contesto, schedaId: number | null
     const righe = defs.map((def): RigaScheda => {
       const celle = perSett.map((mie, k): CellaSettimana | null => {
         if (!mie.length) return null;
-        const r = rigaDi(d, ctx, def, k + 1, mie, piuGiorni(sc.inizio, k * 7));
+        const r = rigaDi(d, ctx, def, k + 1, mie, periodoDi(chiuse.filter((s) => settDi(d, s) === k + 1), piuGiorni(sc.inizio, k * 7)).dal);
         const fatte = r.sedute.filter((v) => v.fatto);
         const peggiore = (['down', 'part', 'skip', 'ok', 'up'] as const).find((c) => fatte.some((v) => v.cls === c));
         return {
@@ -410,7 +425,8 @@ export function modelloScheda(d: Dominio, ctx: Contesto, schedaId: number | null
     });
     return { id: g.id, nome: g.nome, righe };
   });
-  return { schedaId: id, schedaNome: sc.nome, settimane: sc.settimane, inizio: sc.inizio, sedute: chiuse.length, gruppi, indice, totale: schede.length };
+  return { schedaId: id, schedaNome: sc.nome, settimane: sc.settimane, dal: chiuse[0]?.data ?? sc.inizio, al: chiuse.at(-1)?.data ?? sc.fine,
+    lunedi: Array.from({ length: sc.settimane }, (_, k) => { const mie = chiuse.filter((s) => settDi(d, s) === k + 1); return mie.length ? periodoDi(mie, sc.inizio).dal : null; }), sedute: chiuse.length, gruppi, indice, totale: schede.length };
 }
 
 function cellaScheda(c: CellaSettimana | null): string {
@@ -427,7 +443,7 @@ function cellaScheda(c: CellaSettimana | null): string {
 export function schedaHtml(m: ModelloScheda | null): string {
   if (!m) return '<div class="card settimana" data-testid="settimana">' + interruttore('scheda') + '<p class="muted">' + esc(T.vuoto) + '</p></div>';
   const titolo = m.schedaNome + ' · ' + String(m.settimane) + ' settimane';
-  const sotto = dataCorta(m.inizio) + ' – ' + dataCorta(piuGiorni(m.inizio, m.settimane * 7 - 1)) + ' · ' + String(m.sedute) +
+  const sotto = dataCorta(m.dal) + ' – ' + dataCorta(m.al) + ' · ' + String(m.sedute) +
     (m.sedute === 1 ? ' seduta' : ' sedute');
   const freccia = (a: 'sett-prec' | 'sett-succ', attiva: boolean, etichetta: string, segno: string): string =>
     '<button type="button" class="btn swnavb" data-a="' + a + '" aria-label="' + esc(etichetta) + '"' + (attiva ? '' : ' disabled') + '>' + segno + '</button>';
@@ -436,7 +452,7 @@ export function schedaHtml(m: ModelloScheda | null): string {
   const ora = Math.max(0, ...m.gruppi.flatMap((g) => g.righe.flatMap((r) => r.celle.flatMap((c, k) => (c ? [k] : [])))));
   const testa = '<thead><tr><th scope="col" class="swfix">' + esc(T.esercizio) + '</th>' +
     sett.map((k) => '<th scope="col"' + (k === ora ? ' class="swora"' : '') + '>S' + String(k + 1) + '<small>' +
-      esc(dataCorta(piuGiorni(m.inizio, k * 7))) + '</small></th>').join('') +
+      (m.lunedi[k] ? esc(dataCorta(m.lunedi[k])) : '—') + '</small></th>').join('') +
     '<th scope="col">' + esc(T.andamento) + '</th></tr></thead>';
   const corpo = m.gruppi.map((g) => '<tbody class="swg"><tr class="swgiorno"><th colspan="' + String(m.settimane + 2) +
     '" scope="colgroup"><span class="swgn">' + esc(g.nome) + '</span></th></tr>' +

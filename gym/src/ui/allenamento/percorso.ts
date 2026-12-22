@@ -192,7 +192,8 @@ export function puntoCavallo(m: ModelloPercorso): { x: number; y: number } {
 /** La riga sotto il profilo: la serie scelta col dito, o la prossima. */
 export function dettaglioHtml(m: ModelloPercorso, k: number): string {
   const p = m.passi[k];
-  if (!p) return '<span class="pz-dove"><b>Arrivato!</b><small>Tutte le serie sono fatte</small></span>';
+  const saltate = m.passi.filter((x) => x.saltata).length;
+  if (!p) return '<span class="pz-dove"><b>Arrivato!</b><small>' + (saltate ? String(m.fatti) + ' serie fatte, ' + String(saltate) + (saltate === 1 ? ' saltata' : ' saltate') : 'Tutte le serie sono fatte') + '</small></span>';
   const stato = p.saltata ? 'saltato' : p.fatta ? '✓ fatta' : k === m.qui ? (m.iniziata ? 'adesso' : 'si parte da qui') : '';
   return '<span class="pz-dove"><b>' + esc(p.nome) + '</b><small>' + (stato ? '<i>' + stato + '</i> · ' : '') + esc(p.testo) +
     (p.testoPrima ? ' <span class="pz-prima">(ultima volta ' + esc(p.testoPrima) + ')</span>' : '') + '</small></span>' +
@@ -226,7 +227,7 @@ export function percorsoHtml(m: ModelloPercorso | null, k?: number): string {
     ' <b class="tnum" data-testid="percorso-arrivo">🏁' + (finito ? '' : ' ' + esc(fmtOra(m.arrivo))) + '</b></span></div>' +
     '<div class="pz-zona" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' +
     '<defs><clipPath id="pz-fatte">' + clip + '</clipPath></defs>' + monti + '<g clip-path="url(#pz-fatte)">' + luce + '</g>' + ombra + '</svg>' +
-    (sc ? '<i class="pz-mira" style="left:' + f(sc.x) + '%;top:' + f(altezza(sc.h)) + '%"></i>' : '') +
+    '<i class="pz-mira"' + (sc ? ' style="left:' + f(sc.x) + '%;top:' + f(altezza(sc.h)) + '%"' : ' hidden') + '></i>' +
     '<span class="pz-cavallo" style="left:' + f(q.x) + '%;top:' + f(q.y) + '%"></span></div>' +
     '<div class="pz-riga">' + dettaglioHtml(m, scelto) + '</div>' +
     '<p class="pz-leg"><span class="pz-tr"></span>l\'ultima volta' +

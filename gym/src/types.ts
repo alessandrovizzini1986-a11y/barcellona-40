@@ -556,6 +556,8 @@ export interface ProssimaSerie {
   readonly tipo: 'carico' | 'tempo';
   readonly assist: boolean; readonly doppio: '' | 'lato' | 'mano';
   readonly corpo: string; readonly corpoBreve: string;
+  /** Side plank: le serie sono sinistro 1, destro 1, sinistro 2… */
+  readonly lati?: true;
 }
 
 export type FirmaAptica =
@@ -839,6 +841,8 @@ export interface ApiCassetto {
 }
 /** Ciò che la riga mostra per una cella (INV-078) più il contesto che serve al cassetto (bp-3 §7). */
 export interface InfoCella {
+  /** «destro 2» per il side plank, al posto di «serie 4». */
+  readonly lato?: string;
   readonly ex: EsercizioPiatto;
   readonly giorno: GiornoPiatto;
   /** -1 = campo «RT fatte». */

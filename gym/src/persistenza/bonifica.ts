@@ -6,6 +6,9 @@ import { COSTANTI } from '../costanti.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
 import { completaAncora } from './ancora.ts';
 
+/** Per le viste, che non importano il catalogo. */
+export { ricalcolaSettimane } from '../catalogo/calendario.ts';
+
 export interface Segnali { fatte: number; scritte: number; rt: boolean; note: boolean; warm: boolean; pt: boolean; rir: boolean; rampa: boolean }
 export type Classe = 'chiusa' | 'in-corso' | 'dimenticata' | 'bozza' | 'fantasma';
 export interface RiepilogoSeduta { id: string; data: DataISO; giorno: string; serieFatte: number; valori: number }

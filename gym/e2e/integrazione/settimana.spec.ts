@@ -21,7 +21,7 @@ const dati = (): object => stato(oro.fixture as Parameters<typeof stato>[0]);
 
 /** La card dell'esercizio (giorno A) con la sua riga «Target settimana N · …» e il carico della prima serie. */
 async function settimanaMostrata(page: Page, w: '1' | '2'): Promise<void> {
-  await expect(card(page, EX).locator('.tgline')).toHaveText('Target settimana ' + w + ' · ' + oro.attesi[w].targetTxt);
+  await expect(card(page, EX).locator('.tgline')).toHaveText('Target settimana ' + w + ' · ' + oro.attesi[w].targetTxt.replace(/(\d)\.(\d)/g, '$1,$2'));
   await expect(riga(page, EX, 0).locator('[data-f="kg"]')).toHaveText(kgTxt(oro.attesi[w].kg));
 }
 

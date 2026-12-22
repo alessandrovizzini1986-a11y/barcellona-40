@@ -42,8 +42,13 @@ export function prossimaSerie(d: Dominio, ctx: Contesto, g: GiornoPiatto, s: Ses
     kg: ex.corpo ? null : kg,
     reps: valoreMostrato(arr[idx], tg, ultima, 'reps').valore,
     max: !!tg && !('rt' in tg) && tg.max,
-    tipo: ex.tipo, assist: ex.assist, doppio: ex.doppio, corpo: ex.corpo, corpoBreve: ex.corpoBreve,
+    tipo: ex.tipo, assist: ex.assist, doppio: ex.doppio, corpo: ex.corpo, corpoBreve: ex.corpoBreve, ...(d.cat.defById(ex.id)?.lati ? { lati: true as const } : {}),
   };
+}
+
+/** «sinistro 2» per la serie i di un esercizio a lati alternati (serie pari = sinistro). */
+export function nomeLato(i: number): string {
+  return (i % 2 === 0 ? 'sinistro ' : 'destro ') + String(Math.floor(i / 2) + 1);
 }
 
 /** Testo nuovo della 2.0: virgola decimale (§5.2). */
@@ -52,7 +57,7 @@ const virgola = (n: number): string => String(n).replace('.', ',');
 /** bp-3 §8.3: «Hack squat · S2/4 · 22,5+22,5 × 6», «Dip assistiti · S1/4 · assist. 35 × 6», «Chin up · S3/4 ·
  *  elastico × 4», «Plank · S2/3 · 35"», «Lat machine presa prona · S4/4 · 30 × max». */
 export function testoProssima(p: ProssimaSerie): string {
-  const testa = p.nome + ' · S' + String(p.idx + 1) + '/' + String(p.nSerie);
+  const testa = p.nome + ' · ' + (p.lati ? nomeLato(p.idx) : 'S' + String(p.idx + 1) + '/' + String(p.nSerie));
   let corpo: string;
   if (p.tipo === 'tempo') corpo = p.reps === null ? '' : virgola(p.reps) + '"';
   else {
@@ -81,5 +86,5 @@ export function fraseProssima(p: ProssimaSerie | null): string {
     carico = p.assist ? 'assistenza ' + numVoce(n) : n > 0 ? numVoce(n) + (p.doppio ? ' per ' + p.doppio : ' chili') : '';
   }
   const rip = p.max ? 'al massimo' : p.reps !== null ? String(p.reps) + (p.tipo === 'tempo' ? ' secondi' : ' ripetizioni') : '';
-  return p.nome + ', serie ' + String(p.idx + 1) + (carico ? ', ' + carico : '') + (rip ? ', ' + rip : '');
+  return p.nome + ', ' + (p.lati ? 'lato ' + nomeLato(p.idx) : 'serie ' + String(p.idx + 1)) + (carico ? ', ' + carico : '') + (rip ? ', ' + rip : '');
 }

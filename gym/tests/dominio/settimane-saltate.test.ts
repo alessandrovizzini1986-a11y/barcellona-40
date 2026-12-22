@@ -64,6 +64,9 @@ describe('fine della scheda spostata dalle settimane saltate', () => {
     expect(ctx.fuori).toBe('');
     // finché non si fanno tutte le 6 settimane la scheda non è conclusa, anche se ci si ferma
     expect(calcolaContesto(d, ms('2027-01-20T18:00:00'), null).fuori).toBe('');
+    // A venerdì 8, B ancora da fare lunedì 11: è sempre la settimana 6
+    const meta = dominioSu([...ss, chiusa('2027-01-08', 'A', 6)], catalogo);
+    expect(calcolaContesto(meta, ms('2027-01-11T18:00:00'), null)).toMatchObject({ settimana: 6, fuori: '' });
     const tutte = dominioSu([...ss, chiusa('2027-01-08', 'B', 6), chiusa('2027-01-11', 'A', 6)], catalogo);
     expect(calcolaContesto(tutte, ms('2027-01-20T18:00:00'), null).fuori).toBe('dopo');
   });

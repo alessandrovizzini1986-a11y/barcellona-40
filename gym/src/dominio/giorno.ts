@@ -50,6 +50,13 @@ export function giornoCompleto(g: GiornoPiatto, s: Sessione | null): boolean {
   return g.esercizi.every((e) => esercizioFinito(e, s) || saltato(s, e.id));
 }
 
+/** Fare una serie di un esercizio saltato lo rimette in lista (22/12: restava saltato e la voce lo ignorava). */
+export function togliSalto(s: Sessione, exId: string): void {
+  if (!s.saltati?.[exId]) return;
+  delete s.saltati[exId];
+  if (!Object.keys(s.saltati).length) delete s.saltati;
+}
+
 /** Almeno una serie fatta (o l'RT avviato). */
 function iniziato(e: EsercizioPiatto, s: Sessione | null): boolean {
   if (e.tipo === 'rt') { const r = s?.rt?.[e.id]; return (r?.sec ?? 0) > 0 || !!r?.start; }

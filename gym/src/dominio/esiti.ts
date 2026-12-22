@@ -4,7 +4,7 @@ import type { ClasseEsito, Contesto, Dominio, EsercizioDef, EsitoEs, SchedaDef, 
 import { COSTANTI } from '../costanti.ts';
 import { settDi } from '../catalogo/calendario.ts';
 import { exById } from './esercizi.ts';
-import { aderenza, e1rm } from './metriche.ts';
+import { aderenza, e1rm, oltreConMenoRip, statSessione } from './metriche.ts';
 import { compatta, fattoBreve, soloCarico } from './target.ts';
 
 /** r.2939–2968 senza i campi oggetto ex/def; null per RT ed esercizi sconosciuti. */
@@ -19,13 +19,15 @@ export function esitoEs(d: Dominio, ctx: Contesto, s: Sessione, id: string): Esi
     if (!x.fatta) continue;
     const tg = t[i];
     const reps = x.reps || 0;
-    if (tg?.max) { maxR = reps; continue; }
+    // più serie a max (due AMRAP, Scheda 3): conta la migliore
+    if (tg?.max) { maxR = Math.max(maxR ?? 0, reps); continue; }
     if (def.tipo === 'tempo') {
       const dd = reps - (tg?.rip || 0);
       if (dd < 0) down++;
       else if (dd > 0) up++;
       continue;
     }
+    if (oltreConMenoRip(s, tg, x)) { up++; continue; }
     if (tg && tg.kg != null && x.kg != null) {
       if (x.kg < tg.kg) down++;
       else if (x.kg > tg.kg) up++;
@@ -41,7 +43,7 @@ export function esitoEs(d: Dominio, ctx: Contesto, s: Sessione, id: string): Esi
     const prev = d.sessioni().filter((p) => p.chiusa && p.id !== s.id && p.data < s.data && p.esercizi[id]).pop();
     if (prev) {
       const tp = soloCarico(d.targetSerie(def, settDi(prev, d.cat)));
-      for (const [i, x] of (prev.esercizi[id] ?? []).entries()) if (x.fatta && tp[i]?.max) maxPrima = x.reps || 0;
+      for (const [i, x] of (prev.esercizi[id] ?? []).entries()) if (x.fatta && tp[i]?.max) maxPrima = Math.max(maxPrima ?? 0, x.reps || 0);
     }
   }
   const prima = d.record().primaPerEsito(id, s);
@@ -93,7 +95,8 @@ export function segnaliFatica(d: Dominio, ctx: Contesto, sc: SchedaDef, mie: rea
     if (rr.filter((x) => x === 0).length >= 2)
       out.push({ tipo: 'cedimento', exId: def.id, nome, testo: ': a cedimento (RIR 0) in 2 delle ultime 3 sedute → fatica' });
   }
-  const ad = mie.slice(-2).map((p) => aderenza(d, p).pct);
+  // il segnale di fatica guarda le serie fatte: saltare un esercizio non è fatica
+  const ad = mie.slice(-2).map((p) => { const a = aderenza(d, p), n = statSessione(p).serie; return (p.scheda ?? 0) >= 3 && n ? Math.round((a.ok / n) * 100) : a.pct; });
   if (ad.length === 2 && ad.every((x) => x !== null && x < COSTANTI.aderenza.scarico))
     out.push({ tipo: 'aderenza', exId: null, nome: null, testo: 'Ultime 2 sedute sotto l\'80% a target → valuta una settimana di scarico' });
   return out;

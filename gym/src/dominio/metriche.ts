@@ -41,14 +41,25 @@ export function statSessione(s: Sessione): StatSessione {
 }
 
 /** r.2072–2086 (INV-052), con i target della settimana DELLA seduta; memo per le sedute chiuse. */
+/** 22/12: più carico del target con meno ripetizioni vale quanto o più del target se il massimale stimato non è sotto
+ *  (190×6 contro 180×7). Dalla Scheda 3: le schede chiuse restano come le ha viste Stefano. */
+export function oltreConMenoRip(s: Pick<Sessione, 'scheda'>, tg: { readonly kg: number | null; readonly rip: number | null } | undefined, x: Serie): boolean {
+  if ((s.scheda ?? 0) < 3 || !tg?.kg || tg.kg <= 0 || !tg.rip || x.kg === null || x.kg <= tg.kg) return false;
+  const fatto = e1rm(x.kg, x.reps), atteso = e1rm(tg.kg, tg.rip);
+  return fatto !== null && atteso !== null && fatto >= atteso;
+}
+
 export function aderenza(d: Dominio, s: Sessione): Aderenza {
   return d.memoSeduta(s, 'aderenza', () => {
-    const w = settDi(s, d.cat);
+    // dalla Scheda 3 (22/12): 0 kg = senza carico, e una serie prevista ma non fatta pesa come nell'anello dell'ultima
+    // seduta (prima la stessa seduta diceva 93% da una parte e 96% dall'altra). Le schede chiuse restano com'erano.
+    const nuova = (s.scheda ?? 0) >= 3, w = settDi(s, d.cat);
     let ok = 0, tot = 0;
     for (const [id, arr] of Object.entries(s.esercizi)) {
       const def = d.cat.defById(id);
       if (!def || def.tipo === 'rt') continue;
       const t = soloCarico(d.targetSerie(def, w));
+      if (nuova) tot += Math.max(0, t.length - arr.filter((x) => x.fatta).length);
       arr.forEach((x, i) => {
         if (!x.fatta) return;
         tot++;
@@ -58,8 +69,9 @@ export function aderenza(d: Dominio, s: Sessione): Aderenza {
           if (reps >= (tg?.rip || 0)) ok++;
           return;
         }
-        const kgOk = tg?.kg == null || (x.kg ?? -1e9) >= tg.kg;
-        const ripOk = tg?.max ? reps > 0 : reps >= (tg?.rip || 0);
+        // AMRAP con l'elastico: target «0 kg» e serie senza carico (dip e chin up non risultavano mai a target)
+        const kgOk = tg?.kg == null || (x.kg ?? (nuova && tg.kg === 0 ? 0 : -1e9)) >= tg.kg;
+        const ripOk = tg?.max ? reps > 0 : reps >= (tg?.rip || 0) || oltreConMenoRip(s, tg, x);
         if (kgOk && ripOk) ok++;
       });
     }
@@ -119,7 +131,8 @@ export function volumeGruppi(d: Dominio, giorni: number, adesso: EpochMs): Recor
       // r.1658 usava exById(id): per il gruppo contano solo gruppo, nome e nota, uguali in ogni settimana
       const def = d.cat.defById(id);
       const g = out[gruppoDi(def ? { gruppo: def.gruppo, nome: def.n, note: def.nota || '' } : { nome: id })];
-      for (const x of arr) if (x.fatta) { g.serie++; g.vol += volSerie(x); }
+      // un lato è mezza serie: 3 + 3 di side plank valgono 3, come gli altri esercizi a un braccio o una gamba
+      for (const x of arr) if (x.fatta) { g.serie += def?.lati ? 0.5 : 1; g.vol += volSerie(x); }
     }
   }
   return out;

@@ -15,6 +15,7 @@ import { scorriSottoTestata } from '../scorri.ts';
 import { applicaEffetti } from './effetti.ts';
 import { disegnaFocus } from './focus.ts';
 import { corrente, prossimoPlank } from './modello.ts';
+import { togliSalto } from '../../dominio/giorno.ts';
 import { nomeLato } from './riga-serie.ts';
 
 /** Il giorno piatto della seduta stessa (scheda e settimana della seduta, non del calendario). */
@@ -49,6 +50,7 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
         r.kg = 0;
         r.reps = secondi;
         r.fatta = true;
+        togliSalto(x, exId);
         if (x.inizio == null) x.inizio = fine;
         ref.x = x;
       });

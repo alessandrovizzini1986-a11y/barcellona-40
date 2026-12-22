@@ -26,6 +26,7 @@ export function creaPercorso(s: Servizi, host: HTMLElement): { disegna(m: Modell
     const p = m.passi[k], mira = $<HTMLElement>('.pz-mira', zona);
     if (!p || !mira || mira.dataset['k'] === String(k)) return;
     mira.dataset['k'] = String(k);
+    mira.hidden = false;
     mira.style.left = String(p.x) + '%';
     mira.style.top = String(altezza(p.h)) + '%';
     riga.innerHTML = dettaglioHtml(m, k);

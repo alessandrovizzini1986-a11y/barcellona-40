@@ -45,7 +45,7 @@ test('ultima settimana, righe per esercizio con serie, RIR, 1RM, confronto, volu
   const card = page.locator('[data-testid="settimana"]');
   await expect(card.locator('.swtit b')).toHaveText('Scheda 2 · settimana 2 di 6');
   const riga = card.locator('tr.swr[data-ex="leg-curl-mono"]');
-  await expect(riga).toContainText('17.5×12 · 20×10 · 22.5×8');
+  await expect(riga).toContainText('17,5×12 · 20×10 · 22,5×8');
   await expect(riga.locator('.rirbadge')).toHaveText('RIR 1');
   await expect(riga).toContainText('1RM ≈ 28,5 kg');
   await expect(riga.locator('.swc.su')).toContainText('+3,2 kg 1RM');
@@ -93,8 +93,8 @@ test('«Tutta la scheda» (predefinita): le settimane affiancate per esercizio, 
   await expect(card.locator('.swtit b')).toHaveText('Scheda 2 · 6 settimane');
   await expect(card.locator('thead th')).toHaveText(['Esercizio', /^S1/, /^S2/, /^S3/, /^S4/, /^S5/, /^S6/, 'Andamento']);
   const riga = card.locator('tr.swr[data-ex="leg-curl-mono"]');
-  await expect(riga.locator('td').nth(0)).toContainText('15×12 · 17.5×10 · 20×8');
-  await expect(riga.locator('td').nth(1)).toContainText('17.5×12 · 20×10 · 22.5×8');
+  await expect(riga.locator('td').nth(0)).toContainText('15×12 · 17,5×10 · 20×8');
+  await expect(riga.locator('td').nth(1)).toContainText('17,5×12 · 20×10 · 22,5×8');
   await expect(riga.locator('td').nth(2)).toHaveText('—');                        // settimana 3 non fatta
   await expect(riga.locator('td').nth(6)).toContainText('+3,2 kg 1RM');
   await expect(riga.locator('td').nth(6)).toContainText('S1→S2');

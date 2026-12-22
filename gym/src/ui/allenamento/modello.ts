@@ -17,7 +17,7 @@ import { compatta, fattoBreve, kgCorto, suggerimento, targetTxt } from '../../do
 import { generaRampa, lavoroDiRiferimento, rampaConsigliata } from '../../dominio/rampa.ts';
 import { valutaLive } from '../../dominio/live-pr.ts';
 import { secondiRT } from '../../dominio/rt.ts';
-import { testoProgHtml } from '../formato.ts';
+import { testoProgHtml, virgole } from '../formato.ts';
 import { testo } from '../testi.ts';
 import { ritmo } from './percorso.ts';
 import type { ModelloRiga } from './riga-serie.ts';
@@ -222,20 +222,20 @@ export function modelloCard(s: ServiziModello, c: Corrente, g: GiornoPiatto, ex:
   const plank = prossimoPlank(ex, ses);
   const salta = saltato(ses, ex.id) && !finito;
   // «6 × 20"» con i lati è «3 × 20" per lato»
-  const tgt = lati ? targetTxt(ex).replace(/^(\d+) × (.*)$/, (_, n: string, r: string) => String(Number(n) / 2) + ' × ' + r + ' per lato') : targetTxt(ex);
+  const tgt = lati ? targetTxt(ex).replace(/^(\d+) × (.*)$/, (_, n: string, r: string) => String(Number(n) / 2) + ' × ' + r + ' per lato') : virgole(targetTxt(ex));
   const haUltima = ultimaSerie(d, ex.id, 0) !== null;
   const rr = ex.target.some((t) => !('rt' in t) && t.max) ? d.record().recordRip(ex.id, ses?.id) : null;
   const ultima = haUltima && (record !== null || rr !== null)
-    ? { record: record !== null ? kgCorto(record, ex) : null, max: rr } : null;
+    ? { record: record !== null ? virgole(kgCorto(record, ex)) : null, max: rr } : null;
   return {
     ex, aperto: o.aperto, attivo: ex.id === o.attivo, finito, fatte,
     record: record !== null && arr.some((x) => x.fatta && x.kg !== null && x.kg > record),
     pt: !!ses?.ptEx?.[ex.id],
     gruppo: GRUPPI[gruppoDi(ex)].nome,
-    sommario: finito ? '✓ ' + compatta(arr.filter((x) => x.fatta).map((x) => fattoBreve(x, ex))) : salta ? '⏭ Saltato' : tgt,
+    sommario: finito ? '✓ ' + virgole(compatta(arr.filter((x) => x.fatta).map((x) => fattoBreve(x, ex)))) : salta ? '⏭ Saltato' : tgt,
     saltato: salta,
     righe, plank,
-    progHtml: ex.regola ? testoProgHtml(infoProg(d, c.ctx, ex.id)) : '',
+    progHtml: ex.regola ? virgole(testoProgHtml(infoProg(d, c.ctx, ex.id))) : '',
     target: tgt,
     ...(lati ? { lati: true as const } : {}),
     settimana: c.ctx.settimana,
@@ -286,7 +286,9 @@ export function costruisciModelloAllenamento(s: ServiziModello): ModelloAllename
     minuti: Math.round(stimaMinuti(g) * ritmo(d, g.id, ctx.scheda.id)), quando: ultimaVoltaGiorno(d, g.id, ctx.oggi),
     righe: g.esercizi.map((e) => {
       const su = suggerimento(d, ctx, e);
-      return { id: e.id, nome: e.nome, ss: !!e.ss, txt: su.txt, su: su.su, delta: su.delta, serieTxt: su.serieTxt };
+      // side plank: «3×25" per lato», come nella sua card
+      const txt = d.cat.defById(e.id)?.lati ? su.txt.replace(/^\d+/, String(e.serie / 2)) + ' per lato' : su.txt;
+      return { id: e.id, nome: e.nome, ss: !!e.ss, txt: virgole(txt), su: su.su, delta: virgole(su.delta), serieTxt: su.serieTxt };
     }),
   } : null;
 

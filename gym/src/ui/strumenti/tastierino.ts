@@ -110,7 +110,7 @@ function htmlDisplay(a: Aperto, campo: Campo): string {
   const segnaposto = campo === 'reps' && a.cella.max ? (a.cella.ultimaReps !== null ? 'max (' + String(a.cella.ultimaReps) + ')' : 'max') : '';
   const attivo = a.b.campo === campo;
   const aria = (campo === 'kg' ? 'Carico' : rt ? 'RT fatte' : ex.tipo === 'tempo' ? 'Secondi' : 'Ripetizioni') +
-    (rt ? '' : ' serie ' + String(a.b.i + 1));
+    (rt ? '' : a.cella.lato ? ' lato ' + a.cella.lato : ' serie ' + String(a.b.i + 1));
   return '<div class="cs-display tnum' + (attivo ? ' attivo' : '') + (attivo && st.fresco && !vuoto ? ' fresco' : '') + (vuoto ? ' vuoto' : '') +
     '" role="spinbutton" tabindex="' + (attivo ? '0' : '-1') + '" data-a="campo" data-campo="' + campo +
     '" data-testid="cassetto-display-' + campo + '" aria-label="' + esc(aria) + '" aria-valuemin="0" aria-valuemax="' + String(r.max) + '"' +
@@ -123,7 +123,7 @@ function htmlDisplay(a: Aperto, campo: Campo): string {
 function htmlCassetto(a: Aperto, timer: string): string {
   const ex = a.cella.ex, rt = a.b.i < 0, campo = a.b.campo;
   const kgAttivo = campo === 'kg', r = regolaCampo(campo, ex);
-  const titolo = ex.nome + (rt ? ' · RT' : ' · serie ' + String(a.b.i + 1) + '/' + String(ex.serie));
+  const titolo = ex.nome + (rt ? ' · RT' : a.cella.lato ? ' · ' + a.cella.lato : ' · serie ' + String(a.b.i + 1) + '/' + String(ex.serie));
   const target = rt ? '' : testoTarget(ex, a.b.i);
   const rapidi = tastiRapidi(ex, rt ? 'rt' : campo, rt ? null : a.ultima[campo]);
   const assist = kgAttivo && ex.assist;

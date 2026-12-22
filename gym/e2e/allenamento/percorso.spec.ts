@@ -12,7 +12,7 @@ test('cavallo, dito, «Vai» e accessibilità', async ({ page }) => {
   const p = page.locator('[data-testid="percorso"]');
   await expect(p.locator('[data-testid="percorso-arrivo"]')).toHaveText(/🏁 \d\d:\d\d/);
   await expect(p.locator('.pz-dove')).toContainText('serie 1 di 5');
-  await p.scrollIntoViewIfNeeded();
+  await expect(async () => { await p.scrollIntoViewIfNeeded({ timeout: 1000 }); }).toPass();             // può ridisegnarsi intanto
   await tocchiAlmeno44(p);
   expect((await new AxeBuilder({ page }).include('[data-testid="percorso"]').analyze()).violations).toEqual([]);
 
@@ -23,7 +23,7 @@ test('cavallo, dito, «Vai» e accessibilità', async ({ page }) => {
   await card(page, ex).locator('.serie .ck').first().click();
   await expect(p.locator('clipPath rect')).toHaveCount(1);
   await expect(p.locator('.pz-dove')).toContainText('adesso · serie 2 di 5');
-  await p.scrollIntoViewIfNeeded();
+  await expect(async () => { await p.scrollIntoViewIfNeeded({ timeout: 1000 }); }).toPass();             // può ridisegnarsi intanto
   await expect(p.locator('.pz-cavallo')).not.toHaveClass(/corre/);            // la corsa finisce da sola
   expect(await sinistra()).toBeGreaterThan(prima);
 

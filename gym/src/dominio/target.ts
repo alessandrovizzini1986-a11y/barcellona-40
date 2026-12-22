@@ -128,6 +128,8 @@ export function suggerimento(d: Dominio, ctx: Contesto, ex: EsercizioPiatto): Su
   const txt = def.assist
     ? 'assist. ' + String(Math.abs(mx)) + (lo !== mx ? '–' + String(Math.abs(lo)) : '') + ' kg'
     : lo === mx ? k(mx) + ' kg' : k(lo) + '→' + k(mx) + ' kg';
+  // solo serie a max senza carico (AMRAP con l'elastico): «0 kg» non dice niente
+  if (!def.assist && kgs.every((x) => x === 0) && t.every((x) => x.max)) return { txt: 'max', serieTxt: String(t.length) + ' serie', su: false, delta: '' };
   const dd = +(mx - pm).toFixed(2);
   const delta = def.assist ? '−' + String(dd) + ' assist.' : '+' + (def.doppio ? String(dd) + '+' + String(dd) : String(dd));
   return { txt, serieTxt: String(t.length) + ' serie', su: mx > pm, delta };

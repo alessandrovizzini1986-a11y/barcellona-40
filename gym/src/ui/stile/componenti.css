@@ -118,6 +118,7 @@ body.scrolled .week{max-height:0;margin-top:0;opacity:0}
 body.scrolled header.top{padding-bottom:9px;padding-top:calc(env(safe-area-inset-top) + 9px)}
 body.scrolled header.top .avatar{width:32px;height:32px}
 body.scrolled header.top .hi{font-size:16px}
+@media (max-width:359px){header.top .hi{font-size:15px;letter-spacing:-.03em}header.top .r1{gap:8px}}
 
 /* ---------------- tab bar flottante (r.640–652, r.747–760; INV-220; SPEC §4.11): un solo accento di navigazione, l'ambra,
    per tutte e quattro le tab (decisione 8), con l'indicatore che si allunga in scaleX; 8 px tra le tab (SPEC §8) ---------------- */

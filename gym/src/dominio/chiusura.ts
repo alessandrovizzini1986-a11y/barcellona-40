@@ -24,7 +24,7 @@ export function esitoChiusura(d: Dominio, ctx: Contesto, x: IngressoChiusura): E
     out.push({ tipo: 'festa', icona, testo, firma, n: k });
   };
   const toast = (testo: string, stile: 'goal' | 'pr'): void => { out.push({ tipo: 'toast', testo, stile }); };
-  if (ad.pct !== null && ad.pct >= 100) {
+  if (ad.pct !== null && ad.pct >= 100 && !Object.values(s.saltati ?? {}).some(Boolean)) {
     festa('🎯', 'SEDUTA PERFETTA · 100% DEI TARGET', 'obiettivo', n.perfetta);
     toast('🎯 Tutte le serie a target: esattamente quello che c\'era scritto', 'goal');
   } else if (settimanaPiena(d, sc, w)) {

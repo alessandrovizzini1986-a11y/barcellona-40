@@ -36,6 +36,9 @@ export function settimanaDi(iso: DataISO, sc: SchedaMinima): number {
   return Math.max(1, Math.min(sc.settimane, w));
 }
 
+const conSerie = (s: SessioneLike): boolean => Object.values(s.esercizi).some((serie) => serie.some((x) => x.fatta)) ||
+  Object.values(s.rt ?? {}).some((r) => (r.sec ?? 0) > 0);
+
 /** Settimana di calendario della scheda senza limiti (0 o meno = prima dell'inizio). */
 function settimanaGrezza(iso: DataISO, sc: SchedaMinima): number {
   return Math.floor((new Date(iso + 'T12:00').getTime() - new Date(sc.inizio + 'T00:00').getTime()) / (7 * GIORNO_MS)) + 1;
@@ -52,11 +55,15 @@ export function settimanaEffettiva(iso: DataISO, sc: SchedaMinima, sedute: reado
 
 /** Fuori periodo con le settimane saltate (dalla Scheda 3): 'prima' dell'inizio, 'dopo' solo quando sono state fatte
  *  tutte le settimane del programma (non a una data fissa: ogni settimana saltata sposta la fine). Schede 1 e 2: date. */
-export function fuoriProgramma(iso: DataISO, sc: SchedaMinima & Pick<SchedaDef, 'inizio' | 'fine'>, sedute: readonly SessioneLike[],
+export function fuoriProgramma(iso: DataISO, sc: SchedaDef, sedute: readonly Sessione[],
   cat: CatalogoMinimo): 'prima' | 'dopo' | '' {
   if (sc.id < 3) return fuoriPeriodo(iso, sc);
   if (iso < sc.inizio) return 'prima';
-  return effettivaLibera(iso, sc, sedute, cat) > sc.settimane ? 'dopo' : '';
+  if (!sedute.some((s) => conSerie(s) && schedaDellaSeduta(s, cat).id === sc.id)) return fuoriPeriodo(iso, sc);   // mai cominciata: le date
+  if (effettivaLibera(iso, sc, sedute, cat) <= sc.settimane) return '';
+  // l'ultima settimana può stare a cavallo di due settimane di calendario (A venerdì, B lunedì): finisce coi suoi giorni fatti
+  const ultimi = new Set(sedute.filter((s) => schedaDellaSeduta(s, cat).id === sc.id && settDi(s, cat) === sc.settimane && conSerie(s)).map((s) => s.giorno));
+  return sc.giorni.every((g) => ultimi.has(g.id)) ? 'dopo' : '';
 }
 
 function effettivaLibera(iso: DataISO, sc: SchedaMinima, sedute: readonly SessioneLike[], cat: CatalogoMinimo): number {
@@ -65,8 +72,7 @@ function effettivaLibera(iso: DataISO, sc: SchedaMinima, sedute: readonly Sessio
   if (sc.id < 3) return c;
   const fatte = new Set<number>();
   for (const s of sedute) {
-    if (!Object.values(s.esercizi).some((serie) => serie.some((x) => x.fatta)) &&
-      !Object.values(s.rt ?? {}).some((r) => (r.sec ?? 0) > 0)) continue;
+    if (!conSerie(s)) continue;
     if (schedaDellaSeduta(s, cat).id !== sc.id) continue;
     const w = settimanaGrezza(s.data, sc);
     if (w >= 1 && w < c) fatte.add(w);

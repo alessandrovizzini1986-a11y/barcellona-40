@@ -113,7 +113,7 @@ test.describe('giorni, esercizi, archivio (INV-147…150)', () => {
     const A = scenarioA();
     await apri(page, A.ora, statoV3(A.sessioni));
     await expect(page.locator('#planList .pex').first().locator('.regola'))
-      .toContainText('Settimana 4: max 9 rip a 17.5+17.5 kg → +2.5+2.5 kg.');
+      .toContainText('Settimana 4: max 9 rip a 17,5+17,5 kg → +2,5+2,5 kg.');
   });
 });
 

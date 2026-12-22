@@ -23,6 +23,14 @@ export function fmtNum(n: number, maxDecimali = 2): string {
   return n.toLocaleString('it-IT', { maximumFractionDigits: maxDecimali, useGrouping: false });
 }
 
+/** 22/12: i testi ereditati dalla 1.0 hanno i decimali col punto, accanto a migliaia col punto («27.5 kg», «16.700 kg»).
+ *  Alla scrittura in pagina il punto decimale (una o due cifre) diventa virgola; le migliaia (tre cifre) restano, e così
+ *  tag e attributi. In più «2× ×max» → «2× max», «×max» → «max». Il dominio non cambia: i confronti con la 1.0 restano veri. */
+export function virgole(html: string): string {
+  return html.replace(/<[^>]*>|[^<]+/g, (t) => (t.startsWith('<') ? t
+    : t.replace(/(?<![\d.])(\d+)\.(\d{1,2})(?![\d.])/g, '$1,$2').replace(/(\d ?×) ×/g, '$1 ').replace(/(^|· )×max/g, '$1max')));
+}
+
 /** toLocaleDateString('it-IT', opz) sul mezzogiorno locale della data (lontano dai cambi d'ora). */
 export function fmtDataLunga(iso: DataISO, opz: Intl.DateTimeFormatOptions): string {
   return new Date(iso + 'T12:00').toLocaleDateString('it-IT', opz);

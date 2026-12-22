@@ -19,10 +19,10 @@ import { tenta } from '../../errori/diagnostica.ts';
 import { tuttiEs } from '../../dominio/esercizi.ts';
 import { chiuseConSerie } from '../../dominio/metriche.ts';
 import { MAPPA_VERIFICATA, MUSCOLI, serieSettimanali } from '../../dominio/muscoli.ts';
-import { chiudiDimenticata, sessioneInCorso } from '../../persistenza/bonifica.ts';
+import { chiudiDimenticata, ricalcolaSettimane, sessioneInCorso } from '../../persistenza/bonifica.ts';
 import { disegnaGrafico } from '../componenti/grafici.ts';
 import { $, $$, delega, esc } from '../dom.ts';
-import { fmtData } from '../formato.ts';
+import { fmtData, virgole } from '../formato.ts';
 import { testo } from '../testi.ts';
 import { scorriSottoTestata } from '../scorri.ts';
 import { sfidaOggi } from '../feste.ts';
@@ -89,7 +89,7 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
   /** Il contenuto del dettaglio della mappa ultimo scritto, per nodo. */
   const dettagliScritti = new WeakMap<Element, string>();
 
-  const metti = (sel: string, h: string): void => { const el = $(sel, host); if (el) el.innerHTML = h; };
+  const metti = (sel: string, h: string): void => { const el = $(sel, host); if (el) el.innerHTML = virgole(h); };
 
   /** Le stringhe della mappa e dei landmark. bp-3 §9.3 regola 5: «oggi» per il proprietario, in vista trainer la data
    *  dell'ultima seduta pubblicata. bp-4 §8.3: le righe RP guardano le ultime 4 settimane, qualunque sia la finestra. */
@@ -340,7 +340,10 @@ export function creaVistaStorico(s: Servizi, host: HTMLElement, est: {
         // INV-167 (r.3130–3134): conferma, poi via dallo storico; toast senza stile né vibrazione
         if (trainer || !s.conferma(testo('storico.confermaElimina'))) return;
         s.ui.sedutaEspansa.delete(id);
-        scrivi('elimina-seduta', testo('storico.eliminata'), (st) => { st.sessioni = st.sessioni.filter((x) => x.id !== id); });
+        scrivi('elimina-seduta', testo('storico.eliminata'), (st) => {
+          st.sessioni = st.sessioni.filter((x) => x.id !== id);
+          ricalcolaSettimane(st.sessioni, s.cat);            // tolta l'unica seduta di una settimana, le dopo scalano
+        });
         return;
       case 'chiudi-dimenticata':
         if (trainer) return;

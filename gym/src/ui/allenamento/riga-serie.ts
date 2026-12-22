@@ -2,6 +2,7 @@
    Niente <input>: il valore è un bottone che apre il cassetto (P09); il ✓ resta (target giusto → 1 tocco).
    Numeri nuovi con la virgola (fmtNum, §5.2). La stessa riga serve la lista e la modalità trainer (INV-144). */
 import type { ConfrontoPrec, EsercizioPiatto, EsitoLive, Serie, ValoreCella } from '../../types.ts';
+import { nomeLato } from '../../dominio/prossima.ts';
 import { esc } from '../dom.ts';
 import { fmtNum } from '../formato.ts';
 
@@ -20,10 +21,7 @@ export interface ModelloRiga {
   lato?: 'sx' | 'dx';
 }
 
-/** «sinistro 2» per la serie i di un esercizio a lati alternati (serie pari = sinistro). */
-export function nomeLato(i: number): string {
-  return (i % 2 === 0 ? 'sinistro ' : 'destro ') + String(Math.floor(i / 2) + 1);
-}
+export { nomeLato };
 
 /** INV-077 (r.2304): l'intestazione della colonna dei kg. */
 export function etichettaKg(ex: EsercizioPiatto): string {

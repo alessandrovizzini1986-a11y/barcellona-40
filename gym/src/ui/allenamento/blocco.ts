@@ -8,6 +8,7 @@
    - «Riduci» chiude il pannello e il blocco continua (la card mostra «Riapri»); un ricaricamento lo riprende.
    - Mentre un blocco corre, il recupero non parte e lo schermo resta acceso (allenamento.rtInCorsa lo conta). */
 import type { EsercizioPiatto, Servizi } from '../../types.ts';
+import { saltato } from '../../dominio/giorno.ts';
 import { CHIAVI_LS } from '../../costanti.ts';
 import { annota, tenta } from '../../errori/diagnostica.ts';
 import {
@@ -227,7 +228,7 @@ export function creaControlloBlocco(s: Servizi, d: { win: Window; doc: Document;
       const ids = [exId];
       if (bd.alterna) {
         const partner = g.esercizi.find((e) => e.ss === ex.ss && e.ssPos === 2);
-        if (partner) ids.push(partner.id);
+        if (partner && !saltato(c.sessione, partner.id)) ids.push(partner.id);   // saltato: solo i minuti di questo
       }
       const idx: number[] = [];
       for (const id of ids) {

@@ -75,7 +75,8 @@ export function serieSettimanali(d: Dominio, rif: DataISO, finestra: FinestraMap
   };
   for (const s of considerate) {
     for (const [exId, arr] of Object.entries(s.esercizi)) {
-      const n = arr.filter((x) => x.fatta).length;
+      // side plank: 3 serie per lato sono 3 serie, non 6
+      const n = arr.filter((x) => x.fatta).length * (d.cat.defById(exId)?.lati ? 0.5 : 1);
       if (!n) continue;
       if (d.cat.defById(exId)?.tipo === 'rt') { escludi(exId, 'rt'); continue; }
       const c = contributiDi(exId);

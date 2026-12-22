@@ -12,6 +12,9 @@ import { riduciMovimento } from './dom.ts';
 const MARGINE_PX = 12;
 /** Altezza della testata compatta: stimata finché non la si misura davvero (poi resta l'ultima vista). */
 let testataCompatta = 64;
+const GESTI = ['touchstart', 'wheel', 'keydown', 'pointerdown'] as const;
+/** Chiude l'atterraggio precedente: uno solo alla volta. */
+let annulla: (() => void) | null = null;
 
 function fondoTestata(doc: Document): number {
   const t = doc.getElementById('testata');
@@ -48,15 +51,23 @@ export function scorriSottoTestata(el: Element, win: Window): void {
     win.requestAnimationFrame(() => { win.requestAnimationFrame(correggi); });
     return;
   }
-  let fatto = false;
-  const fine = (): void => {
-    if (fatto) return;
-    fatto = true;
-    correggi();
-    win.setTimeout(correggi, 150);                       // la testata compatta si ridisegna dopo lo scroll
+  // 22/12: una sola correzione poteva arrivare a testata ancora in movimento (titolo coperto, circa 1 volta su 5). Si
+  // corregge a ogni segnale che qualcosa si è fermato: fine dello scorrimento, fine del rimpicciolirsi della testata, e
+  // due scadenze per i browser senza scrollend. Il primo tocco di chi usa la pagina chiude tutto: comanda il dito.
+  const testata = doc.getElementById('testata');
+  const smetti = (): void => {
+    if (annulla === smetti) annulla = null;
+    win.removeEventListener('scrollend', correggi);
+    testata?.removeEventListener('transitionend', correggi);
+    for (const g of GESTI) win.removeEventListener(g, smetti);
   };
-  win.addEventListener('scrollend', fine, { once: true });
-  win.setTimeout(fine, 900);                             // senza scrollend (Safari vecchi) o scorrimento nullo
+  win.addEventListener('scrollend', correggi);
+  testata?.addEventListener('transitionend', correggi);
+  for (const g of GESTI) win.addEventListener(g, smetti, { passive: true });
+  annulla?.();
+  annulla = smetti;
+  win.setTimeout(() => { if (annulla === smetti) correggi(); }, 900);
+  win.setTimeout(() => { if (annulla === smetti) { correggi(); smetti(); } }, 2000);
 }
 
 /** Il bottone «↑» per tornare in cima: compare oltre `soglia` (predefinita due altezze di schermo). */

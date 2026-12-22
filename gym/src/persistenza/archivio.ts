@@ -8,6 +8,7 @@ import type {
   OrigineDati, PatchMeta, Politica, RapportoAvvio, SceltaSlot, Snapshot, Stato, TipoErroreIDB, VoceLegacy, VoceRegistro,
 } from '../types.ts';
 import { CHIAVI_LS, IDB } from '../costanti.ts';
+import { ricalcolaSettimane } from '../catalogo/calendario.ts';
 import { annota, tenta, tentaAsync } from '../errori/diagnostica.ts';
 import { aggiornaAncora, completaAncora, haLavoro } from './ancora.ts';
 import { contaChiuse, scegliSlot } from './anello.ts';
@@ -191,10 +192,11 @@ function statoDa(x: unknown, sorgente: string, cat: CatalogoMinimo): Stato | nul
 }
 
 /** Stato pronto per entrare in memoria da fuori: copia, ancore completate (C-06), ordine stabile, niente undefined. */
-function preparaIngresso(nuovo: Readonly<Stato>): Stato {
+function preparaIngresso(nuovo: Readonly<Stato>, cat: CatalogoMinimo): Stato {
   const s = structuredClone(nuovo) as Stato;
   for (const x of s.sessioni) completaAncora(x);
   s.sessioni = ordinaSessioni(s.sessioni);
+  ricalcolaSettimane(s.sessioni, cat);                   // unioni comprese (22/12): prima solo le sedute del file
   togliUndefined(s);
   return s;
 }
@@ -630,7 +632,7 @@ class ArchivioVivo implements Archivio {
       if (this.epoca !== epoca) throw new ErroreConflitto();
       const p = POLITICA[motivo], nomi = NOMI_SNAPSHOT[motivo];
       const adesso = this.d.adesso();
-      const pronto = preparaIngresso(nuovo);
+      const pronto = preparaIngresso(nuovo, this.d.catalogo);
       const metaExtra: Partial<Meta> = motivo === 'azzera-storico' || motivo === 'azzera-tutto' ? { noAutoRipristino: true } : {};
       if (this._modalita !== 'idb' || !this.db) {
         // solo-mirror: prima il mirror; se non si scrive, nulla cambia
@@ -839,7 +841,7 @@ export async function apriArchivio(d: DipendenzeArchivio, opz?: { solaLettura?: 
       const r = await recupera(db, d.catalogo, mirror);
       if (r) {
         const b = bonifica(r.stato, adesso);
-        const nuovo = preparaIngresso(b.stato);
+        const nuovo = preparaIngresso(b.stato, d.catalogo);
         rapporto.bonifica = { rimosse: b.rimosse.length, bozze: b.bozze.length, dimenticate: b.dimenticate.length };
         a.impostaInMemoria(nuovo, {});
         avvisi.push('Ripristinata ' + r.da + ': i dati del telefono erano illeggibili.');
@@ -864,15 +866,15 @@ export async function apriArchivio(d: DipendenzeArchivio, opz?: { solaLettura?: 
         const dalMirror = mirror.oggetto ? statoDa(mirror.oggetto, 'gym_v1', d.catalogo) : null;
         if (!dalMirror) annota('avviso', 'archivio.avvio', 'mirror ' + val + ' ma non usabile');
         else if (val === 'piu-nuovo-nostro') {
-          const adottato = preparaIngresso(bonifica({ ...dalMirror, quarantena: statoIDB.quarantena }, adesso).stato);
+          const adottato = preparaIngresso(bonifica({ ...dalMirror, quarantena: statoIDB.quarantena }, adesso).stato, d.catalogo);
           soloMirror = adottato;
-          if (!uguali(adottato, preparaIngresso(bonifica(statoIDB, adesso).stato))) { candidato = adottato; motivo = 'adozione-mirror'; }
+          if (!uguali(adottato, preparaIngresso(bonifica(statoIDB, adesso).stato, d.catalogo))) { candidato = adottato; motivo = 'adozione-mirror'; }
         } else {
           // il «fantasma di oggi» della 1.0 (seduta vuota creata a ogni disegno, r.2184–2188 e r.2259) bonifica lo tiene
           // perché è di oggi: qui non entra, o basterebbe aprire la 1.0 per «recuperare» una seduta vuota (bp-1 §6.3)
           const pulito = bonifica(dalMirror, adesso).stato;
-          const entrante = preparaIngresso({ ...pulito, sessioni: pulito.sessioni.filter((s) => s.chiusa || s.inizio != null || conSegnali(segnali(s))) });
-          soloMirror = preparaIngresso({ ...entrante, quarantena: statoIDB.quarantena });
+          const entrante = preparaIngresso({ ...pulito, sessioni: pulito.sessioni.filter((s) => s.chiusa || s.inizio != null || conSegnali(segnali(s))) }, d.catalogo);
+          soloMirror = preparaIngresso({ ...entrante, quarantena: statoIDB.quarantena }, d.catalogo);
           const piano = pianificaImport(statoIDB, entrante, 'unisci', adesso);
           if (piano.haModifiche) {
             candidato = applicaPiano(statoIDB, entrante, piano);
@@ -884,7 +886,7 @@ export async function apriArchivio(d: DipendenzeArchivio, opz?: { solaLettura?: 
     }
     const b = bonifica(candidato, adesso);
     rapporto.bonifica = { rimosse: b.rimosse.length, bozze: b.bozze.length, dimenticate: b.dimenticate.length };
-    const finale = preparaIngresso(b.stato);
+    const finale = preparaIngresso(b.stato, d.catalogo);
     if (b.rimosse.length) a.impostaInMemoria(statoIDB, { registro: [...a.meta.registro, { il: adesso, tipo: 'bonifica' as const, righe: ['Tolte ' + String(b.rimosse.length) + ' sedute vuote: ' + b.rimosse.map((r) => r.id).join(', ') + '.'] }].slice(-MAX_REGISTRO) });
     if (motivo) {
       const pre: RichiestaSnapshot = { motivo: motivo === 'adozione-mirror' ? 'pre-adozione-mirror' : 'pre-riconciliazione', stato: structuredClone(statoIDB), consentiCalo: false, rev: meta.rev };
@@ -912,7 +914,7 @@ export async function apriArchivio(d: DipendenzeArchivio, opz?: { solaLettura?: 
   const scelta = scegliSorgenteIniziale(valutati.map((v) => v.candidato), noAuto);
   const info = valutati.find((v) => v.candidato === scelta.primaria) ?? null;
   const b = bonifica(scelta.primaria?.stato ?? statoVuoto(), adesso);
-  const stato = preparaIngresso(b.stato);
+  const stato = preparaIngresso(b.stato, d.catalogo);
   const righe = [...(info?.righe ?? []), ...scelta.righe];
   rapporto.origine = scelta.primaria?.chiave ?? 'nuovo';
   rapporto.migrazione = info && info.daVersione !== null ? { da: info.daVersione, righe } : null;

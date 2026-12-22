@@ -7,6 +7,7 @@
 import type { MotivoRidisegno, Servizi, Stato, Vista } from '../../types.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
 import { $, delega, esc } from '../dom.ts';
+import { virgole } from '../formato.ts';
 import { testo } from '../testi.ts';
 import { corpoArchivio, listaScheda, testataScheda, testoResocontoInfo } from './modello.ts';
 
@@ -62,8 +63,8 @@ export function creaVistaScheda(s: Servizi, host: HTMLElement): Vista {
       if (!$('#planHead', host)) host.innerHTML = scheletro();
       const head = $('#planHead', host), list = $('#planList', host), info = $('#resocontoInfo', host);
       const area = $<HTMLTextAreaElement>('#resoconto', host);
-      if (head) head.innerHTML = testata;
-      if (list) list.innerHTML = lista;
+      if (head) head.innerHTML = virgole(testata);
+      if (list) list.innerHTML = virgole(lista);
       if (info) info.textContent = testoResocontoInfo(ctx.scheda);
       if (area && doc.activeElement !== area) area.value = resocontoDi(s.archivio.stato, ctx.scheda.id);
     },

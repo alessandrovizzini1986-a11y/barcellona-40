@@ -12,9 +12,9 @@ import type {
 import { COSTANTI } from '../../costanti.ts';
 import { assicuraSessione, uidSeduta } from '../../persistenza/bonifica.ts';
 import { esitoChiusura } from '../../dominio/chiusura.ts';
-import { giornoCompleto, partnerDi } from '../../dominio/giorno.ts';
+import { giornoCompleto, partnerDi, saltato, togliSalto } from '../../dominio/giorno.ts';
 import { statSessione } from '../../dominio/metriche.ts';
-import { numVoce, valoreMostrato } from '../../dominio/prossima.ts';
+import { nomeLato, numVoce, valoreMostrato } from '../../dominio/prossima.ts';
 import { RAMPA_REC_TRA_PASSI_S } from '../../dominio/rampa.ts';
 import { ultimaSerie } from '../../dominio/record.ts';
 import { esitoMaxSenzaReps, esitoSpunta } from '../../dominio/spunta.ts';
@@ -75,6 +75,7 @@ export function spuntaSerie(s: Servizi, exId: string, i: number): Promise<void> 
     r.kg = kg;
     r.reps = reps;
     r.fatta = true;
+    togliSalto(x, exId);
     if (x.inizio == null) x.inizio = c.adesso;
     ref.x = x;
   });
@@ -109,6 +110,7 @@ export function segnaDaBlocco(s: Servizi, giorno: string, exId: string, i: numbe
     r.kg = kg;
     r.reps = rip;
     r.fatta = true;
+    togliSalto(x, exId);
     if (x.inizio == null) x.inizio = c.adesso;
   });
   s.avvisoPerso.chiudi();
@@ -151,7 +153,9 @@ function conSerieFatta(c: Corrente, g: GiornoPiatto, exId: string, i: number): S
   while (arr.length <= i) arr.push({ kg: null, reps: null, fatta: false });
   const r = arr[i];
   if (r) r.fatta = true;
-  return { ...base, esercizi: { ...base.esercizi, [exId]: arr } };
+  const dopo: Sessione = { ...base, esercizi: { ...base.esercizi, [exId]: arr } };
+  if (dopo.saltati) { dopo.saltati = { ...dopo.saltati }; togliSalto(dopo, exId); }
+  return dopo;
 }
 
 /** Ciò che la riga mostra per una cella più il contesto del cassetto (InfoCella, bp-3 §7). null se fuori scheda. */
@@ -170,14 +174,15 @@ export function cellaDi(s: Servizi, b: BersaglioCassetto): InfoCella | null {
   }
   if (ex.tipo === 'rt' || b.i < 0 || b.i >= Math.max(ex.serie, ses?.esercizi[ex.id]?.length ?? 0)) return null;
   const serie = ses?.esercizi[ex.id]?.[b.i], tg = ex.target[b.i], ultima = ultimaSerie(s.dominio, ex.id, b.i);
-  const fatta = !!serie?.fatta;
+  const fatta = !!serie?.fatta, partner = partnerDi(g, ex);
   return {
     ex, giorno: g, i: b.i, campo: b.campo,
     kg: ex.corpo ? vuoto : valoreMostrato(serie, tg, ultima, 'kg'),
     reps: valoreMostrato(serie, tg, ultima, 'reps'),
     fatta, max: !!tg && !('rt' in tg) && tg.max, ultimaReps: ultima?.reps ?? null,
     chiudeIlGiorno: !fatta && giornoCompleto(g, conSerieFatta(c, g, ex.id, b.i)),
-    partner: partnerDi(g, ex),
+    partner: partner && !saltato(ses, partner.id) ? partner : null,
+    ...(s.cat.defById(ex.id)?.lati ? { lato: nomeLato(b.i) } : {}),
   };
 }
 

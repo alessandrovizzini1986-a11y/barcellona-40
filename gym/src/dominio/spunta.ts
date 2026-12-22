@@ -3,7 +3,7 @@
    (INV-047). Una sola vibrazione per spunta, la più importante (INV-095, D-08). */
 import type { Contesto, Dominio, EffettoSpunta, EpochMs, FirmaAptica, IngressoSpunta } from '../types.ts';
 import { COSTANTI } from '../costanti.ts';
-import { esercizioFinito, giornoCompleto } from './giorno.ts';
+import { esercizioFinito, giornoCompleto, saltato } from './giorno.ts';
 import { ultimaSerie } from './record.ts';
 
 /** fmtOra della 1.0 (r.1059). */
@@ -75,7 +75,7 @@ export function esitoSpunta(d: Dominio, ctx: Contesto, x: IngressoSpunta): Effet
     if (!celebrato) out.push({ tipo: 'toast', testo: '✔ ' + nome + ' completato', stile: 'good' });
   } else if (!celebrato) out.push({ tipo: 'vibra', firma: 'serie' });
   // il cavallo arriva solo a fine esercizio; mai timer a giorno completo; il plank ha il suo recupero (INV-129)
-  const partner = ex.ss ? x.giorno.esercizi.find((e) => e.ss === ex.ss && e.id !== ex.id) ?? null : null;
+  const partner = ex.ss ? x.giorno.esercizi.find((e) => e.ss === ex.ss && e.id !== ex.id && !saltato(s, e.id)) ?? null : null;
   const idxPartner = partner ? x.giorno.esercizi.findIndex((e) => e.id === partner.id) : -1;
   const timer = x.origine !== 'plank';
   if (ex.ssPos === 1 && partner && !tuttoFatto) {                 // INV-096
@@ -84,8 +84,8 @@ export function esitoSpunta(d: Dominio, ctx: Contesto, x: IngressoSpunta): Effet
   } else if (ex.ssPos === 2 && ex.rec > 0 && !tuttoFatto) {        // INV-097
     if (timer) out.push({ tipo: 'timer', sec: ex.rec, label: 'Giro ' + String(i + 1) + ' fatto · recupero', cavallo: exFinito, timer: 'recupero' });
     if (x.focusAperto && partner && i + 1 < ex.giri && idxPartner >= 0) out.push({ tipo: 'focusIdx', idx: idxPartner });
-  } else if (ex.rec > 0 && !tuttoFatto && timer) {                  // INV-098
-    out.push({ tipo: 'timer', sec: ex.rec, label: nome, cavallo: exFinito, timer: 'recupero' });
+  } else if ((ex.rec || ex.ssRec) > 0 && !tuttoFatto && timer) {    // INV-098; ssRec: il secondo del superset è saltato
+    out.push({ tipo: 'timer', sec: ex.rec || ex.ssRec, label: nome, cavallo: exFinito, timer: 'recupero' });
   }
   return unaVibrazione(out);
 }

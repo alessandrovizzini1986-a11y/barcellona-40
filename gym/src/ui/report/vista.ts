@@ -10,6 +10,7 @@
 import type { Servizi, Sessione, Vista } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { disegnaGrafico } from '../componenti/grafici.ts';
+import { virgole } from '../formato.ts';
 import { $, $$, delega } from '../dom.ts';
 import {
   type GraficoEs, type ModelloReport, modelloReport, modelloReportGiorno, opzioniPeriodo, selettoreHtml, valoreScelto,
@@ -36,7 +37,7 @@ export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaComp
   const completaGrafici = (): void => {
     if (blocchiInAttesa !== null) {
       const segno = $('#' + SEGNAPOSTO, host);
-      if (segno) segno.replaceWith(host.ownerDocument.createRange().createContextualFragment(blocchiInAttesa));
+      if (segno) segno.replaceWith(host.ownerDocument.createRange().createContextualFragment(virgole(blocchiInAttesa)));
       blocchiInAttesa = null;
     }
     if (!inAttesa.length) return;
@@ -44,7 +45,7 @@ export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaComp
     inAttesa = [];
     for (const el of $$('[id^="' + PREFISSO_GRAFICO + '"]', host)) {
       const g = perId.get(el.id.slice(PREFISSO_GRAFICO.length));
-      if (g) el.innerHTML = disegnaGrafico(g.punti, { unita: g.unita });
+      if (g) el.innerHTML = virgole(disegnaGrafico(g.punti, { unita: g.unita }));
     }
   };
 
@@ -70,7 +71,7 @@ export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaComp
       if (riga1) riga1.textContent = m.printScheda;
       if (riga2) riga2.textContent = m.printPeriod;
       const diff = m.differito ?? null;
-      if (corpo) corpo.innerHTML = diff ? diff.prima + '<template id="' + SEGNAPOSTO + '"></template>' + diff.dopo : m.corpo;
+      if (corpo) corpo.innerHTML = virgole(diff ? diff.prima + '<template id="' + SEGNAPOSTO + '"></template>' + diff.dopo : m.corpo);
       blocchiInAttesa = diff ? diff.esercizi : null;
       inAttesa = m.grafici;
       if (!inAttesa.length && blocchiInAttesa === null) return;

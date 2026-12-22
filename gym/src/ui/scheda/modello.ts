@@ -32,7 +32,7 @@ export function testataScheda(ctx: Contesto): string {
     '<div class="' + (k + 1 < w ? 'done' : k + 1 === w ? 'now' : '') + '"></div>').join('');
   const messaggio = ctx.fuori === 'prima' ? 'La scheda parte il ' + fmtData(sc.inizio) + ': per ora vedi la settimana 1.'
     : ctx.fuori === 'dopo' ? 'Periodo concluso: resta visibile la settimana ' + String(sc.settimane) + '. Consegna il report al trainer.'
-      : '<b style="color:var(--acc)">Settimana ' + String(w) + ' di ' + String(sc.settimane) +
+      : (ctx.oggi > sc.fine ? 'Prolungata per le settimane saltate. ' : '') + '<b style="color:var(--acc)">Settimana ' + String(w) + ' di ' + String(sc.settimane) +
         '</b> — i target qui sotto sono già precompilati nell\'allenamento.';
   return '<div class="card"><div class="eyebrow">' + esc(sc.nome) + ' · ' + String(sc.sedute) + ' sedute a settimana</div>' +
     '<h3 style="font-size:21px;font-weight:900;letter-spacing:-.02em;margin-top:6px">' + esc(sc.obiettivo) + '</h3>' +

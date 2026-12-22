@@ -27,7 +27,7 @@
 .pexh{display:flex;align-items:baseline;gap:10px}
 .pexh b{flex:1;font-size:15px;font-weight:900;letter-spacing:-.015em;line-height:1.25}
 .pexh b i{font-style:normal;display:inline-block;min-width:22px;color:var(--exc,var(--acc));font-size:12px;font-weight:900;margin-right:4px}
-.pexh span{flex:none;font-size:11px;color:var(--testo-3);font-weight:800}
+.pexh span{flex:0 1 auto;max-width:48%;text-align:right;font-size:11px;color:var(--testo-3);font-weight:800}
 .pex .att{font-size:12px;color:var(--testo-2);font-weight:700;margin-top:5px}
 .pex .figrow{display:flex;align-items:center;gap:10px;margin-top:8px}
 .pex .figrow .figbtn{width:112px;height:var(--tocco-ok)}
@@ -66,6 +66,7 @@
 #view-report .rex{page-break-inside:avoid;break-inside:avoid}
 #view-report .chartwrap{margin-top:12px}
 #view-report table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+@media screen and (max-width:374px){#view-report table{font-size:11.5px}#view-report th,#view-report td{padding-left:2px;padding-right:2px;letter-spacing:0}}
 /* 4 px ai lati (erano 6): a 360 px le celle senza punti di a capo («12.5+12.5×10» in grassetto) non escono dalla card */
 #view-report th,#view-report td{padding:7px 4px;border-bottom:1px solid var(--linea);text-align:left}
 #view-report td{font-variant-numeric:tabular-nums}
