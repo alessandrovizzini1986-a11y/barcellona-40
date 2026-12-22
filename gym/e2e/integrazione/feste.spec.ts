@@ -18,14 +18,14 @@ function sedute(): object[] {
 const sfida = (page: Page) => page.locator('[data-testid="sfida-feste"]');
 
 test.describe('addobbi delle feste', () => {
-  test('5 dicembre: testata addobbata, saluto 🎄, albero 3 di 9 in Allenamento e nello Storico', async ({ page }) => {
+  test('5 dicembre: testata addobbata, saluto 🎄, albero 3 di 8 in Allenamento e nello Storico', async ({ page }) => {
     await apri(page, '2026-12-05T18:00:00+01:00', statoV3(sedute()));
     await expect(page.locator('body')).toHaveClass(/\bfeste\b/);
     await expect(page.locator('#hiText')).toHaveText('Buonasera 🎄');
     await expect(sfida(page)).toBeVisible();
-    await expect(sfida(page).locator('.fs-conto')).toHaveText('3 di 9 sedute');
+    await expect(sfida(page).locator('.fs-conto')).toHaveText('3 di 8 sedute');
     await expect(sfida(page).locator('.fs-p.on')).toHaveCount(3);
-    await expect(sfida(page)).toContainText('Ancora 6 per accendere la stella');
+    await expect(sfida(page)).toContainText('Ancora 5 per accendere la stella');
     // sedute sintetiche col solo side plank: gli altri esercizi del giorno risultano saltati, le palline tremolano
     await expect(sfida(page).locator('.fs-p.on.trema')).toHaveCount(3);
     await expect(sfida(page).locator('.fs-trema')).toHaveText('⚡ 3 palline tremolano: sedute con esercizi saltati');
@@ -36,7 +36,7 @@ test.describe('addobbi delle feste', () => {
     await page.screenshot({ path: test.info().outputPath('feste-allenamento.png') });
     expect((await new AxeBuilder({ page }).include('header.top').include('#feste').analyze()).violations).toEqual([]);
     await page.locator('nav.tabs button[data-v="history"]').click();
-    await expect(page.locator('#storicoHub [data-testid="sfida-feste"] .fs-conto')).toHaveText('3 di 9 sedute');
+    await expect(page.locator('#storicoHub [data-testid="sfida-feste"] .fs-conto')).toHaveText('3 di 8 sedute');
   });
 
   test('Natale e Befana hanno il loro saluto; il 7 gennaio gli addobbi spariscono', async ({ page }) => {
@@ -60,7 +60,7 @@ test.describe('addobbi delle feste', () => {
     await page.addInitScript((k) => { for (const x of k) localStorage.setItem(x, '1'); }, [CHIAVI_LS.tourTrainer, CHIAVI_LS.novitaTrainer]);
     await page.goto('trainer.html#k=' + CHIAVE_PROVA);
     await page.waitForURL(/index\.html\?trainer/);
-    await expect(page.locator('#storicoHub [data-testid="sfida-feste"] .fs-conto')).toHaveText('3 di 9 sedute');
+    await expect(page.locator('#storicoHub [data-testid="sfida-feste"] .fs-conto')).toHaveText('3 di 8 sedute');
     await expect(page.locator('#hiText')).toHaveText('Allenamenti di Ale');
     await expect(page.locator('body')).toHaveClass(/\bfeste\b/);
     await page.screenshot({ path: test.info().outputPath('feste-trainer.png') });

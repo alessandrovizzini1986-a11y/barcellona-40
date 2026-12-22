@@ -45,21 +45,21 @@ describe('Sfida delle feste', () => {
     expect(sfidaHtml(null)).toBe('');
   });
 
-  it('albero 1+3+5: si accende dal basso, stella e «completo» alla nona, conta anche quelle in più', () => {
-    expect(OBIETTIVO_FESTE).toBe(9);
-    const h3 = sfidaHtml({ fatte: 3, obiettivo: 9, ultimoGiorno: false });
+  it('albero 1+3+4: si accende dal basso, stella e «completo» all\'ottava, conta anche quelle in più', () => {
+    expect(OBIETTIVO_FESTE).toBe(8);
+    const h3 = sfidaHtml({ fatte: 3, obiettivo: 8, ultimoGiorno: false });
     expect(h3.match(/fs-p on/g)).toHaveLength(3);
-    // la riga in basso (5 palline) è l'ultima: le 3 accese sono lì
+    // la riga in basso (4 palline) è l'ultima: le 3 accese sono lì
     expect(h3.split('<span class="fs-riga">').at(-1)?.match(/fs-p on/g)).toHaveLength(3);
-    expect(h3).toContain('Ancora 6 per accendere la stella');
+    expect(h3).toContain('Ancora 5 per accendere la stella');
     expect(h3).not.toContain('completo');
-    const h10 = sfidaHtml({ fatte: 9, obiettivo: 9, ultimoGiorno: false });
-    expect(h10.match(/fs-p on/g)).toHaveLength(9);
+    const h10 = sfidaHtml({ fatte: 8, obiettivo: 8, ultimoGiorno: false });
+    expect(h10.match(/fs-p on/g)).toHaveLength(8);
     expect(h10).toContain('feste-sfida completo');
     expect(h10).toContain('🌟 Albero completo: stella accesa!');
-    expect(sfidaHtml({ fatte: 11, obiettivo: 9, ultimoGiorno: false })).toContain('e 2 in più!');
-    expect(sfidaHtml({ fatte: 8, obiettivo: 9, ultimoGiorno: true })).toContain('Ultimo giorno: manca 1 seduta');
-    expect(sfidaHtml({ fatte: 6, obiettivo: 9, ultimoGiorno: true })).toContain('Ultimo giorno: mancano 3 sedute');
+    expect(sfidaHtml({ fatte: 10, obiettivo: 8, ultimoGiorno: false })).toContain('e 2 in più!');
+    expect(sfidaHtml({ fatte: 7, obiettivo: 8, ultimoGiorno: true })).toContain('Ultimo giorno: manca 1 seduta');
+    expect(sfidaHtml({ fatte: 5, obiettivo: 8, ultimoGiorno: true })).toContain('Ultimo giorno: mancano 3 sedute');
   });
 });
 
@@ -83,6 +83,6 @@ describe('pallina che sta per fulminarsi (11/12)', () => {
     expect(h.match(/fs-p on trema/g)).toHaveLength(1);
     expect(h.match(/fs-p on"/g)).toHaveLength(1);
     expect(h).toContain('⚡ 1 pallina tremola: seduta con esercizi saltati');
-    expect(sfidaHtml({ fatte: 2, obiettivo: 9, ultimoGiorno: false })).not.toContain('fs-trema');
+    expect(sfidaHtml({ fatte: 2, obiettivo: 8, ultimoGiorno: false })).not.toContain('fs-trema');
   });
 });

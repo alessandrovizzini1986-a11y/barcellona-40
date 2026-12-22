@@ -3,16 +3,16 @@
    - inFeste / stagione: le date limite (vale ogni anno).
    - salutoFeste: Vigilia, Natale, Santo Stefano, 31/12, 1/1, Befana; negli altri giorni il saluto di sempre con 🎄.
    - modelloSfida / sfidaHtml: «Sfida delle feste», ispirata ai calendari dell'avvento delle app di allenamento
-     (StrengthLog, FizzUp) e alle sfide di fine anno (Festive 500 di Strava): un albero di 9 palline (righe 1+3+5), una
-     per seduta chiusa nel periodo, con la stella in cima alla nona. 9 = le sedute che si possono davvero fare (07/12: fatte
-     1, 4 e 7 dicembre, in programma 10, 14, 17, 21, 28 e 30, poi stop fino all'8 gennaio): la stella si può accendere.
+     (StrengthLog, FizzUp) e alle sfide di fine anno (Festive 500 di Strava): un albero di 8 palline (righe 1+3+4), una
+     per seduta chiusa nel periodo, con la stella in cima all'ottava. 8 = le sedute che si possono davvero fare (22/12:
+     fatte 1, 4, 7, 11 e 21 dicembre, in programma 22, 28 e 30, poi stop fino all'8 gennaio).
    Luci, neve e cappello sono solo CSS (body.feste, stile/feste.css). Puro, solo lettura. */
 import type { DataISO, Dominio, EpochMs, Sessione } from '../types.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
 import { esc } from './dom.ts';
 
 /** Righe dell'albero dall'alto: una pallina per seduta. */
-const RIGHE = [1, 3, 5] as const;
+const RIGHE = [1, 3, 4] as const;
 /** Sedute per accendere tutto l'albero e la stella. */
 export const OBIETTIVO_FESTE = RIGHE.reduce((a, b) => a + b, 0);
 
@@ -70,12 +70,12 @@ export function modelloSfida(d: Dominio, oggi: DataISO): ModelloSfida | null {
 /** La sfida di oggi, pronta da mettere in pagina ('' fuori dal periodo): per le viste che non leggono il calendario. */
 export const sfidaOggi = (d: Dominio, adesso: EpochMs): string => sfidaHtml(modelloSfida(d, dataLocale(adesso)));
 
-/** L'albero: righe dall'alto (1, 3, 5 palline); si accende dal basso, come si addobba. */
+/** L'albero: righe dall'alto (1, 3, 4 palline); si accende dal basso, come si addobba. */
 export function sfidaHtml(m: ModelloSfida | null): string {
   if (!m) return '';
   const accese = Math.min(m.fatte, m.obiettivo), completo = m.fatte >= m.obiettivo;
   const righe: readonly number[] = RIGHE;
-  // indice di accensione: la riga in basso (5 palline) per prima, in ordine di data
+  // indice di accensione: la riga in basso (4 palline) per prima, in ordine di data
   const html = righe.map((n, r) => {
     const sotto = righe.slice(r + 1).reduce((a, b) => a + b, 0);
     return '<span class="fs-riga">' + Array.from({ length: n }, (_, k) => {
