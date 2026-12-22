@@ -8,6 +8,7 @@ export const CHIAVI_LS = {
   schermo: 'gym_schermo_v1',            // 2.0: modalità schermo acceso (bp-2 §7.1)
   tourAtleta: 'tour_athlete_v2_done',   // 2.0: Spotlight Tour atleta visto (D-T2)
   tourTrainer: 'tour_trainer_v2_done',  // 2.0: tour del trainer visto; l'unica scrittura locale della vista trainer (D-T3)
+  elenco: 'gym_elenco',                   // 3.0: '1' = «Inizia» apre l'elenco di sempre invece di «una serie alla volta»
   blocco: 'gym_blocco_v1',               // 2.0: cronometro EMOM/AMRAP in corso (dominio/blocco.ts); si toglie a fine blocco
   novitaTrainer: 'tour_trainer_novita_hub_done',  // 2.0: passo «Novità» (Settimana per esercizio, Tutta la scheda) visto; flag come D-T3
 } as const;

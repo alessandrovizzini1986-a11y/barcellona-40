@@ -19,6 +19,7 @@ import { azioni, spuntaSerie } from './azioni.ts';
 import { ambienteDi, cardEsercizio, listaHtml, type Ambiente } from './card.ts';
 import { creaControlloBlocco, type ControlloBlocco } from './blocco.ts';
 import { apriFocus, chiudiFocus, disegnaFocus, focusHtml, focusVai, modelloFocus } from './focus.ts';
+import { creaGuida, preferisceElenco, type Guida } from './guida.ts';
 import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
 import { pannelloSchermo, pannelloVoce } from './pannello-voce.ts';
@@ -30,7 +31,7 @@ const MIRATI: ReadonlySet<MotivoRidisegno> = new Set<MotivoRidisegno>(['serie-va
 
 function scheletro(): string {
   return '<p class="testata-seduta" hidden></p>' +
-    '<div id="feste"></div><div id="prossimo"></div><div id="percorso"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
+    '<div id="feste"></div><div id="prossimo"></div><div id="guidaRiga"></div><div id="percorso"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
     '<div class="chips" id="dayChips" role="group" aria-label="Giorni della scheda"></div>' +
     '<div id="workoutList"></div><div id="stretch"></div>' +
     '<div class="card notebox noprint"><div class="eyebrow">Note della seduta</div>' +
@@ -163,6 +164,10 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     ? creaControlloBlocco(s, { win, doc, host: doc.getElementById('sheetHost') ?? doc.body, storage: tenta('blocco', () => win.localStorage) ?? null })
     : null;
   const percorso = creaPercorso(s, host);
+  /** «Una serie alla volta» (IronHorse 3): solo per il proprietario. */
+  const guida: Guida | null = s.modo === 'proprietario' && win
+    ? creaGuida(s, { doc, win, blocco: (exId) => { blocco?.avvia(exId); } }) : null;
+  const conGuida = (): boolean => guida !== null && !preferisceElenco(tenta('guida', () => win?.localStorage) ?? null);
   let firma = '';
   let scorriAlPrimo = false;
   let tick: number | null = null;
@@ -282,6 +287,9 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
       if (el) el.innerHTML = h;
     }
     if (lista && prima) segnaVisti(lista, prima);
+    const riga = $('#guidaRiga', host);
+    if (riga) riga.innerHTML = guida && m.sessione?.inizio && m.attivo !== null
+      ? '<button type="button" class="btn pri gd-riprendi" data-a="guida">▶ Continua, una serie alla volta</button>' : '';
     percorso.disegna(m);
     const note = $<HTMLTextAreaElement>('#noteSeduta', host);
     if (note && doc.activeElement !== note) note.value = m.note;
@@ -349,9 +357,10 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     switch (azione) {
       case 'giorno': s.esegui('giorno', () => { azioni.cambiaGiorno(s, el.dataset['g'] ?? ''); }); break;
       case 'inizia':
-        scorriAlPrimo = true;
-        s.esegui('inizia', () => azioni.inizia(s, false));
+        scorriAlPrimo = !conGuida();
+        s.esegui('inizia', () => { const p = azioni.inizia(s, false); if (conGuida()) guida?.apri(); return p; });
         break;
+      case 'guida': guida?.apri(); break;
       case 'inizia-focus': s.esegui('inizia', () => azioni.inizia(s, true)); break;
       case 'testa': {
         // INV-074: il tocco sull'intestazione (non sui bottoni) apre o chiude; niente scritture

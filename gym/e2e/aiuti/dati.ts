@@ -5,7 +5,9 @@ import type { Meta } from '../../src/types.ts';
 
 /** Le chiavi di «guida già vista» (D-T1, D-T2): gym_tut_v1 della 1.0 e quelle dello Spotlight Tour, atleta e trainer.
  *  Scritte a '1' prima di aprire l'app, il tour non parte da solo negli E2E che non lo riguardano. */
-export const CHIAVI_TOUR = [CHIAVI_LS.tutorial, CHIAVI_LS.tourAtleta, CHIAVI_LS.tourTrainer, CHIAVI_LS.novitaTrainer] as const;
+export const CHIAVI_TOUR = [CHIAVI_LS.tutorial, CHIAVI_LS.tourAtleta, CHIAVI_LS.tourTrainer, CHIAVI_LS.novitaTrainer,
+  // 3.0: negli E2E che non la riguardano «Inizia» apre l'elenco di sempre, non «una serie alla volta»
+  CHIAVI_LS.elenco] as const;
 
 const GUARDIA = 'ih-e2e-mirror-seminato';
 
