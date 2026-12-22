@@ -416,7 +416,8 @@ describe('backup, import, ripristino, link', () => {
     b.disegna();
     tocca('#btnRestore');
     await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Storico ripristinato dal sito: 3 sessioni ✔', 'good'); });
-    expect(f.richieste[0]?.url).toMatch(/\/storico\.enc\.json\?t=\d+$/);
+    // 22/12: prima il repository dei dati (qui risponde lui), il sito con ?t= solo se manca
+    expect(f.richieste[0]?.url).toMatch(/^https:\/\/api\.github\.com\/repos\/.+\/storico\.enc\.json$/);
     expect(b.vibra).toHaveBeenCalledWith('obiettivo', 'tocco');
     expect(b.archivio.stato.sessioni).toHaveLength(3);
   });

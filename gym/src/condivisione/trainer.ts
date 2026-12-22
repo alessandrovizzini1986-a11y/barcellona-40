@@ -12,6 +12,7 @@ import { messaggioCifratura } from '../crypto/messaggi.ts';
 import { annota } from '../errori/diagnostica.ts';
 import { preparaImport } from '../persistenza/importa.ts';
 import { decifraPerImport } from './backup.ts';
+import { URL_ONLINE } from './online.ts';
 
 /** INV-010: ?trainer (anche vuoto) → trainer; ?trainer=report, senza badare alle maiuscole → Report, sennò Storico. */
 export function modoDaUrl(loc: { search: string; hash: string }): { modo: ModoApp; vista: 'storico' | 'report' } {
@@ -46,11 +47,22 @@ export type EsitoScarico =
 
 /** storico.enc.json?t=<adesso> no-store (C-44). TypeError di rete, 503 «offline» del SW senza copia → offline; 404 →
  *  non pubblicato; altro !ok → http; più di 10 MB o JSON che non è una busta → danneggiato. Condivisa col ripristino. */
-export async function scaricaArchivio(f: typeof fetch, base: URL, adesso: EpochMs): Promise<EsitoScarico> {
-  const url = new URL('storico.enc.json?t=' + String(adesso), base).href;
+export function scaricaArchivio(f: typeof fetch, base: URL, adesso: EpochMs): Promise<EsitoScarico> {
+  return scarica(f, new URL('storico.enc.json?t=' + String(adesso), base).href, { cache: 'no-store' });
+}
+
+/** Lo stesso file dal repository dei dati (condivisione/online.ts, 22/12): pubblico in lettura, nessun permesso. */
+export function scaricaOnline(f: typeof fetch): Promise<EsitoScarico> {
+  return scarica(f, URL_ONLINE, {
+    cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' },
+    ...(typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(COSTANTI.online.attesaLetturaMs) } : {}),
+  });
+}
+
+async function scarica(f: typeof fetch, url: string, init: RequestInit): Promise<EsitoScarico> {
   let r: Response;
   try {
-    r = await f(url, { cache: 'no-store' });
+    r = await f(url, init);
   } catch (e) {
     annota('info', 'archivio', e);
     return { ok: false, motivo: 'offline', status: 0 };
@@ -114,10 +126,18 @@ const errore = (motivo: MotivoTrainer, status = 0, testo = testoTrainer(motivo, 
 const ora = (): number => globalThis.performance.now();
 
 /** Nessuna richiesta di rete senza chiave (copre anche il vecchio link 1.0). msDecifra va in diagnostica (M-PQ-01). */
-export async function caricaVistaTrainer(d: { fetch: typeof fetch; hash: string; base: URL; cat: CatalogoMinimo; adesso: EpochMs }): Promise<EsitoTrainer> {
+export async function caricaVistaTrainer(d: { fetch: typeof fetch; hash: string; base: URL; cat: CatalogoMinimo; adesso: EpochMs;
+  /** 22/12: legge anche il repository dei dati e tiene la versione più recente fra le due. */ online?: boolean }): Promise<EsitoTrainer> {
   const k = chiaveDaFrammento(d.hash);
   if (k === null) return errore('chiave-mancante');
-  const s = await scaricaArchivio(d.fetch, d.base, d.adesso);
+  const apri = (p: Promise<EsitoScarico>): Promise<EsitoTrainer> => p.then((s) => valuta(s, k, d));
+  if (!d.online) return apri(scaricaArchivio(d.fetch, d.base, d.adesso));
+  const [sito, spazio] = await Promise.all([apri(scaricaArchivio(d.fetch, d.base, d.adesso)), apri(scaricaOnline(d.fetch))]);
+  if (spazio.tipo !== 'ok') return sito;
+  return sito.tipo !== 'ok' || (spazio.aggiornato ?? '') >= (sito.aggiornato ?? '') ? spazio : sito;
+}
+
+async function valuta(s: EsitoScarico, k: string, d: { cat: CatalogoMinimo; adesso: EpochMs }): Promise<EsitoTrainer> {
   if (!s.ok) return errore(s.motivo, s.status);
   const t0 = ora();
   const esito = await preparaImport({ tipo: 'sito', url: s.url, testo: s.testo },

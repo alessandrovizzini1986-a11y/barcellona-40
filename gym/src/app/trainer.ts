@@ -67,7 +67,7 @@ export async function avviaTrainer(vista: 'storico' | 'report'): Promise<void> {
   doc.title = testo('trainer.titolo');
   const base = new URL('.', win.location.href);
   const carica = (): Promise<EsitoTrainer> =>
-    caricaVistaTrainer({ fetch: (i, o) => win.fetch(i, o), hash: win.location.hash, base, cat: catalogo, adesso: Date.now() });
+    caricaVistaTrainer({ fetch: (i, o) => win.fetch(i, o), hash: win.location.hash, base, cat: catalogo, adesso: Date.now(), online: true });
 
   let esito = await carica();
   const s = creaServizi({

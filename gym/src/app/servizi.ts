@@ -401,6 +401,13 @@ export function creaServizi(d: {
   // a seduta chiusa il foglio «Seduta salvata» col backup da caricare nella chat (EVENTO_SEDUTA_CHIUSA, azioni.ts)
   // il foglio arriva a festa finita (cavallo, coriandoli e toast lo coprivano) e con la pagina riportata in cima
   if (sezione) {
+    // 22/12: lo storico di Stefano si riallinea da solo all'avvio, al rientro, al ritorno della rete e dopo ogni
+    // cambio di struttura (seduta eliminata, import); a seduta chiusa ci pensa proponiBackupFine
+    const allinea = (): void => { sezione.sincronia.pianifica(); };
+    allinea();
+    win.addEventListener('online', allinea);
+    doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'visible') allinea(); });
+    archivio.ascolta((e) => { if (e.tipo === 'cambiato' && e.struttura && e.motivo !== 'chiusura') allinea(); });
     doc.addEventListener(EVENTO_SEDUTA_CHIUSA, () => {
       win.setTimeout(() => {
         tenta('servizi.backupFine', () => { win.scrollTo({ top: 0, behavior: 'instant' }); sezione.proponiBackupFine(); }, 'errore');

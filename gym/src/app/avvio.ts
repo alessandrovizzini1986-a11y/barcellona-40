@@ -45,7 +45,7 @@ export function ripristinoAutomatico(s: ServiziApp, win: Window): Promise<void> 
     fetch: (i, o) => win.fetch(i, o), base: new URL('.', win.location.href), segreti: s.segreti, archivio: s.archivio, cat: s.cat,
     conferma: async (descr) => (await confermaPiano(host, descr)) === 'conferma',
     chiediChiave: () => Promise.resolve(null),
-    online: () => win.navigator.onLine !== false, adesso: () => s.adesso(),
+    online: () => win.navigator.onLine !== false, adesso: () => s.adesso(), spazio: true,
   }).then((r) => {
     if (r.tipo !== 'fatto') return;
     s.aptica.vibra('obiettivo', 'sistema');

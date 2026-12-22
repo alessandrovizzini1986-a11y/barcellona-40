@@ -61,3 +61,10 @@
 .riquadro-errore details{margin-top:12px;font-size:12px;color:var(--testo-3)}
 .riquadro-errore summary{min-height:var(--tocco);display:flex;align-items:center;cursor:pointer}
 .riquadro-errore pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:var(--testo-2)}
+
+/* aggiornamento automatico dello storico (22/12) */
+.dati-online{margin-top:12px;padding-top:12px;border-top:1px solid var(--linea)}
+.dati-online-stato{font-size:13.5px;color:var(--testo-2);margin-bottom:10px}
+.dati-online-stato b{color:var(--ok)}
+.dati-passi p{margin:14px 0 8px;font-size:14px;line-height:1.45}
+.dati-passi p:first-child{margin-top:0}

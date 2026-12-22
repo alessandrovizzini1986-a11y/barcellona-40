@@ -173,8 +173,8 @@ describe('§4.2 punti 9 e 10 su servizi con archivio finto', () => {
     expect(f).not.toHaveBeenCalled();
     await vuoto.segreti.scrivi({ chiaveTrainer: 'ProvaIronHorse2026xyzQ' });
     await ripristinoAutomatico(vuoto, window);
-    expect(f).toHaveBeenCalledTimes(1);
-    expect(String((f.mock.calls[0] as unknown[])[0])).toMatch(/storico\.enc\.json\?t=\d+$/);
+    expect(f).toHaveBeenCalledTimes(2);   // 22/12: prima il repository dei dati, poi il sito
+    expect(String((f.mock.calls.at(-1) as unknown[])[0])).toMatch(/storico\.enc\.json\?t=\d+$/);
     expect(toastMostrati()).toEqual([]);                                   // in automatico un 404 tace
     vi.unstubAllGlobals();
   });

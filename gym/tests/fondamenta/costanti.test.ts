@@ -126,7 +126,8 @@ describe('fotografia completa (INV-251): un valore cambiato deve essere una scel
       tutorial: { avvioMs: 900, scrollMs: 160, disegnoMs: 120, margine: 8, spazio: 240 },
       toastRipresaMs: 700, toastCopiaSicurezzaMs: 900, revocaUrlMs: 60_000,
       voce: { bassa: 0.35, media: 0.8, rate: 1.05 },
-      inattivitaSchermoMs: 1_200_000, limiteFileByte: 10_485_760, antirimbalzoCicloVitaMs: 250,
+      inattivitaSchermoMs: 1_200_000, limiteFileByte: 10_485_760,
+      online: { proprietario: 'alessandrovizzini1986-a11y', repo: 'ironhorse-dati', file: 'storico.enc.json', attesaLetturaMs: 4000 }, antirimbalzoCicloVitaMs: 250,
     });
   });
   it('COLORI_META (D-32, C-27)', () => {

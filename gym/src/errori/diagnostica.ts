@@ -37,6 +37,7 @@ export function impostaVersione(v: string): void {
 /** '#k=…' → '#k=[nascosta]', '?k=…'/'&k=…' (8+ caratteri) → '[nascosta]', ogni segreto noto → '[segreto]'. */
 export function ripulisci(s: string): string {
   let r = s.replace(/#k=[^&\s"'<>]*/g, '#k=[nascosta]').replace(/([?&#]k=)[A-Za-z0-9_-]{8,}/g, '$1[nascosta]');
+  r = r.replace(/github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+/g, '[segreto]');
   for (const x of segretiNoti()) if (x) r = r.split(x).join('[segreto]');
   return r;
 }

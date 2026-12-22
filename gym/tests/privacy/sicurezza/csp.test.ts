@@ -11,7 +11,7 @@ beforeAll(() => { cartella = mkdtempSync(join(tmpdir(), 'ih-csp-')); });
 afterAll(() => { rmSync(cartella, { recursive: true, force: true }); });
 
 const ATTESA = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
-  + "connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  + "connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 describe('cspIronHorse', () => {
   it('la politica è quella di bp-5 §8.7, alla lettera', () => {

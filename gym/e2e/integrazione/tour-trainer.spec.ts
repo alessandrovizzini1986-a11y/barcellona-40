@@ -346,7 +346,7 @@ test('tour già visto: parte una volta la novità in due passi (riepilogo, poi l
 
 test('D-T8: un tocco nel buco non fa partire nulla (con la chiave errata, «Riprova» sotto il buco non ricarica)', async ({ page }) => {
   let richieste = 0;
-  page.on('request', (q) => { if (RE_ARCHIVIO.test(new URL(q.url()).pathname)) richieste++; });
+  page.on('request', (q) => { const u = new URL(q.url()); if (u.hostname !== 'api.github.com' && RE_ARCHIVIO.test(u.pathname)) richieste++; });
   await apri(page, 'trainer.html#k=' + ALTRA);
   await expect(page.locator('[data-a="trainer-riprova"]')).toBeVisible();
   await page.clock.runFor(1400);

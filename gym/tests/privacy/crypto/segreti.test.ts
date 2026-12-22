@@ -15,7 +15,8 @@ describe('creaDepositoSegreti', () => {
   it('senza deposito: persistente false, resta in memoria per la sessione', async () => {
     const d = creaDepositoSegreti(null);
     expect(d.persistente).toBe(false);
-    expect(await d.leggi()).toEqual({ chiaveTrainer: null, chiaveTrainerIl: null, passBackup: null, passBackupIl: null, passBackupSalvata: false });
+    expect(await d.leggi()).toEqual({ chiaveTrainer: null, chiaveTrainerIl: null, passBackup: null, passBackupIl: null, passBackupSalvata: false,
+      permessoOnline: null, improntaOnline: null, inviatoIl: null });
     await d.scrivi({ chiaveTrainer: CHIAVE, chiaveTrainerIl: 1 });
     expect((await d.leggi()).chiaveTrainer).toBe(CHIAVE);
     expect(d.noti()).toEqual([CHIAVE]);

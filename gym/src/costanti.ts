@@ -64,6 +64,8 @@ export const COSTANTI = {
   revocaUrlMs: 60_000,                                                     // 2.0: la 1.0 revocava subito o dopo 4 s (A7)
   voce: { bassa: 0.35, media: 0.8, rate: 1.05 },                           // r.2741, r.2767
   inattivitaSchermoMs: 20 * 60_000,                                        // 2.0: bp-2 §7.1
+  /** 22/12: repository dedicato con l'archivio cifrato per Stefano (condivisione/online.ts). */
+  online: { proprietario: 'alessandrovizzini1986-a11y', repo: 'ironhorse-dati', file: 'storico.enc.json', attesaLetturaMs: 4000 },
   limiteFileByte: 10 * 1024 * 1024,                                        // 2.0: bp-1 §13.2
   antirimbalzoCicloVitaMs: 250,                                            // 2.0: visibilitychange+pageshow+focus = un rientro (C-04)
 } as const;

@@ -13,7 +13,9 @@ import { generaChiave, linkTrainer, mascheraChiave } from '../../crypto/chiave.t
 import { messaggioCifratura } from '../../crypto/messaggi.ts';
 import { backupInChiaro, decifraPerImport, preparaBackup, risolviPassphrase, testoAvvisoChiaro } from '../../condivisione/backup.ts';
 import { condividiLink } from '../../condivisione/link.ts';
+import { NOME_SPAZIO, URL_CREA_PERMESSO, URL_CREA_SPAZIO, creaSincronia, valutaPermesso, type EsitoSincronia, type Sincronia } from '../../condivisione/online.ts';
 import { preparaPubblicazione } from '../../condivisione/pubblica.ts';
+import { scaricaArchivio } from '../../condivisione/trainer.ts';
 import { ripristinaDalSito } from '../../condivisione/ripristino.ts';
 import { annota, testoDiagnostica, tentaAsync } from '../../errori/diagnostica.ts';
 import { contaChiuse } from '../../persistenza/anello.ts';
@@ -24,8 +26,8 @@ import { raccogliSalvagente, scaricaSalvagente } from '../../errori/salvagente.t
 import { attivazioneValida } from '../../pwa/file.ts';
 import { apriFoglio } from '../componenti/foglio.ts';
 import { $, delega, grezzo, html } from '../dom.ts';
-import { fmtData } from '../formato.ts';
-import { testo } from '../testi.ts';
+import { fmtData, fmtOra } from '../formato.ts';
+import { NOME_TRAINER, testo } from '../testi.ts';
 import {
   apriConsegna, chiediChiave, chiediPassphrase, confermaPiano, copia, foglioCopie, foglioDiagnostica, foglioQuarantena, informa,
   mostraLink, nuovaPassphrase, T as TF,
@@ -35,6 +37,35 @@ import {
  *  sono verbatim. */
 const T = {
   fineTitolo: 'Seduta salvata ✅',
+  autoTitolo: 'Aggiornamento automatico',
+  autoSpento: 'A fine seduta lo storico di ' + NOME_TRAINER + ' si aggiorna da solo, cifrato come sempre: niente più file da mandare.',
+  autoAttiva: '⚡ Attiva',
+  autoAcceso: '⚡ Attivo',
+  autoMai: 'in attesa della prima seduta da inviare',
+  autoUltimo: 'ultimo invio {quando}',
+  autoOra: 'Aggiorna ora',
+  autoSpegni: 'Disattiva',
+  autoSpegniConferma: 'Disattivo l\'aggiornamento automatico e cancello il permesso da questo telefono?',
+  autoPasso1: '1 · Crea lo spazio «' + NOME_SPAZIO + '» su GitHub (pubblico: contiene solo il file cifrato). Si apre già compilato: premi «Create repository».',
+  autoPasso1Btn: 'Apri GitHub: crea lo spazio',
+  autoPasso2: '2 · Crea il permesso. In «Repository access» scegli «Only select repositories» e poi «' + NOME_SPAZIO + '»: così può scrivere solo lì. Premi «Generate token» e copia il codice che compare.',
+  autoPasso2Btn: 'Apri GitHub: crea il permesso',
+  autoPasso3: '3 · Incolla qui il codice (comincia con github_pat_). Resta solo su questo telefono.',
+  autoCampo: 'Codice del permesso',
+  autoProva: 'Attiva e prova',
+  autoProvo: 'Provo a scrivere…',
+  autoAmpio: 'Questo è un permesso «classic», che apre tutto il tuo account: non lo uso. Creane uno «fine-grained» col bottone del passo 2.',
+  autoNonValido: 'Non sembra un codice di GitHub: comincia con github_pat_.',
+  autoChiaveNo: 'Questa chiave non apre lo storico che vede ' + NOME_TRAINER + ': il suo link smetterebbe di funzionare. Incolla il link che gli hai mandato.',
+  autoFatto: '☁️ Storico di ' + NOME_TRAINER + ' aggiornato da solo',
+  autoAttivato: '⚡ Attivo: ' + NOME_TRAINER + ' vede già {n} sedute, col link di sempre',
+  autoUguale: 'Lo storico di ' + NOME_TRAINER + ' è già aggiornato',
+  autoOffline: 'Senza rete: lo storico di ' + NOME_TRAINER + ' si aggiorna da solo appena torna',
+  autoPermesso: 'Il permesso di GitHub è scaduto o è stato tolto: creane uno nuovo (Storico → Dati e backup).',
+  autoSpazio: 'Non riesco a scrivere in «' + NOME_SPAZIO + '»: controlla che lo spazio esista e che il permesso sia per quello spazio, con «Contents» in scrittura.',
+  autoHttp: 'GitHub non ha accettato l\'aggiornamento: riprovo da solo più tardi.',
+  autoCalo: 'Sul telefono ci sono {ora} sedute, ' + NOME_TRAINER + ' ne vede {prima}: non sovrascrivo da solo. Se è giusto così, premi «Aggiorna ora».',
+  autoFineKo: 'Non sono riuscito ad aggiornare lo storico di ' + NOME_TRAINER + '. Intanto puoi scaricare il backup.',
   fineSpiega: 'Scarica il backup di oggi e caricalo nella chat con Claude: così aggiorna lo storico che vede Stefano.',
   fineBottone: '⬇ Scarica il backup',
   fineDopo: 'Più tardi',
@@ -82,7 +113,7 @@ const installata = (): boolean => {
 const testoErrore = (e: unknown): string => (e instanceof ErroreCifratura ? messaggioCifratura(e.codice, 'app-backup') : testo('errore.azione'));
 
 export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<string | null>; installazione: 'ios' | 'nessuno';
-  rapporto: RapportoAvvio | null; idb: IDBFactory | null; storage: Storage | null }): { disegna(host: HTMLElement): void; apriExport(): void; proponiBackupFine(): void } {
+  rapporto: RapportoAvvio | null; idb: IDBFactory | null; storage: Storage | null }): { disegna(host: HTMLElement): void; apriExport(): void; proponiBackupFine(): void; sincronia: Sincronia } {
   const collegati = new WeakSet<HTMLElement>();
   let host: HTMLElement | null = null;
   /** Letti in modo asincrono a ogni disegno (solo lettura): undefined = non ancora letti. */
@@ -107,6 +138,119 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     if (inCorso.has(nome)) return undefined;
     inCorso.add(nome);
     return f().finally(() => { inCorso.delete(nome); });
+  };
+
+  /* ───────── aggiornamento automatico (22/12, condivisione/online.ts) ───────── */
+
+  const rete = (i: RequestInfo | URL, init?: RequestInit): Promise<Response> => globalThis.fetch(i, init);
+  const testoEsito = (e: EsitoSincronia): string | null => {
+    switch (e.tipo) {
+      case 'inviato': return T.autoFatto;
+      case 'uguale': return T.autoUguale;
+      case 'calo': return T.autoCalo.replace('{ora}', String(e.ora)).replace('{prima}', String(e.prima));
+      case 'errore': return e.motivo === 'offline' ? T.autoOffline : e.motivo === 'permesso' ? T.autoPermesso : e.motivo === 'spazio' ? T.autoSpazio : T.autoHttp;
+      default: return null;
+    }
+  };
+  let onlineNoto: { attivo: boolean; inviatoIl: number | null } | undefined;
+  const aggiornaOnlineUi = (): void => {
+    const box = host ? $('[data-parte="online"]', host) : null;
+    if (!box || onlineNoto === undefined) return;
+    const u = sincronia.ultimo(), problema = u && (u.tipo === 'errore' || u.tipo === 'calo') ? testoEsito(u) : null;
+    const quando = onlineNoto.inviatoIl ? T.autoUltimo.replace('{quando}', fmtData(onlineNoto.inviatoIl) + ' alle ' + fmtOra(onlineNoto.inviatoIl)) : T.autoMai;
+    box.innerHTML = (onlineNoto.attivo
+      ? html`<p class="dati-online-stato"><b>${T.autoAcceso}</b> · ${quando}</p>
+          ${problema ? html`<p class="dati-avviso" role="status">${problema}</p>` : ''}
+          <div class="row dati-bottoni"><button type="button" class="btn sm grow" data-a="online-ora">${T.autoOra}</button>
+          <button type="button" class="btn sm ghost grow" data-a="online-spegni">${T.autoSpegni}</button></div>`
+      : html`<p class="muted dati-testo">${T.autoSpento}</p>
+          <button type="button" class="btn pri dati-largo" data-a="online-attiva">${T.autoAttiva}</button>`).grezzo;
+  };
+  const leggiOnline = (): Promise<void> => s.segreti.leggi().then((x) => {
+    onlineNoto = { attivo: !!x.permessoOnline, inviatoIl: x.inviatoIl };
+    aggiornaOnlineUi();
+  });
+  const sincronia = creaSincronia({
+    fetch: rete, segreti: s.segreti, stato, adesso: () => s.adesso(), flush: () => s.archivio.flush(),
+    online: () => globalThis.navigator.onLine !== false,
+    // in automatico si dice solo ciò che serve sapere: fatto, o un problema che non si risolve da solo
+    dopo: (e) => {
+      void tentaAsync('dati.online', leggiOnline(), 'avviso');
+      if (e.tipo === 'inviato') s.toast(T.autoFatto, 'good');
+      else if (e.tipo === 'calo' || (e.tipo === 'errore' && (e.motivo === 'permesso' || e.motivo === 'spazio'))) s.toast(testoEsito(e) ?? '', 'warn');
+    },
+  });
+
+  /** La chiave deve aprire ciò che Stefano vede adesso, altrimenti il suo link si romperebbe al primo invio. */
+  const chiaveBuona = async (chiave: string): Promise<boolean> => {
+    const a = await scaricaArchivio(rete, baseApp(), s.adesso());
+    if (!a.ok) return a.motivo === 'non-pubblicato';
+    try { await decifraPerImport(JSON.parse(a.testo), chiave); return true; } catch { return false; }
+  };
+
+  const attivaOnline = (): void => {
+    const f = apriFoglio(hostFogli(), {
+      titolo: T.autoTitolo, classe: 'dati-foglio',
+      corpo: html`<div class="body dati-passi"><p>${T.autoPasso1}</p>
+        <a class="btn dati-largo" href="${URL_CREA_SPAZIO}" target="_blank" rel="noopener noreferrer">${T.autoPasso1Btn}</a>
+        <p>${T.autoPasso2}</p>
+        <a class="btn dati-largo" href="${URL_CREA_PERMESSO}" target="_blank" rel="noopener noreferrer">${T.autoPasso2Btn}</a>
+        <p>${T.autoPasso3}</p>
+        <label class="dati-campo"><span>${T.autoCampo}</span><input type="password" data-campo="permesso" autocapitalize="off"
+          autocorrect="off" spellcheck="false" autocomplete="off"></label>
+        <p class="dati-errore" role="alert" hidden></p></div>
+        <div class="row dati-azioni"><button type="button" class="btn ghost grow" data-close>${TF.annulla}</button>
+        <button type="button" class="btn pri grow" data-a="online-prova">${T.autoProva}</button></div>`,
+    });
+    const errore = (t: string): void => { const e = $('.dati-errore', f.el); if (e) { e.textContent = t; e.hidden = t === ''; } };
+    delega(f.el, 'click', (azione, el) => {
+      if (azione !== 'online-prova') return;
+      esegui('online-attiva', () => unaVolta('online-attiva', async () => {
+        const codice = ($<HTMLInputElement>('[data-campo="permesso"]', f.el)?.value ?? '').trim();
+        const v = valutaPermesso(codice);
+        if (v !== 'ok') { errore(v === 'troppo-ampio' ? T.autoAmpio : T.autoNonValido); return; }
+        const b = el as HTMLButtonElement;
+        b.disabled = true;
+        b.textContent = T.autoProvo;
+        const ripristina = (t: string): void => { errore(t); b.disabled = false; b.textContent = T.autoProva; };
+        const prima = await s.segreti.leggi();
+        let chiave = prima.chiaveTrainer;
+        if (chiave === null || !(await chiaveBuona(chiave))) {
+          f.chiudi();
+          const k = await chiediChiave(hostFogli(), chiave === null ? 'mancante' : 'errata');
+          chiave = k !== null && 'chiave' in k ? k.chiave : null;
+          if (chiave === null) return;
+          if (!(await chiaveBuona(chiave))) { s.toast(T.autoChiaveNo, 'warn'); return; }
+          await salvaChiave(chiave);
+        }
+        // si prova subito a scrivere: se non va, il permesso non resta salvato
+        await s.segreti.scrivi({ permessoOnline: codice, improntaOnline: null });
+        const e = await sincronia.ora(true);
+        if (e.tipo === 'errore') {
+          await s.segreti.scrivi({ permessoOnline: prima.permessoOnline, improntaOnline: prima.improntaOnline });
+          ripristina(testoEsito(e) ?? T.autoHttp);
+          if (!f.el.isConnected) s.toast(testoEsito(e) ?? T.autoHttp, 'warn');
+          return;
+        }
+        f.chiudi();
+        await leggiOnline();
+        s.aptica.vibra('obiettivo', 'tocco');
+        s.toast(e.tipo === 'inviato' ? T.autoAttivato.replace('{n}', String(e.sedute)) : T.autoAcceso, 'good');
+      }));
+    });
+  };
+
+  const aggiornaOra = (): Promise<void> | undefined => unaVolta('online-ora', async () => {
+    const e = await sincronia.ora(true);
+    await leggiOnline();
+    const t = testoEsito(e);
+    if (t) s.toast(t, e.tipo === 'inviato' || e.tipo === 'uguale' ? 'good' : 'warn');
+  });
+
+  const spegniOnline = async (): Promise<void> => {
+    if (!s.conferma(T.autoSpegniConferma)) return;
+    await s.segreti.scrivi({ permessoOnline: null, improntaOnline: null });
+    await leggiOnline();
   };
 
   /* ───────── chiave del trainer ───────── */
@@ -209,9 +353,20 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
    *  aggiornare lo storico di Stefano. Il salvataggio parte dal tocco sul bottone (iOS vuole un gesto fresco), senza
    *  la conferma dell'export in chiaro: il foglio dice già a cosa serve il file. */
   const proponiBackupFine = (): void => {
+    void tentaAsync('dati.fine', s.segreti.leggi().then(async (x) => {
+      if (!x.permessoOnline) { foglioBackupFine(T.fineSpiega); return; }
+      // 22/12: con l'aggiornamento automatico niente file da mandare; il foglio resta solo se l'invio non riesce
+      const e = await sincronia.ora();
+      await leggiOnline();
+      if (e.tipo === 'inviato' || e.tipo === 'uguale') s.toast(T.autoFatto, 'good');
+      else if (e.tipo === 'errore' && e.motivo === 'offline') s.toast(T.autoOffline, 'warn');
+      else foglioBackupFine((testoEsito(e) ?? '') + ' ' + T.autoFineKo);
+    }), 'errore');
+  };
+  const foglioBackupFine = (spiega: string): void => {
     const f = apriFoglio(hostFogli(), {
       titolo: T.fineTitolo, classe: 'dati-foglio',
-      corpo: html`<div class="body"><p>${T.fineSpiega}</p></div>
+      corpo: html`<div class="body"><p>${spiega}</p></div>
         <button type="button" class="btn pri dati-largo" data-a="backup-fine">${T.fineBottone}</button>
         <button type="button" class="btn ghost dati-largo" data-close>${T.fineDopo}</button>`,
     });
@@ -285,7 +440,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
         const k = await chiediChiave(hostFogli(), perche);
         return k !== null && 'chiave' in k ? k.chiave : null;
       },
-      online: () => globalThis.navigator.onLine !== false, adesso: () => s.adesso(),
+      online: () => globalThis.navigator.onLine !== false, adesso: () => s.adesso(), spazio: true,
     });
     if (r.tipo === 'fatto') {
       // INV-204 «giorno = consigliato» (r.3537): giornoSuggerito è in dominio/, che ui/dati non importa (§3.0); lo
@@ -493,6 +648,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
           <button type="button" class="btn grow" id="btnLinkPT" data-a="link">${testo('link.bottone')}</button>
           <a class="btn grow" id="btnAnteprima" data-a="anteprima" href="trainer.html" target="_blank" rel="noopener noreferrer">${testo('anteprima.bottone')}</a>
         </div>
+        <div class="dati-online" data-parte="online" data-testid="online"></div>
         <p class="muted dati-nota" data-parte="chiave" hidden>${T.chiave}<span data-parte="chiave-testo"></span>
           <button type="button" class="btn sm ghost" data-a="chiave-mostra">${testo('backup.mostra')}</button>
           <button type="button" class="btn sm ghost" data-a="chiave-copia">${T.copiaLink}</button>
@@ -534,6 +690,9 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
         }); break;
         case 'ripristina': s.esegui('ripristina', ripristina); break;
         case 'pubblica': s.esegui('pubblica', pubblica); break;
+        case 'online-attiva': s.esegui('online-attiva', attivaOnline); break;
+        case 'online-ora': s.esegui('online-ora', aggiornaOra); break;
+        case 'online-spegni': s.esegui('online-spegni', spegniOnline); break;
         case 'link': s.esegui('link', link); break;
         case 'anteprima':
           // con la chiave l'href è già il link giusto (si apre da solo); senza, prima la chiave
@@ -572,6 +731,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
      *  o flusso dopo la scelta) scarica il salvagente: il catch di proteggiVista non lo vedrebbe mai (C-03). */
     apriExport() { esegui('esporta', conSalvagente(() => { sceltaBackup(true); })); },
     proponiBackupFine,
+    sincronia,
     disegna(h) {
       host = h;
       if (s.modo === 'trainer') { h.innerHTML = ''; return; }
@@ -579,6 +739,8 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
       collega(h);
       aggiornaChiaveUi();
       // letture asincrone, mai scritture (C-30)
+      aggiornaOnlineUi();
+      void tentaAsync('dati.online', leggiOnline(), 'avviso');
       void tentaAsync('dati.segreti', s.segreti.leggi().then((x) => { chiaveNota = x.chiaveTrainer; aggiornaChiaveUi(); }), 'avviso');
       void tentaAsync('dati.versione', d.versioneApp().then((v) => { versioneNota = v; versioneUi(); }));
     },

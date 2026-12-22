@@ -5,6 +5,7 @@ import type { DepositoKv, DepositoSegreti, Segreti } from '../types.ts';
 
 const vuoti = (): Segreti => ({
   chiaveTrainer: null, chiaveTrainerIl: null, passBackup: null, passBackupIl: null, passBackupSalvata: false,
+  permessoOnline: null, improntaOnline: null, inviatoIl: null,
 });
 
 const testo = (x: unknown): string | null => (typeof x === 'string' && x !== '' ? x : null);
@@ -18,6 +19,7 @@ function daGrezzo(x: unknown): Segreti {
     chiaveTrainer: testo(r.chiaveTrainer), chiaveTrainerIl: istante(r.chiaveTrainerIl),
     passBackup: testo(r.passBackup), passBackupIl: istante(r.passBackupIl),
     passBackupSalvata: r.passBackupSalvata === true,
+    permessoOnline: testo(r.permessoOnline), improntaOnline: testo(r.improntaOnline), inviatoIl: istante(r.inviatoIl),
   };
 }
 
@@ -58,7 +60,7 @@ export function creaDepositoSegreti(kv: DepositoKv | null): DepositoSegreti {
       await kv.scrivi('segreti', { ...memoria });
     },
     noti() {
-      return [memoria.chiaveTrainer, memoria.passBackup].filter((x): x is string => x !== null);
+      return [memoria.chiaveTrainer, memoria.passBackup, memoria.permessoOnline].filter((x): x is string => x !== null);
     },
   };
 }

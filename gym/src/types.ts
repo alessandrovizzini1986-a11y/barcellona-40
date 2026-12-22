@@ -764,6 +764,11 @@ export interface Segreti {
   passBackup: string | null;
   passBackupIl: EpochMs | null;
   passBackupSalvata: boolean;
+  /** 22/12, aggiornamento automatico: permesso di GitHub per il solo repository dei dati (condivisione/online.ts),
+   *  impronta e ora dell'ultimo invio riuscito. */
+  permessoOnline: string | null;
+  improntaOnline: string | null;
+  inviatoIl: EpochMs | null;
 }
 export interface DepositoSegreti {
   /** false in vista trainer e in solo-mirror: i segreti restano in memoria per la sessione. */

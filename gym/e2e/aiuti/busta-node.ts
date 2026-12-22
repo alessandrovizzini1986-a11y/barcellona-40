@@ -47,6 +47,9 @@ export function apriBusta(b: BustaCifrataV1, chiave: string = CHIAVE_PROVA): str
  * Intercetta SEMPRE storico.enc.json (C-11): una busta, una risposta vuota con lo stato dato (es. { status: 404 }) o
  * 'offline' (richiesta abortita). Una seconda chiamata sostituisce la prima. Mai il file su disco.
  */
+/** Il repository dei dati (condivisione/online.ts): mai la rete vera nei test. */
+export const RE_ONLINE = /^https:\/\/api\.github\.com\//;
+
 export async function serviArchivio(ctx: BrowserContext, r: BustaCifrataV1 | { status: number } | 'offline'): Promise<void> {
   await ctx.unroute(RE_ARCHIVIO);
   await ctx.route(RE_ARCHIVIO, async (route) => {
@@ -54,4 +57,7 @@ export async function serviArchivio(ctx: BrowserContext, r: BustaCifrataV1 | { s
     else if ('status' in r) await route.fulfill({ status: r.status });
     else await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(r) });
   });
+  // registrata per ultima: vince su RE_ARCHIVIO, che per il nome del file prenderebbe anche l'indirizzo di GitHub
+  await ctx.unroute(RE_ONLINE);
+  await ctx.route(RE_ONLINE, (route) => route.fulfill({ status: 404, contentType: 'application/json', body: '{}', headers: { 'access-control-allow-origin': '*' } }));
 }

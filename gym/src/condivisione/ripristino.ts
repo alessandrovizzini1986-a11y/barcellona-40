@@ -9,7 +9,7 @@ import { messaggioCifratura } from '../crypto/messaggi.ts';
 import { annota, tentaAsync } from '../errori/diagnostica.ts';
 import { applicaPiano, descriviPiano, pianificaImport, preparaImport } from '../persistenza/importa.ts';
 import { decifraPerImport } from './backup.ts';
-import { scaricaArchivio, TESTI_RETE, type MotivoTrainer } from './trainer.ts';
+import { scaricaArchivio, scaricaOnline, TESTI_RETE, type MotivoTrainer } from './trainer.ts';
 
 export type EsitoRipristino = { tipo: 'fatto'; aggiunte: number } | { tipo: 'niente-di-nuovo' } | { tipo: 'annullato' }
   | { tipo: 'errore'; motivo: MotivoTrainer; testo: string };
@@ -34,6 +34,7 @@ function testoApp(motivo: MotivoTrainer, status: number): string {
 export async function ripristinaDalSito(modo: 'manuale' | 'automatico', d: {
   fetch: typeof fetch; base: URL; segreti: DepositoSegreti; archivio: Archivio; cat: CatalogoMinimo;
   conferma: (descr: DescrizionePiano) => Promise<boolean>; chiediChiave: (perche: 'mancante' | 'errata') => Promise<string | null>;
+  /** 22/12: prima il repository dei dati, poi il sito. */ spazio?: boolean;
   online: () => boolean; adesso: () => EpochMs }): Promise<EsitoRipristino> {
   const auto = modo === 'automatico';
   const errore = (motivo: MotivoTrainer, status = 0, testo = testoApp(motivo, status)): EsitoRipristino => {
@@ -43,7 +44,8 @@ export async function ripristinaDalSito(modo: 'manuale' | 'automatico', d: {
   if (!d.online()) return auto ? { tipo: 'annullato' } : errore('offline');
   const salvata = (await d.segreti.leggi()).chiaveTrainer;
   if (auto && salvata === null) return { tipo: 'annullato' };          // senza chiave nessuna richiesta di rete
-  const s = await scaricaArchivio(d.fetch, d.base, d.adesso());
+  const nuovo = d.spazio ? await scaricaOnline(d.fetch) : null;
+  const s = nuovo?.ok ? nuovo : await scaricaArchivio(d.fetch, d.base, d.adesso());
   if (!s.ok) return errore(s.motivo, s.status);
   let chiave = salvata ?? await d.chiediChiave('mancante');
   if (chiave === null) return { tipo: 'annullato' };
