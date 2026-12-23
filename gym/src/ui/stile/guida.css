@@ -71,3 +71,27 @@ body.guida-aperta #sheetHost .sheet{z-index:var(--z-foglio-alto)}
 
 /* «Continua» nell'elenco, a seduta iniziata */
 .gd-riprendi{display:flex;width:100%;margin:14px 0 0}
+
+/* ---------------- «Oggi» (ui/allenamento/oggi.ts): la stessa lingua della guida in cima all'Allenamento ---------------- */
+.oggi{--aura:var(--ambra);--gd-display:'Sora',var(--font);position:relative;margin:6px 0 18px;padding:22px 4px 6px}
+.oggi[data-stato="fatto"]{--aura:var(--ok)}
+.og-aura{position:absolute;left:18%;top:-10px;width:420px;height:420px;margin-left:-210px;border-radius:50%;pointer-events:none;opacity:.55;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 30%,transparent),color-mix(in srgb,var(--aura) 8%,transparent) 55%,transparent 72%)}
+.oggi>*:not(.og-aura){position:relative}
+.og-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--testo-2)}
+.og-titolo{font-family:var(--gd-display);font-weight:300;font-size:34px;line-height:1.12;letter-spacing:-.03em;margin-top:10px;text-wrap:balance}
+.og-titolo b{font-weight:600}
+.og-sotto{margin-top:10px;font-size:15px;line-height:1.45;color:var(--testo-2)}
+.og-sotto b{color:var(--testo);font-weight:700}
+.og-via{display:block;width:100%;height:68px;margin-top:24px;border-radius:34px;background:var(--testo);color:var(--inchiostro);
+  font-family:var(--gd-display);font-weight:600;font-size:18px;box-shadow:0 12px 44px color-mix(in srgb,var(--aura) 30%,transparent);
+  transition:transform var(--dur-tocco) var(--ease)}
+.og-via:active{transform:scale(.97)}
+.og-via.lieve{background:var(--e2);color:var(--testo);border:1px solid var(--linea-2);box-shadow:none}
+.og-capito{list-style:none;margin-top:26px}
+.og-capito li{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--linea);font-size:14.5px;line-height:1.45;color:var(--testo-2)}
+.og-capito li::before{content:'';flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--ciano);box-shadow:0 0 10px var(--ciano)}
+.og-capito b{color:var(--testo);font-weight:700}
+/* con «Oggi» la card «Prossimo allenamento» e «Continua» direbbero le stesse cose */
+.con-oggi #prossimo,.con-oggi #guidaRiga{display:none}
+@media print{.oggi{display:none}}

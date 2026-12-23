@@ -23,6 +23,8 @@ import { creaGuida, preferisceElenco, type Guida } from './guida.ts';
 import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
 import { pannelloSchermo, pannelloVoce } from './pannello-voce.ts';
+import { modelloOggi, oggiHtml } from './oggi.ts';
+import { modelloPercorso } from './percorso.ts';
 import { creaPercorso } from './percorso-vista.ts';
 import { prossimoHtml } from './prossimo.ts';
 import { riscaldamentoHtml, stretchingHtml } from './riscaldamento.ts';
@@ -31,7 +33,7 @@ const MIRATI: ReadonlySet<MotivoRidisegno> = new Set<MotivoRidisegno>(['serie-va
 
 function scheletro(): string {
   return '<p class="testata-seduta" hidden></p>' +
-    '<div id="feste"></div><div id="prossimo"></div><div id="guidaRiga"></div><div id="percorso"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
+    '<div id="oggi"></div><div id="feste"></div><div id="prossimo"></div><div id="guidaRiga"></div><div id="percorso"></div><div class="hero" id="hero"></div><div id="warmup"></div>' +
     '<div class="chips" id="dayChips" role="group" aria-label="Giorni della scheda"></div>' +
     '<div id="workoutList"></div><div id="stretch"></div>' +
     '<div class="card notebox noprint"><div class="eyebrow">Note della seduta</div>' +
@@ -290,6 +292,11 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     const riga = $('#guidaRiga', host);
     if (riga) riga.innerHTML = guida && m.sessione?.inizio && m.attivo !== null
       ? '<button type="button" class="btn pri gd-riprendi" data-a="guida">▶ Continua, una serie alla volta</button>' : '';
+    // «Oggi» (IronHorse 3): per chi usa la guida, al posto della card «Prossimo allenamento»
+    const oggi = $('#oggi', host), ctx = s.contesto();
+    const mo = conGuida() ? modelloOggi(s.dominio, ctx, m, modelloPercorso(s.dominio, m, ctx.scheda.id, s.adesso())?.arrivo ?? null) : null;
+    if (oggi) oggi.innerHTML = oggiHtml(mo);
+    host.classList.toggle('con-oggi', mo !== null);
     percorso.disegna(m);
     const note = $<HTMLTextAreaElement>('#noteSeduta', host);
     if (note && doc.activeElement !== note) note.value = m.note;

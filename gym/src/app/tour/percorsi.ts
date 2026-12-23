@@ -44,10 +44,11 @@ export const PERCORSO_ATLETA: Percorso = {
   vistaFine: 'allenamento', toastFine: true,
   passi: [
     { v: 'allenamento', icona: '⚡', titolo: 'Benvenuto in IronHorse 2.0',
-      bersagli: [{ sel: '#hero .top', unione: '#hero .sprog', cima: true }, { sel: '#hero', cima: true }],
+      // 23/12: con «Oggi» (IronHorse 3) il benvenuto e «Inizia» stanno lì; senza, hero e card di sempre
+      bersagli: [{ sel: '#oggi .og-titolo', unione: '#oggi .og-sotto', cima: true }, { sel: '#hero .top', unione: '#hero .sprog', cima: true }, { sel: '#hero', cima: true }],
       testo: 'L\'anello si riempie a ogni serie spuntata, con serie, volume e durata. Scheda e settimana le calcola l\'app dalla data.' },
     { v: 'allenamento', icona: '▶️', titolo: 'Avvio seduta, zero fantasmi',
-      bersagli: [{ sel: '#prossimo [data-a="inizia"]' }, { sel: '#hero .top' }],
+      bersagli: [{ sel: '#oggi [data-a="inizia"]' }, { sel: '#prossimo [data-a="inizia"]' }, { sel: '#hero .top' }],
       testo: 'Guardare non salva niente: la seduta nasce con «▶\u00a0Inizia l\'allenamento» o al primo tocco che segna qualcosa.' },
     { v: 'allenamento', icona: '🔢', titolo: 'Il tastierino da sala',
       bersagli: [{ sel: APERTA + ' .serie.next', cima: true }, { sel: APERTA + ' .serie[data-i]', cima: true }],

@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Inizia → serie → recupero → serie dopo; il carico si corregge dal tastierino', async ({ page }) => {
-  await page.locator('#prossimo [data-a="inizia"]').click();
+  await page.locator('#oggi [data-a="inizia"]').click();
   const g = page.locator('#guidaHost .guida');
   await expect(g).toHaveAttribute('data-stato', 'serie');
   await expect(g.locator('.gd-nome')).toHaveText('Vertical leg press');
@@ -55,7 +55,7 @@ test('Inizia → serie → recupero → serie dopo; il carico si corregge dal ta
 });
 
 test('Salta passa all\'esercizio dopo; Elenco torna alla lista con «Continua»; alla fine si chiude e si salva', async ({ page }) => {
-  await page.locator('#prossimo [data-a="inizia"]').click();
+  await page.locator('#oggi [data-a="inizia"]').click();
   const g = page.locator('#guidaHost .guida');
   await g.locator('[data-a="gd-salta"]').click();
   await expect(g.locator('.gd-nome')).toContainText('Chin up');
@@ -63,7 +63,7 @@ test('Salta passa all\'esercizio dopo; Elenco torna alla lista con «Continua»;
   await g.locator('[data-a="gd-elenco"]').click();
   await expect(page.locator('#guidaHost')).toHaveCount(0);
   await expect(card(page, LP)).toHaveClass(/saltato/);
-  await page.locator('#guidaRiga [data-a="guida"]').click();
+  await page.locator('#oggi [data-a="guida"]').click();          // «Continua» sta in «Oggi»
   await expect(g.locator('.gd-nome')).toContainText('Chin up');
   // si saltano gli altri, tranne l'ultimo che si fa: poi la fine
   for (let i = 0; i < 4; i++) await g.locator('[data-a="gd-salta"]').click();
@@ -75,7 +75,22 @@ test('Salta passa all\'esercizio dopo; Elenco torna alla lista con «Continua»;
 
 test('chi preferisce l\'elenco: «Inizia» non apre la guida', async ({ page }) => {
   await page.evaluate(() => { localStorage.setItem('gym_elenco', '1'); });
+  await page.locator('#dayChips button[data-g="A"]').click();
   await page.locator('#prossimo [data-a="inizia"]').click();
   await expect(page.locator('#prossimo .nxt')).toHaveCount(0);
   await expect(page.locator('#guidaHost')).toHaveCount(0);
+});
+
+test('«Oggi» al posto della card: frase, ora d\'arrivo, righe capite da sola; «Inizia» apre la guida', async ({ page }) => {
+  const o = page.locator('[data-testid="oggi"]');
+  await expect(o.locator('.og-titolo')).toHaveText(/Oggi (tocca al|fai il) giorno A\./);
+  await expect(o.locator('.og-sotto')).toHaveText(/Settimana \d di 6 · \d+ serie · se parti ora finisci verso le \d\d:\d\d/);
+  await expect(page.locator('#prossimo .nxt')).toBeHidden();
+  expect((await new AxeBuilder({ page }).include('[data-testid="oggi"]').analyze()).violations).toEqual([]);
+  await o.locator('[data-a="inizia"]').click();
+  await expect(page.locator('#guidaHost .guida')).toHaveAttribute('data-stato', 'serie');
+  await page.locator('[data-a="gd-elenco"]').click();
+  await expect(o.locator('.og-titolo')).toHaveText('Stai facendo il giorno A.');
+  await o.locator('[data-a="guida"]').click();
+  await expect(page.locator('#guidaHost .guida')).toBeVisible();
 });

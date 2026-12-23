@@ -17,9 +17,9 @@ const ORA = '2026-11-16T18:00:00+01:00';
 const APERTA = '#workoutList article.ex:not(.chiuso)';
 /** I passi come li vede chi usa l'app: vista (id della <main>), bersaglio atteso con dati(), titolo, testo. */
 const PASSI: readonly (readonly [vista: string, bersaglio: string, titolo: string, testo: string])[] = [
-  ['view-workout', '#hero .top', 'Benvenuto in IronHorse 2.0',
+  ['view-workout', '#oggi .og-titolo', 'Benvenuto in IronHorse 2.0',
     'L\'anello si riempie a ogni serie spuntata, con serie, volume e durata. Scheda e settimana le calcola l\'app dalla data.'],
-  ['view-workout', '#prossimo [data-a="inizia"]', 'Avvio seduta, zero fantasmi',
+  ['view-workout', '#oggi [data-a="inizia"]', 'Avvio seduta, zero fantasmi',
     'Guardare non salva niente: la seduta nasce con «▶\u00a0Inizia l\'allenamento» o al primo tocco che segna qualcosa.'],
   ['view-workout', APERTA + ' .serie.next', 'Il tastierino da sala',
     'Tocca il carico: virgola, rapidi come +1,25 / +2,5 e «±\u00a0Assist.» sugli assistiti. «Conferma & Recupera» spunta e avvia il recupero.'],
@@ -178,7 +178,7 @@ test('D-T4: parte da solo dopo 900 ms; 8 passi, tab e bersagli giusti; «Inizia 
     await cardDentro(page, i + 1);
     await fermo(page);
     if (i === 0) {
-      await expect(tut(page)).toHaveAttribute('data-unione', '#hero .sprog');
+      await expect(tut(page)).toHaveAttribute('data-unione', '#oggi .og-sotto');
       await expect(tut(page).locator('[data-a="tut-indietro"]')).toBeDisabled();
     }
     await expect(avanti(page)).toHaveText(i === PASSI.length - 1 ? 'Inizia a spingere' : 'Avanti');
