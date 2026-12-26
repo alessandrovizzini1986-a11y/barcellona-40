@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le scorciatoie dell'icona (tocco lungo). Puntano a Scorciatoia, non a MainActivity: vedi Scorciatoia.kt.
+     Android vuole qui il nome del pacchetto per esteso: la variante debug, che ha un altro pacchetto, ha la sua
+     copia in src/debug (ScorciatoieTest controlla che le due restino uguali). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@drawable/scorciatoia_oggi"
+        android:shortcutId="oggi"
+        android:shortcutLongLabel="@string/scorciatoia_oggi_lunga"
+        android:shortcutShortLabel="@string/scorciatoia_oggi">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="it.ironhorse.gym.Scorciatoia"
+            android:targetPackage="it.ironhorse.gym">
+            <extra
+                android:name="azione"
+                android:value="oggi" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:icon="@drawable/scorciatoia_storico"
+        android:shortcutId="storico"
+        android:shortcutLongLabel="@string/scorciatoia_storico_lunga"
+        android:shortcutShortLabel="@string/scorciatoia_storico">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="it.ironhorse.gym.Scorciatoia"
+            android:targetPackage="it.ironhorse.gym">
+            <extra
+                android:name="azione"
+                android:value="storico" />
+        </intent>
+    </shortcut>
+</shortcuts>

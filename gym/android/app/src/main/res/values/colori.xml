@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gli stessi valori di gym/src/ui/stile/token.css. -->
+<resources>
+    <color name="fondo">#0B0E13</color>        <!-- e0 -->
+    <color name="superficie">#141922</color>   <!-- e1 -->
+    <color name="linea">#14FFFFFF</color>      <!-- linea: bianco all'8% -->
+    <color name="testo">#F1F5F9</color>
+    <color name="testo_2">#94A3B8</color>
+    <color name="inchiostro">#0B0E13</color>
+    <color name="ambra">#F59E0B</color>
+</resources>

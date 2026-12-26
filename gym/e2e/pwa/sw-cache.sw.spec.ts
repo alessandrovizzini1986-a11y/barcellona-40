@@ -69,6 +69,38 @@ test('offline con una copia salvata → la copia, con X-IH-Origine: cache', asyn
   expect(r).toEqual({ status: 200, origine: 'cache' });
 });
 
+test('fuori dalla base (la cartella ironhorse accanto a gym/): versione.json va in rete a ogni lettura, la pagina di download non è la shell', async ({ page, context }) => {
+  let letture = 0;
+  await context.route(ORIGINE + BASE + 'ironhorse/**', async (route) => {
+    if (new URL(route.request().url()).pathname.endsWith('/versione.json')) {
+      letture++;                                                     // ogni lettura riceve un codice diverso: una copia si riconoscerebbe
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ codice: letture, nome: '3.0.0', url: 'ironhorse.apk', note: '' }) });
+    } else {
+      await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<!doctype html><title>Scarica</title><h1 id="scarica">Scarica IronHorse</h1>' });
+    }
+  });
+  await controllata(page);
+  // come la legge l'app (app/versione-app.ts): accanto a gym/, senza cache
+  const lette = await page.evaluate(async () => {
+    const out: { url: string; codice: unknown; origine: string | null }[] = [];
+    for (let i = 0; i < 2; i++) {
+      const r = await fetch(new URL('../ironhorse/versione.json', new URL('.', location.href)), { cache: 'no-store' });
+      out.push({ url: r.url, codice: (await r.json() as { codice: unknown }).codice, origine: r.headers.get('X-IH-Origine') });
+    }
+    return out;
+  });
+  const indirizzo = ORIGINE + BASE + 'ironhorse/versione.json';
+  expect(lette).toEqual([{ url: indirizzo, codice: 1, origine: null }, { url: indirizzo, codice: 2, origine: null }]);
+  expect(letture).toBe(2);
+  expect((await chiaviCache(page)).filter((k) => k.includes(BASE + 'ironhorse/'))).toEqual([]);
+
+  // chi apre il link con il service worker di IronHorse già installato vede la pagina di download, non l'app
+  await page.goto(ORIGINE + BASE + 'ironhorse/');
+  await expect(page.locator('#scarica')).toHaveText('Scarica IronHorse');
+  await expect(page.locator('#view-workout')).toHaveCount(0);
+  expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+});
+
 test('E-SW-04 / bp-2 §2.11: index.html?trainer#k=… → nessuna chiave di cache contiene # o k=', async ({ page }) => {
   await controllata(page, GYM + 'index.html?trainer#k=' + CHIAVE_PROVA);
   await page.reload();

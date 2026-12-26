@@ -105,6 +105,8 @@ export function banco(o: {
           fine: ora.adesso + x.sec * 1000, tot: x.sec, label: x.label, tipo: x.tipo,
           ...(x.plank ? { modo: 'plank' as const, exId: x.plank.exId, idx: x.plank.idx } : {}),
           ...(x.sessId !== undefined ? { sessId: x.sessId } : {}),
+          ...(x.cavallo !== undefined ? { cavallo: x.cavallo } : {}),
+          ...(x.annuncio ? { annuncio: x.annuncio } : {}),
         };
       },
       ferma() { log('motore.ferma'); b.timer.t = null; },

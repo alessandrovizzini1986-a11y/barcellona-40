@@ -14,6 +14,7 @@ import { T } from '../../src/ui/dati/fogli.ts';
 import { testo } from '../../src/ui/testi.ts';
 import { TESTO_RICONCILIATE, avviaProprietario, ripristinoAutomatico, toastAvvio } from '../../src/app/avvio.ts';
 import { creaServizi } from '../../src/app/servizi.ts';
+import { installaPonteFinto } from '../fabbrica/ponte-finto.ts';
 import { S, seduta, stato, statoV3 } from '../fabbrica/sintetico.ts';
 import { archivioFinto, montaGuscio, toastMostrati } from './aiuti.ts';
 
@@ -46,7 +47,10 @@ beforeEach(() => {
   geo = { getCurrentPosition: vi.fn((ok: PositionCallback) => { ok({ coords: { latitude: 45.07, longitude: 7.68 } } as GeolocationPosition); }) };
   Object.defineProperty(window.navigator, 'geolocation', { configurable: true, value: geo });
 });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+  delete (window as { IronHorseNativo?: unknown }).IronHorseNativo;
+});
 
 describe('§4.2: avvio del proprietario', () => {
   it('solo la vista Allenamento, il giorno della seduta di oggi, il toast di ripresa dopo 700 ms (INV-014)', async () => {
@@ -134,6 +138,22 @@ describe('§4.2: avvio del proprietario', () => {
     await vi.waitFor(() => {
       expect(testoDiagnostica({ ua: 'prova', standalone: false, modalita: 'idb' }).split('\n')[0]).toBe('IronHorse 2.0 · ab12cd34');
     });
+  });
+
+  it('app Android, info() che all\'avvio risponde ancora «origine»: l\'avvio aspetta, e i Servizi nascono con gli adattatori nativi', async () => {
+    localStorage.setItem(CHIAVI_LS.tutorial, '1');
+    localStorage.setItem(CHIAVI_LS.tourAtleta, '1');
+    localStorage.setItem(CHIAVI_LS.benvenutoApp, '1');
+    const f = installaPonteFinto({}, window);
+    vi.spyOn(window, 'fetch').mockResolvedValue(new Response('', { status: 404 }));   // versione.json dell'app: mai la rete
+    const buona = f.info();
+    let riconosciuta = false;
+    f.info = () => (riconosciuta ? buona : '{"ok":false,"errore":"origine"}');
+    setTimeout(() => { riconosciuta = true; }, 250);                       // il guscio riconosce la pagina un attimo dopo
+    await avviaProprietario();
+    expect(riconosciuta).toBe(true);
+    // la voce è quella del telefono (creaServizi ne chiede lo stato al guscio) e il timer è del guscio (chiede i permessi)
+    expect(f.messaggi.map((m) => m['tipo'])).toEqual(expect.arrayContaining(['voce-stato', 'permessi']));
   });
 
   it('con avviaProtetto (main.ts): data-ih-avvio = ok; un errore prima del disegno → «errore» e schermata', async () => {

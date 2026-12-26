@@ -5,9 +5,12 @@
    sul telefono, collaudo M5, probabile da iOS 18; dove non vibra non succede nulla di visibile). Solo su iOS, solo per
    i tocchi e solo dentro un gesto (navigator.userActivation): a fine recupero (origine 'sistema') su iPhone nessuna
    aptica, restano lampo, suono in primo piano e voce. Il click non sposta il fuoco: se cambia l'elemento attivo, il
-   fuoco torna dov'era. */
+   fuoco torna dov'era.
+   Nell'app Android (capacità «aptica» del ponte) le stesse firme vanno al vibratore del telefono; se il guscio dice di
+   no si ripiega su navigator.vibrate(). */
 import { HAP } from '../costanti.ts';
 import { annota } from '../errori/diagnostica.ts';
+import type { Ponte } from '../nativo/ponte.ts';
 import type { Aptica, FirmaAptica, OrigineAptica } from '../types.ts';
 
 export const APTICA_SWITCH_IOS = true;
@@ -28,9 +31,10 @@ function switchSupportato(doc: Document): boolean {
 const eIos = (nav: Navigator): boolean => 'standalone' in nav;
 
 /** `switchIos` esiste solo per i test (default APTICA_SWITCH_IOS). */
-export function creaAptica(d: { nav: Navigator; doc: Document; switchIos?: boolean }): Aptica {
+export function creaAptica(d: { nav: Navigator; doc: Document; switchIos?: boolean; ponte?: Ponte }): Aptica {
+  const nativa = d.ponte?.ha('aptica') === true;
   const vibrate = typeof (d.nav as Partial<Navigator>).vibrate === 'function';
-  const tipo: Aptica['tipo'] = vibrate ? 'vibrate'
+  const tipo: Aptica['tipo'] = nativa || vibrate ? 'vibrate'
     : (d.switchIos ?? APTICA_SWITCH_IOS) && eIos(d.nav) && switchSupportato(d.doc) ? 'switch-ios' : 'nessuna';
   let etichetta: HTMLLabelElement | null = null;
   /** Dentro un gesto: senza userActivation (prima di Safari 16.4) niente tic. */
@@ -65,6 +69,8 @@ export function creaAptica(d: { nav: Navigator; doc: Document; switchIos?: boole
         return true;
       }
       if (d.doc.visibilityState !== 'visible') return false;               // la specifica la rifiuta comunque
+      if (nativa && d.ponte?.invia({ tipo: 'vibra', schema: [...HAP[f]] })) return true;
+      if (!vibrate) return false;
       try {
         return d.nav.vibrate([...HAP[f]]);
       } catch (e) {

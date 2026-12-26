@@ -50,6 +50,11 @@ describe('Oggi', () => {
     expect(oggiHtml(f)).toContain('Per oggi hai <b>finito</b>.');
     expect(forti(f)).not.toContain('Tocca al giorno A.');
   });
+  it('a seduta appena chiusa resta mostrato il giorno fatto: «la prossima volta» nomina quello che tocca dopo, non lui', () => {
+    const f = oggi('2026-12-22T23:00:00', storia, 'B');              // il 22/12 si è chiuso il giorno B, e lo schermo è ancora lì
+    expect(f).toMatchObject({ stato: 'fatto', giorno: 'B', prossimo: 'A' });
+    expect(oggiHtml(f)).toContain('Settimana 4 di 6 · la prossima volta: giorno A</p>');
+  });
   it('l\'ultima seduta che manca: «Con questa accendi la stella»', () => {
     const o = oggi('2026-12-30T18:00:00', [...storia, chiusa('2026-12-28', 'A', 5)], 'B');
     expect(forti(o)).toContain('Con questa accendi la stella.');

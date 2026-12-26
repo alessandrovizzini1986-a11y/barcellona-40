@@ -12,6 +12,7 @@ import { catalogo } from '../catalogo/catalogo.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
 import { caricaVistaTrainer, type EsitoTrainer } from '../condivisione/trainer.ts';
 import { annota, collegaDeposito, tenta, tentaAsync } from '../errori/diagnostica.ts';
+import { attendiInfo, creaPonte } from '../nativo/ponte.ts';
 import { apriArchivio } from '../persistenza/archivio.ts';
 import { statoVuoto } from '../persistenza/avvio.ts';
 import { registraCicloVita } from '../pwa/ciclo-vita.ts';
@@ -70,6 +71,7 @@ export async function avviaTrainer(vista: 'storico' | 'report'): Promise<void> {
     caricaVistaTrainer({ fetch: (i, o) => win.fetch(i, o), hash: win.location.hash, base, cat: catalogo, adesso: Date.now(), online: true });
 
   let esito = await carica();
+  await attendiInfo(creaPonte(win));                     // app Android: come in avvio.ts, prima di creaServizi
   const s = creaServizi({
     modo: 'trainer', archivio: await archivioDi(esito), rapporto: null, doc, win,
     bannerTrainer: (h) => { disegnaBannerTrainer(h, esito, esito.tipo === 'ok' ? esito.aggiornato : null); },

@@ -75,6 +75,15 @@ function titoloTimer(tipo: TipoTimer, label: string): string {
   return tipo === 'recupero' && !/recupero/i.test(label) ? testo('fb.recupero', { label }) : label;
 }
 
+/** Titolo e seconda riga di un timer in corso come li scrive la barra, per chi li mostra fuori dalla pagina (la
+ *  notifica col conto alla rovescia dell'app Android). */
+export function testiTimer(tipo: TipoTimer, label: string, prossima: string | null): { titolo: string; testo: string } {
+  return {
+    titolo: titoloTimer(tipo, label),
+    testo: tipo === 'plank' ? SOTTO.plank : prossima === null ? '' : testo('fb.prossima', { testoProssima: prossima }),
+  };
+}
+
 /** Le parti che cambiano a ogni secondo; tutto il resto dipende da `formaFocusBar`. */
 export interface PartiFocusBar {
   classe: string;

@@ -3,6 +3,7 @@
 // Le azioni che scrivono restituiscono la promessa di modifica() e chiamano schermo.aggiorna() prima di tornare,
 // senza await: tutto ciò che conta è già nel registro quando la chiamata restituisce.
 import { describe, expect, it } from 'vitest';
+import { catalogo } from '../../src/catalogo/catalogo.ts';
 import { azioni, cellaDi, creaAzioniSerie, impostaValore, spuntaSerie } from '../../src/ui/allenamento/azioni.ts';
 import { rampeManuali } from '../../src/ui/allenamento/modello.ts';
 import { ORA_S1, S, aperta, banco, ms, pos, scheda, seduta, tutteFatte } from './aiuti.ts';
@@ -257,6 +258,42 @@ describe('azioni senza scrittura', () => {
     expect(b.modifiche).toEqual([]);
     expect(b.avvii).toEqual([{ sec: 480, label: 'Aerobico', tipo: 'riscaldamento' }, { sec: 600, label: 'Stretching', tipo: 'stretching' }]);
     expect(b.toast.map((t) => t.testo)).toEqual(['Timer riscaldamento avviato', 'Timer stretching avviato']);
+  });
+
+  it('dalla Scheda 3 il timer del riscaldamento annuncia ciò che viene dopo davvero: il passo dopo; poi avvicinamento o serie li dice la scadenza', async () => {
+    const b = banco({ cat: catalogo, ora: '2026-12-28T18:00:00', giorno: 'A' });
+    void azioni.warmGo(b.s, 0);                                     // resta la mobilità
+    expect(b.avvii[0]).toEqual({ sec: 480, label: 'Aerobico', tipo: 'riscaldamento',
+      annuncio: { testo: 'Riscaldamento · Mobilità · 7′', frase: 'Mobilità, 7 minuti' } });
+    await azioni.warm(b.s, 0);
+    void azioni.warmGo(b.s, 1);                                     // dopo l\'ultimo passo: niente di fissato all\'avvio
+    expect(b.avvii[1]).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento' });
+    // …alla scadenza la voce legge il prossimo passo di allora: la rampa consigliata della leg press
+    expect(b.s.allenamento.fraseProssima()).toBe('Vertical leg press. Passo di rampa: 75 per 6');
+    expect(b.s.allenamento.testoProssima()).toBe('Rampa · passo 1/3 · 75 kg × 6');
+    rampeManuali(b.s.ui).set('vertical-leg-press', false);          // rampa chiusa a mano: la prima serie, come sempre
+    expect(b.s.allenamento.fraseProssima()).toMatch(/^Vertical leg press, serie 1,/);
+    await spuntaSerie(b.s, 'vertical-leg-press', 0);                // a seduta cominciata il riscaldamento non si ripropone
+    await azioni.warm(b.s, 0);
+    void azioni.warmGo(b.s, 1);
+    expect(b.avvii.at(-1)).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento' });
+  });
+
+  it('il timer di un passo non annuncia mai un passo precedente: mobilità avviata con l\'aerobico non spuntato', () => {
+    const b = banco({ cat: catalogo, ora: '2026-12-28T18:00:00', giorno: 'A' });
+    void azioni.warmGo(b.s, 1);                                     // dall\'elenco: ▶ 7′ sulla mobilità, aerobico non spuntato
+    expect(b.avvii[0]).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento' });
+  });
+
+  it('un esercizio saltato mentre il timer del riscaldamento corre: alla scadenza si annuncia quello che viene dopo davvero', async () => {
+    const b = banco({ cat: catalogo, ora: '2026-12-28T18:00:00', giorno: 'A' });
+    await azioni.warm(b.s, 0);
+    void azioni.warmGo(b.s, 1);
+    expect(b.s.allenamento.fraseProssima()).toMatch(/^Vertical leg press\. Passo di rampa/);
+    await azioni.salta(b.s, 'vertical-leg-press');                  // leg press occupata: ⏭ dall\'elenco, a timer in corso
+    expect(b.timer.t?.annuncio).toBeUndefined();
+    expect(b.s.allenamento.fraseProssima()).not.toContain('leg press');
+    expect(b.s.allenamento.fraseProssima()).toMatch(/^Chin up/);
   });
 });
 

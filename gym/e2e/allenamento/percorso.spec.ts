@@ -46,7 +46,7 @@ test('«riduci movimento»: il cavallo si sposta senza correre', async ({ page }
   await page.locator('#dayChips button[data-g="B"]').click();
   await apriCard(page, 'stacchi-rumeni-bilanciere');
   await card(page, 'stacchi-rumeni-bilanciere').locator('.serie .ck').first().click();
-  await page.locator('[data-testid="percorso"]').scrollIntoViewIfNeeded();
+  await expect(async () => { await page.locator('[data-testid="percorso"]').scrollIntoViewIfNeeded({ timeout: 1000 }); }).toPass();   // può ridisegnarsi intanto
   await expect(page.locator('.pz-cavallo')).toHaveCount(1);
   expect(await page.locator('.pz-cavallo').evaluate((e) => e.getAnimations().length)).toBe(0);
 });

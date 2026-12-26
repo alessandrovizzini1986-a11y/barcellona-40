@@ -16,6 +16,8 @@ export interface ModelloOggi {
   /** da-fare: seduta da iniziare; in-corso: già iniziata; fatto: oggi ci si è già allenati. */
   readonly stato: 'da-fare' | 'in-corso' | 'fatto';
   readonly giorno: string; readonly consigliato: boolean;
+  /** Il giorno che tocca la prossima volta: a seduta chiusa il giorno mostrato è ancora quello appena fatto. */
+  readonly prossimo: string;
   readonly settimana: number; readonly settimane: number;
   readonly serie: number; readonly fatte: number;
   /** Ora d'arrivo se si parte adesso (o a seduta in corso), col ritmo vero. */
@@ -64,7 +66,7 @@ export function modelloOggi(d: Dominio, ctx: Contesto, m: ModelloAllenamento, ar
   }
   return {
     stato: m.sessione?.inizio ? 'in-corso' : fattoOggi ? 'fatto' : 'da-fare',
-    giorno: g.id, consigliato: g.id === sugg, settimana: ctx.settimana, settimane: ctx.scheda.settimane,
+    giorno: g.id, consigliato: g.id === sugg, prossimo: sugg ?? g.id, settimana: ctx.settimana, settimane: ctx.scheda.settimane,
     serie: m.hero.tot, fatte: m.hero.fatte, arrivo,
     dataTxt: new Date(ctx.adesso).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }),
     capito,
@@ -79,7 +81,7 @@ export function oggiHtml(o: ModelloOggi | null): string {
   const ora = o.arrivo ? fmtOra(o.arrivo) : '';
   const sotto = 'Settimana ' + String(o.settimana) + ' di ' + String(o.settimane) + ' · ' + (o.stato === 'in-corso'
     ? String(o.fatte) + ' serie su ' + String(o.serie) + (ora ? ' · arrivo previsto <b class="tnum" data-z="oggi-ora">' + ora + '</b>' : '')
-    : o.stato === 'fatto' ? 'la prossima volta: giorno ' + esc(o.giorno)
+    : o.stato === 'fatto' ? 'la prossima volta: giorno ' + esc(o.prossimo)
       : String(o.serie) + ' serie' + (ora ? ' · se parti ora finisci verso le <b class="tnum" data-z="oggi-ora">' + ora + '</b>' : ''));
   const bottone = o.stato === 'in-corso' ? '<button type="button" class="og-via" data-a="guida">Continua</button>'
     : '<button type="button" class="og-via' + (o.stato === 'fatto' ? ' lieve' : '') + '" data-a="inizia">' + (o.stato === 'fatto' ? 'Allenati ancora' : 'Inizia') + '</button>';

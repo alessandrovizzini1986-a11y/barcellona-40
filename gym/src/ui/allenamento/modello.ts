@@ -188,6 +188,16 @@ export function modelloRampa(s: ServiziModello, g: GiornoPiatto, ex: EsercizioPi
   return { exId: ex.id, nome: ex.nome, passi, aperta: aperta ?? rampaConsigliata(g, ex, r, ses), lavoro: r.lavoro, protocollo: r.protocollo };
 }
 
+/** Il passo di avvicinamento da fare prima della prima serie di `exId`: la rampa dell'elenco (consigliata, o aperta e
+ *  chiusa a mano: la stessa scelta) se è aperta e ha ancora un passo non fatto; null altrimenti. Una sola definizione:
+ *  la leggono la guida e, dalla Scheda 3, voce, Focus Bar e timer nativo (per-timer.ts). */
+export function passoRampa(s: ServiziModello, g: GiornoPiatto, exId: string, ses: Sessione | null): { k: number; n: number; kg: number; rip: number } | null {
+  const ex = g.esercizi.find((e) => e.id === exId);
+  const r = ex ? modelloRampa(s, g, ex, ses, rampeManuali(s.ui).get(ex.id)) : null;
+  const k = r?.aperta ? r.passi.findIndex((x) => !x.fatta) : -1, passo = r?.passi[k];
+  return r && passo ? { k, n: r.passi.length, kg: passo.kg, rip: passo.rip } : null;
+}
+
 function modelloRT(s: ServiziModello, ex: EsercizioPiatto, ses: Sessione | null, adesso: EpochMs): ModelloRT {
   const def = s.dominio.cat.defById(ex.id);
   const dato = ses?.rt?.[ex.id];

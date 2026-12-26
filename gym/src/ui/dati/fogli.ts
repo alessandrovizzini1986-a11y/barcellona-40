@@ -2,14 +2,14 @@
    chiedi), conferma del piano d'import, consegna in due tempi (C-45), link selezionabile, copie di sicurezza,
    quarantena, diagnostica, avvisi. Tutti su apriFoglio (P07) con testo passato da esc()/html. Firme interne a P06.
    Le domande restituiscono una promessa che si risolve al tocco o alla chiusura del foglio (null / 'annulla'). */
-import type { DescrizionePiano, InfoSlot, MotivoSnapshot, VoceQuarantena } from '../../types.ts';
+import type { DescrizionePiano, EsitoFile as Esito, InfoSlot, MotivoSnapshot, VoceQuarantena } from '../../types.ts';
 import { RE_CHIAVE, estraiChiave, valutaPassphrase } from '../../crypto/chiave.ts';
 import { messaggioCifratura } from '../../crypto/messaggi.ts';
 import { annota } from '../../errori/diagnostica.ts';
 import { apriFoglio } from '../componenti/foglio.ts';
 import { $, delega, html, type Grezzo } from '../dom.ts';
 import { fmtData, fmtOra } from '../formato.ts';
-import { testo } from '../testi.ts';
+import { NOME_TRAINER, testo } from '../testi.ts';
 
 /** Testi nuovi di P06 che non stanno nel catalogo di ui/testi.ts (P07): rapporto P06. */
 export const T = {
@@ -46,6 +46,13 @@ export const T = {
   quarantenaSpiega: 'Queste voci non erano leggibili: non le uso, ma restano nei backup.',
   diagnosticaTitolo: '🩺 Diagnostica',
   diagnosticaSpiega: 'Resta sul telefono. Copiala solo se vuoi mandarla a chi ti aiuta: chiavi e passphrase sono oscurate.',
+  primoTitolo: 'Porta qui il tuo storico',
+  primoSpiega: 'Le sedute che hai già fatto arrivano in un attimo. Da dove le prendo?',
+  primoLink: 'Incolla il link del trainer',
+  primoLinkSotto: 'Quello che hai mandato a ' + NOME_TRAINER + ': arrivano solo le sedute chiuse.',
+  primoFile: 'Scegli il file di backup',
+  primoFileSotto: 'Fallo adesso nella IronHorse di prima: Storico → Dati e backup → Esporta backup → In chiaro. Porta tutto.',
+  primoZero: 'Comincio da zero',
 } as const;
 
 const MOTIVI: Readonly<Record<MotivoSnapshot, string>> = {
@@ -56,7 +63,6 @@ const MOTIVI: Readonly<Record<MotivoSnapshot, string>> = {
   'pre-riconciliazione': 'prima di una riconciliazione',
 };
 
-type Esito = 'condiviso' | 'scaricato' | 'annullato';
 type Esegui = (nome: string, fn: () => void | Promise<void>) => void;
 
 /** Foglio con una domanda: `su` riceve le azioni [data-a] (click); `fine` chiude e risolve una volta sola. */
@@ -241,6 +247,34 @@ export function mostraLink(host: HTMLElement, url: string, toast: (t: string, s?
   });
 }
 
+/** Primo avvio dell'app Android con lo storico vuoto (IronHorse 3, stile in app-android.css): le due strade della
+ *  sezione Dati, una cosa alla volta. Prima il file di backup, che porta tutto (e il testo dice come farselo adesso, in
+ *  chiaro: quello cifrato chiederebbe una passphrase che sta solo nell'altra copia); poi il link del trainer, che porta
+ *  solo le sedute chiuse. Il foglio si chiude e lascia il posto al flusso scelto, che è quello di sempre: `ripristina`
+ *  chiede il link, `importa` riceve il file. `daZero` solo con «Comincio da zero». */
+export function foglioPrimoAvvio(host: HTMLElement, o: { ripristina: () => void; importa: (f: File) => void; daZero: () => void }): void {
+  const strada = (azione: string, titolo: string, sotto: string): Grezzo =>
+    html`<button type="button" class="f3-strada" data-a="${azione}"><b>${titolo}</b><span>${sotto}</span></button>`;
+  const f = apriFoglio(host, {
+    titolo: T.primoTitolo, classe: 'f3',
+    corpo: html`<p class="f3-testo">${T.primoSpiega}</p>
+      ${strada('primo-file', T.primoFile, T.primoFileSotto)}${strada('primo-link', T.primoLink, T.primoLinkSotto)}
+      <input type="file" data-a="primo-scelto" accept="application/json,.json" hidden>
+      <button type="button" class="f3-lieve" data-a="primo-zero">${T.primoZero}</button>`,
+  });
+  delega(f.el, 'click', (azione) => {
+    if (azione === 'primo-link') { f.chiudi(); o.ripristina(); }
+    else if (azione === 'primo-file') $<HTMLInputElement>('input[type="file"]', f.el)?.click();
+    else if (azione === 'primo-zero') { o.daZero(); f.chiudi(); }
+  });
+  delega(f.el, 'change', (azione, el) => {
+    const file = azione === 'primo-scelto' ? (el as HTMLInputElement).files?.[0] : undefined;
+    if (!file) return;
+    f.chiudi();
+    o.importa(file);
+  });
+}
+
 export interface Consegna {
   /** riepilogo pronto: se `subito` (attivazione ancora valida) consegna adesso, altrimenti mostra il bottone. */
   pronto(o: { riepilogo: string; etichetta: string; subito: boolean; consegna: () => Promise<Esito>; dopo: (e: Esito) => void }): void;
@@ -250,7 +284,8 @@ export interface Consegna {
 
 /** Consegna in due tempi (C-45, bp-5 §6.1 punto 3): prima «attesa» (la cifratura), poi il riepilogo e la consegna;
  *  il bottone di consegna è un tocco nuovo, quindi un'attivazione fresca per share/download (MDN Navigator.share(),
- *  WebKit 197779). Su Android, dopo un 'scaricato', la riga condividi.android (C-34). 'annullato' → resta sul bottone. */
+ *  WebKit 197779). Su Android, dopo un 'scaricato', la riga condividi.android (C-34). 'annullato' → resta sul bottone;
+ *  anche 'proposto' (app Android: si è aperto solo il foglio di condivisione), ma lì `dopo` dà il suo messaggio. */
 export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: string; esegui: Esegui; android: boolean }): Consegna {
   let consegna: (() => Promise<Esito>) | null = null;
   let dopo: (e: Esito) => void = () => undefined;
@@ -270,7 +305,11 @@ export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: str
     inVolo = true;
     return consegna().then((e) => {
       inVolo = false;
-      if (e === 'annullato') { if (bottone) bottone.hidden = false; return; }
+      if (e === 'annullato' || e === 'proposto') {
+        if (bottone) bottone.hidden = false;
+        if (e === 'proposto') dopo(e);
+        return;
+      }
       if (bottone) bottone.hidden = true;
       // il riepilogo resta (bp-5 §6.1 punto 3): con l'attivazione valida la consegna parte subito, altrimenti non si vedrebbe mai
       if (stato) stato.textContent = T.consegnaFatto + ' · ' + riepilogo;

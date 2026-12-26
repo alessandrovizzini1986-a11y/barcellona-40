@@ -29,6 +29,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   delete w.indexedDB;
+  delete w.IronHorseNativo;
 });
 
 describe('sentinella.js', () => {
@@ -82,6 +83,57 @@ describe('sentinella.js', () => {
     localStorage.clear();
   });
 
+  it('nell\'app Android «Scarica i dati» va al guscio con file-salva (UTF-8 intero) e lo dice; niente <a download>', () => {
+    localStorage.clear();
+    localStorage.setItem('gym_v1', '{"nota":"più tardi"}');
+    const scaricati: string[] = [], inviati: { tipo: string; nome: string; mime: string; base64: string }[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { scaricati.push(this.download); });
+    w.IronHorseNativo = { invia: (json: string) => { inviati.push(JSON.parse(json) as typeof inviati[number]); return '{"ok":true,"dove":"Download"}'; } };
+    esegui();
+    vi.advanceTimersByTime(10_000);
+    const b = document.querySelector<HTMLElement>('[data-sentinella="scarica"]');
+    b?.click();
+    expect(scaricati).toEqual([]);
+    expect(inviati).toHaveLength(1);
+    expect(inviati[0]).toMatchObject({ tipo: 'file-salva', mime: 'application/json' });
+    expect(inviati[0]?.nome).toMatch(/^ironhorse-salvagente-\d{4}-\d{2}-\d{2}\.json$/);
+    const x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(inviati[0]?.base64 ?? ''), (c) => c.charCodeAt(0)))) as { formato: string; localStorage: Record<string, unknown> };
+    expect(x.formato).toBe('ironhorse-salvagente');
+    expect(x.localStorage['gym_v1']).toBe('{"nota":"più tardi"}');
+    expect(b?.textContent).toBe('Salvati in Download ✔');
+    localStorage.clear();
+  });
+
+  it('ponte presente che lancia, risponde no o non è JSON: nessuna eccezione, niente <a download> (nell\'app non fa nulla): il bottone lo dice', () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:sentinella'), revokeObjectURL: vi.fn() }));
+    const scaricati: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { scaricati.push(this.download); });
+    const rotti = [() => { throw new Error('ponte rotto (test)'); }, () => '{"ok":false,"errore":"scrittura"}', () => 'non sono JSON'];
+    for (const invia of rotti) {
+      document.body.innerHTML = '<div id="ih-sentinella" hidden></div>';
+      w.IronHorseNativo = { invia };
+      esegui();
+      vi.advanceTimersByTime(10_000);
+      const b = document.querySelector<HTMLElement>('[data-sentinella="scarica"]');
+      expect(() => b?.click()).not.toThrow();
+      expect(scaricati).toEqual([]);
+      expect(b?.textContent).toBe('Non sono riuscito a salvarli');
+    }
+  });
+
+  it('IronHorseNativo senza invia non è il ponte: resta <a download>, come nel browser', () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:sentinella'), revokeObjectURL: vi.fn() }));
+    const scaricati: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { scaricati.push(this.download); });
+    w.IronHorseNativo = {};
+    esegui();
+    vi.advanceTimersByTime(10_000);
+    const b = document.querySelector<HTMLElement>('[data-sentinella="scarica"]');
+    b?.click();
+    expect(scaricati).toHaveLength(1);
+    expect(b?.textContent).toBe('Scarica i dati');
+  });
+
   it('browser senza IndexedDB o senza color-mix(): browser.vecchio SUBITO, senza bottoni', () => {
     for (const o of [{ idb: false }, { colorMix: false }]) {
       document.body.innerHTML = '<div id="ih-sentinella" hidden></div>';
@@ -91,6 +143,17 @@ describe('sentinella.js', () => {
       expect(host?.textContent).toBe(TESTI['browser.vecchio']);
       expect(host?.querySelectorAll('button')).toHaveLength(0);
     }
+  });
+
+  it('dentro l\'app Android il rimedio è un altro: aggiornare «Android System WebView» dal Play Store, non il browser', () => {
+    w.IronHorseNativo = { invia: () => '{"ok":true}' };
+    esegui({ colorMix: false });
+    const host = document.getElementById('ih-sentinella');
+    expect(host?.hidden).toBe(false);
+    expect(host?.textContent).toBe('Su questo telefono il componente «Android System WebView» è troppo vecchio per IronHorse: aggiornalo dal Play Store '
+      + '(serve la versione 111 o più recente; su Android 8 e 9 aggiorna Chrome) e riapri l\'app.');
+    expect(host?.textContent).not.toContain('iOS');
+    expect(host?.querySelectorAll('button')).toHaveLength(0);
   });
 
   it('errori precoci in window.__ihErroriPrecoci (al massimo 20)', () => {

@@ -6,7 +6,8 @@
    - beforeprint → router.assicuraDisegnata('report') e poi un ridisegno: una stampa dal menu del browser non trova il
      report vuoto né con l'ora di un disegno vecchio.
    - La scheda compilata del report di una giornata arriva per iniezione da P12 (P10, §3.0: niente import fra viste).
-   Il report non scrive nulla: periodo scelto in StatoUi (memoria), stampa con window.print. */
+   Il report non scrive nulla: periodo scelto in StatoUi (memoria), stampa con window.print (o con `stampa`, iniettata
+   da P12, dove window.print non c'è: l'app Android). */
 import type { Servizi, Sessione, Vista } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { disegnaGrafico } from '../componenti/grafici.ts';
@@ -27,7 +28,8 @@ const SCHELETRO = '<div id="printhead"><h1>Report allenamenti · Alessandro Vizz
   '<p class="muted noshare" style="margin-top:9px">Su Android: «Salva PDF» → destinazione «Salva come PDF», poi condividilo su WhatsApp col trainer.</p>' +
   '</div><div id="reportBody"></div>';
 
-export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaCompilata(sessione: Sessione): string }): Vista {
+export function creaVistaReport(s: Servizi, host: HTMLElement,
+  est: { schedaCompilata(sessione: Sessione): string; /** true se ha stampato lei */ stampa?: () => boolean }): Vista {
   const win = host.ownerDocument.defaultView;
   /** Grafici del disegno corrente non ancora nel DOM. */
   let inAttesa: readonly GraficoEs[] = [];
@@ -91,7 +93,7 @@ export function creaVistaReport(s: Servizi, host: HTMLElement, est: { schedaComp
     // INV-185 (r.3360): ridisegna (ora di «generato il») e dopo 80 ms window.print()
     vista.disegna();
     completaGrafici();
-    if (win) win.setTimeout(() => { win.print(); }, COSTANTI.report.stampaDopoMs);
+    if (win) win.setTimeout(() => { if (!est.stampa?.()) win.print(); }, COSTANTI.report.stampaDopoMs);
   });
 
   win?.addEventListener('beforeprint', () => {

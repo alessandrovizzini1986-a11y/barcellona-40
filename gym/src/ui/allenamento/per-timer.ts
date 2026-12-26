@@ -1,9 +1,11 @@
 /* Ciò che il motore del timer, la Focus Bar, la politica dello schermo e la voce chiedono all'allenamento
    (AllenamentoPerTimer, contratto §2, §3.10). La seduta in corso è UNA definizione (sessioneInCorso, C-16); la
-   prossima serie e i suoi testi vengono dal dominio (C-14, D-09: quello che senti è quello che vedi). segnaPlank
-   segna la serie del plank finito passando da esitoSpunta (INV-128/129) e non scrive mai senza una seduta valida
-   (C-13, N-11). */
-import type { AllenamentoPerTimer, EffettoSpunta, EpochMs, EsitoPlank, ProssimaSerie, Servizi, Sessione } from '../../types.ts';
+   prossima serie e i suoi testi vengono dal dominio (C-14, D-09: quello che senti è quello che vedi). Dalla Scheda 3,
+   se l'esercizio è da cominciare e la guida ne mostra l'avvicinamento (passoRampa di modello.ts, la stessa
+   definizione), testo e frase dicono quel passo: voce, Focus Bar, avviso perso e timer nativo leggono tutti da qui.
+   segnaPlank segna la serie del plank finito passando da esitoSpunta (INV-128/129) e non scrive mai senza una seduta
+   valida (C-13, N-11). */
+import type { AllenamentoPerTimer, AnnuncioTimer, EffettoSpunta, EpochMs, EsitoPlank, ProssimaSerie, Servizi, Sessione } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { annota, tenta, tentaAsync } from '../../errori/diagnostica.ts';
 import { bloccoSalvato } from '../../dominio/blocco.ts';
@@ -12,9 +14,10 @@ import { fraseProssima, prossimaSerie, testoProssima } from '../../dominio/pross
 import { esitoSpunta } from '../../dominio/spunta.ts';
 import { testo } from '../testi.ts';
 import { scorriSottoTestata } from '../scorri.ts';
+import { annuncioRampa } from './azioni.ts';
 import { applicaEffetti } from './effetti.ts';
 import { disegnaFocus } from './focus.ts';
-import { corrente, prossimoPlank } from './modello.ts';
+import { corrente, passoRampa, prossimoPlank } from './modello.ts';
 import { togliSalto } from '../../dominio/giorno.ts';
 import { nomeLato } from './riga-serie.ts';
 
@@ -29,6 +32,14 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
   const prossima = (): ProssimaSerie | null => {
     const sv = s(), c = corrente(sv);
     return c.giorno ? prossimaSerie(sv.dominio, c.ctx, c.giorno, c.sessione) : null;
+  };
+  /** Il passo di avvicinamento che viene prima di `p`, se la guida lo mostra. Solo dalla Scheda 3: prima la voce dice
+   *  sempre la serie di lavoro, come la 1.0. */
+  const avvicinamento = (p: ProssimaSerie | null): AnnuncioTimer | null => {
+    const sv = s(), c = corrente(sv);
+    if (!p || p.idx !== 0 || !c.giorno || c.ctx.scheda.id < 3) return null;
+    const r = passoRampa(sv, c.giorno, p.exId, c.sessione);
+    return r ? annuncioRampa(r.k, r.n, r) : null;
   };
 
   function segnaPlank(exId: string, idx: number, secondi: number, fine: EpochMs, viva: boolean, sessId: string | null): EsitoPlank {
@@ -90,10 +101,14 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
       return x ? { id: x.id, inizio: x.inizio ?? x.ancora ?? adesso } : null;
     },
     prossimaSerie: prossima,
-    fraseProssima: () => fraseProssima(prossima()),
+    /** Con l'avvicinamento la frase porta anche il nome: chi ascolta a fine esercizio deve sapere dove andare. */
+    fraseProssima: () => {
+      const p = prossima(), a = avvicinamento(p);
+      return p && a ? p.nome + '. ' + a.frase : fraseProssima(p);
+    },
     testoProssima: () => {
       const p = prossima();
-      return p ? testoProssima(p) : null;
+      return p ? avvicinamento(p)?.testo ?? testoProssima(p) : null;
     },
     segnaPlank,
     /** RT in corsa, o un blocco EMOM/AMRAP che sta andando (Scheda 3): per schermo, tour e banner d'aggiornamento è

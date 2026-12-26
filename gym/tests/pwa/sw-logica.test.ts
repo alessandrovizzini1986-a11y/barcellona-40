@@ -60,6 +60,17 @@ describe('T-SW-01 classifica', () => {
     expect(c(u('og-palestra.jpg'))).toBeNull();
     expect(c(u('altro.js'))).toBeNull();
   });
+  it('la cartella ironhorse accanto a gym/ è fuori dalla base: pagina di download, file dell\'app e versione.json restano al browser', () => {
+    const fuori = (rel: string): string => new URL('../ironhorse/' + rel, SCOPE).href;
+    expect(fuori('versione.json')).toBe('https://ale.github.io/barcellona-40/ironhorse/versione.json');
+    // versione.json chiesto dalla pagina (fetch con cache «no-store»): né dati né precache
+    for (const modo of ['cors', 'same-origin', 'no-cors'] as const) expect(c(fuori('versione.json'), 'GET', modo), modo).toBeNull();
+    // chi apre il link della pagina o del file non riceve la shell dell'app
+    for (const rel of ['', 'index.html', 'ironhorse.apk']) expect(c(fuori(rel), 'GET', 'navigate'), rel).toBeNull();
+    expect(c('https://ale.github.io/barcellona-40/ironhorse', 'GET', 'navigate')).toBeNull();
+    // un nome che comincia come la base ma non è la base
+    expect(c('https://ale.github.io/barcellona-40/gymnasium/versione.json')).toBeNull();
+  });
 });
 
 describe('T-SW-02 chiaveNavigazione', () => {

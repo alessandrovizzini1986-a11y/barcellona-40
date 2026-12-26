@@ -55,6 +55,16 @@ describe('il percorso di oggi', () => {
     expect(ritmo(b.dominio, 'B', 3)).toBeCloseTo(2);
     expect(ritmo(banco({ cat: catalogo, ora: ORA }).dominio, 'B', 3)).toBe(1);
   });
+  it('ritmo: conta il lavoro, dalla prima serie fatta; riscaldamento e avvicinamento fra «Inizia» e la prima serie no', () => {
+    // la stessa seduta, ma con «Inizia» toccato 20 minuti prima della prima serie (la guida: riscaldamento, poi le serie)
+    const p = passata(2), conGuida: Sessione = { ...p, inizio: (p.inizio ?? 0) - 20 * 60_000, ancora: p.inizio ?? 0 };
+    expect(ritmo(banco({ cat: catalogo, ora: ORA, giorno: 'B', sessioni: [conGuida] }).dominio, 'B', 3)).toBeCloseTo(2);
+    // oggi: tre serie in 12 minuti dalla prima, dopo 18 minuti di riscaldamento; il ritmo di oggi non li conta
+    const tre = { [ST]: [...stacchi(3), S(null, null, false), S(null, null, false)] };
+    const senza = percorso(tre, { inizio: ms(ORA) - 12 * 60_000 });
+    const con = percorso(tre, { inizio: ms(ORA) - 30 * 60_000, ancora: ms(ORA) - 12 * 60_000 });
+    expect(con.arrivo).toBe(senza.arrivo);
+  });
   it('arrivo: segue il ritmo e un esercizio saltato lo anticipa e non si propone più', () => {
     expect((percorso(null).arrivo - ms(ORA)) / (percorso(null, {}, 1.5).arrivo - ms(ORA))).toBeCloseTo(2 / 1.5);
     const e = { [ST]: stacchi(5) };

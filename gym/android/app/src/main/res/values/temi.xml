@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Il tema dell'app: scuro, senza barra del titolo, col fondo dell'app già sotto la WebView. -->
+    <style name="Tema.IronHorse" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:colorAccent">@color/ambra</item>
+    </style>
+
+    <!-- Il tema d'avvio (androidx.core.splashscreen): fondo dell'app e icona, poi si passa a Tema.IronHorse. -->
+    <style name="Tema.IronHorse.Avvio" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/fondo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avvio_splash</item>
+        <item name="postSplashScreenTheme">@style/Tema.IronHorse</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+    </style>
+
+</resources>

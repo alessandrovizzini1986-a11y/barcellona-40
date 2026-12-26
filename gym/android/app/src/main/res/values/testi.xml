@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tools:locale: i testi predefiniti sono in italiano (lint non li scambia per inglese). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="app_nome" translatable="false">IronHorse</string>
+    <string name="ok">OK</string>
+    <string name="annulla">Annulla</string>
+    <string name="riprova">Riprova</string>
+    <string name="senza_rete_titolo">Serve la rete la prima volta</string>
+    <string name="senza_rete_testo">IronHorse si scarica alla prima apertura. Da lì in poi funziona anche senza rete.</string>
+    <string name="guasto_titolo">La pagina non è partita</string>
+    <string name="guasto_testo">Può capitare mentre il telefono aggiorna i suoi componenti. Aspetta un momento e riprova.</string>
+    <!-- I canali delle notifiche, come li vede l'utente nelle impostazioni del telefono. -->
+    <string name="canale_recupero">Recupero</string>
+    <string name="canale_recupero_descrizione">Il conto alla rovescia mentre recuperi</string>
+    <string name="canale_fine">Fine recupero</string>
+    <string name="canale_fine_descrizione">L\'avviso quando il recupero finisce e IronHorse non è aperta</string>
+    <!-- Il widget della schermata Home e le scorciatoie dell'icona. -->
+    <string name="widget_nome">Prossimo allenamento</string>
+    <string name="widget_descrizione">Il prossimo allenamento sulla schermata Home. Un tocco apre IronHorse.</string>
+    <string name="widget_vuoto_titolo">Apri IronHorse</string>
+    <string name="widget_vuoto_riga">Qui compare il prossimo allenamento</string>
+    <string name="widget_stella">Stella</string>
+    <string name="scorciatoia_oggi">Oggi</string>
+    <string name="scorciatoia_oggi_lunga">Allenamento di oggi</string>
+    <string name="scorciatoia_storico">Storico</string>
+    <string name="scorciatoia_storico_lunga">Storico degli allenamenti</string>
+</resources>

@@ -5,6 +5,9 @@ import { esc, type Grezzo } from '../dom.ts';
 interface Aperto { chiudi(): void; el: HTMLElement }
 const aperti = new WeakMap<HTMLElement, Aperto>();
 
+/** Il foglio aperto su `host`, null se non ce n'è: per chi lo chiude da fuori (il tasto Indietro dell'app Android). */
+export const foglioAperto = (host: HTMLElement): { chiudi(): void; el: HTMLElement } | null => aperti.get(host) ?? null;
+
 /** corpo stringa = testo semplice (passa da esc); Grezzo = HTML già sicuro. el è il nodo .sheet. */
 export function apriFoglio(host: HTMLElement, o: { titolo: string; corpo: Grezzo | string; classe?: string;
   chiudiSfondo?: boolean; onChiudi?: () => void }): { chiudi(): void; el: HTMLElement } {

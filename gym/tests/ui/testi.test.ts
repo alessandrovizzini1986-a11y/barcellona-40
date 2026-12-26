@@ -72,6 +72,8 @@ describe('testi.ts', () => {
       'sentinella.ricarica', 'sentinella.scarica',
       // D-T5b: «Tour guidato», il nome del «?» che apre lo Spotlight Tour
       'intestazione.aiuto',
+      // app Android: dopo la consegna di un file (Download e poi condivisione, o solo condivisione)
+      'file.salvato', 'file.scegli',
     ]);
     // I pezzi tra i segnaposto, nell'ordine e vicini; nella 1.0 possono stare in stringhe JS (\' e \n scritti così).
     // Agli estremi il testo deve toccare un apice o un tag (uno spazio iniziale è tollerato): un testo accorciato,

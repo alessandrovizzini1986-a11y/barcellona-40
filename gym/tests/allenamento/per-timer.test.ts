@@ -1,10 +1,13 @@
 // AllenamentoPerTimer (P08; contratto §2, §3.10; C-13, C-14, C-16; INV-128, INV-129, INV-138; N-11): seduta in corso
 // = sessioneInCorso, prossima serie dal dominio, segnaPlank che non scrive mai senza una seduta valida.
 import { describe, expect, it } from 'vitest';
+import { catalogo } from '../../src/catalogo/catalogo.ts';
 import { COSTANTI } from '../../src/costanti.ts';
 import { prossimaSerie, testoProssima, fraseProssima } from '../../src/dominio/prossima.ts';
-import { corrente } from '../../src/ui/allenamento/modello.ts';
-import { ORA_S1, S, aperta, banco, ms } from './aiuti.ts';
+import { azioni } from '../../src/ui/allenamento/azioni.ts';
+import { modelloGuida } from '../../src/ui/allenamento/guida.ts';
+import { corrente, rampeManuali } from '../../src/ui/allenamento/modello.ts';
+import { ORA_S1, S, aperta, banco, ms, scheda, tutteFatte } from './aiuti.ts';
 
 const OGGI_S1 = '2026-09-07';
 const plankAperto = (o: { id?: string; chiusa?: boolean; data?: string; inizio?: number | null } = {}) => aperta({
@@ -58,6 +61,56 @@ describe('prossima serie dal dominio (C-14, D-09)', () => {
     }
     expect(b.s.allenamento.testoProssima()).toBeNull();
     expect(b.s.allenamento.fraseProssima()).toBe('');
+  });
+});
+
+describe('il prossimo passo è uno solo per guida, voce, Focus Bar e timer nativo: l\'avvicinamento, dove la guida lo mostra', () => {
+  const ORA_S3 = '2026-12-28T18:00:00', LP = 'vertical-leg-press', PD = 'push-down-mono';
+  const bancoA = (esercizi: Parameters<typeof aperta>[0]['esercizi'] = {}) => banco({
+    cat: catalogo, ora: ORA_S3, giorno: 'A',
+    sessioni: [aperta({ data: '2026-12-28', giorno: 'A', scheda: 3, settimana: 6, esercizi, inizio: ms(ORA_S3), id: 'oggi' })],
+  });
+
+  it('Scheda 3, esercizio da cominciare con la rampa consigliata: testo e frase dicono il passo che la guida mostra', async () => {
+    const b = bancoA(), al = b.s.allenamento;
+    expect(modelloGuida(b.s, 'oggi')).toMatchObject({ stato: 'rampa', rampa: { k: 0, n: 3, kg: 75, rip: 6 } });
+    expect(al.testoProssima()).toBe('Rampa · passo 1/3 · 75 kg × 6');
+    expect(al.fraseProssima()).toBe('Vertical leg press. Passo di rampa: 75 per 6');
+    await azioni.rampaSpunta(b.s, LP, 0);                           // il passo dopo, come la guida
+    expect(modelloGuida(b.s, 'oggi')?.rampa).toMatchObject({ k: 1, kg: 105 });
+    expect(al.testoProssima()).toBe('Rampa · passo 2/3 · 105 kg × 4');
+    expect(al.fraseProssima()).toBe('Vertical leg press. Passo di rampa: 105 per 4');
+    expect(al.prossimaSerie()).toMatchObject({ exId: LP, idx: 0 });  // la serie di lavoro resta quella del dominio
+  });
+
+  it('a fine esercizio, se quello dopo comincia dall\'avvicinamento: lo si annuncia col nome, non la prima serie di lavoro', () => {
+    const tutti = tutteFatte(bancoA().dominio, catalogo.schedaPerId(3) ?? scheda(2), 6, 'A');
+    const b = bancoA({ ...tutti, [PD]: [] }), al = b.s.allenamento, m = modelloGuida(b.s, 'oggi');
+    expect(m).toMatchObject({ stato: 'rampa', p: { exId: PD, idx: 0 }, rampa: { k: 0, n: 2, kg: 5, rip: 8 } });
+    expect(al.testoProssima()).toBe('Rampa · passo 1/2 · 5 kg × 8');
+    expect(al.fraseProssima()).toBe('Push down monobraccio al cavo. Passo di rampa: 5 per 8');
+  });
+
+  it('rampa chiusa a mano («Salta l\'avvicinamento»), finita, o serie dopo la prima: la serie di lavoro, come sempre', async () => {
+    const b = bancoA(), al = b.s.allenamento;
+    rampeManuali(b.s.ui).set(LP, false);
+    expect(modelloGuida(b.s, 'oggi')?.stato).toBe('serie');
+    expect(al.testoProssima()).toBe(testoProssima(al.prossimaSerie()!));
+    expect(al.fraseProssima()).toBe(fraseProssima(al.prossimaSerie()));
+    expect(al.fraseProssima()).toMatch(/^Vertical leg press, serie 1, 150 chili/);
+    const fatta = bancoA(), k = modelloGuida(fatta.s, 'oggi')?.rampa?.n ?? 0;
+    for (let i = 0; i < k; i++) await azioni.rampaSpunta(fatta.s, LP, i);
+    expect(fatta.s.allenamento.fraseProssima()).toMatch(/^Vertical leg press, serie 1,/);
+    const seconda = bancoA({ [LP]: [S(150, 6)] });
+    expect(seconda.s.allenamento.testoProssima()).toMatch(/^Vertical leg press · S2\/5/);
+  });
+
+  it('Schede 1 e 2: sempre la serie, anche con la rampa aperta a mano (come la 1.0)', () => {
+    const b = banco();
+    rampeManuali(b.s.ui).set('hack-squat', true);
+    expect(modelloGuida(b.s)?.rampa).not.toBeNull();                // la guida la mostra, perché l'elenco la mostra
+    expect(b.s.allenamento.testoProssima()).toBe('Hack squat · S1/4 · 10+10 × 6');
+    expect(b.s.allenamento.fraseProssima()).toBe('Hack squat, serie 1, 10 per lato, 6 ripetizioni');
   });
 });
 
