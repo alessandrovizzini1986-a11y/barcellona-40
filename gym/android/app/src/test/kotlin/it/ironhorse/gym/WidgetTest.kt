@@ -125,7 +125,7 @@ class WidgetTest {
         )
         assertNotNull("il PendingIntent del widget", apri)
         assertTrue(shadowOf(apri).isImmutable)
-        assertTrue(shadowOf(apri).isActivityIntent)
+        assertTrue(shadowOf(apri).isActivity)
         val intent = shadowOf(apri).savedIntent
         assertEquals(ComponentName(app, MainActivity::class.java), intent.component)
         assertEquals("oggi", intent.getStringExtra(MainActivity.EXTRA_AZIONE))

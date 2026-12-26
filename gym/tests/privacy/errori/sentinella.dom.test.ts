@@ -29,6 +29,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   delete w.indexedDB;
+  delete w.IronHorseNativo;
 });
 
 describe('sentinella.js', () => {
@@ -80,6 +81,44 @@ describe('sentinella.js', () => {
     expect(x.localStorage).toMatchObject({ gym_v1: '{"v":3}', gym_noauto: '1' });
     expect(JSON.stringify(x)).not.toContain('privato');
     localStorage.clear();
+  });
+
+  it('nell\'app Android «Scarica i dati» va al guscio con file-salva (UTF-8 intero) e lo dice; niente <a download>', () => {
+    localStorage.clear();
+    localStorage.setItem('gym_v1', '{"nota":"più tardi"}');
+    const scaricati: string[] = [], inviati: { tipo: string; nome: string; mime: string; base64: string }[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { scaricati.push(this.download); });
+    w.IronHorseNativo = { invia: (json: string) => { inviati.push(JSON.parse(json) as typeof inviati[number]); return '{"ok":true,"dove":"Download"}'; } };
+    esegui();
+    vi.advanceTimersByTime(10_000);
+    const b = document.querySelector<HTMLElement>('[data-sentinella="scarica"]');
+    b?.click();
+    expect(scaricati).toEqual([]);
+    expect(inviati).toHaveLength(1);
+    expect(inviati[0]).toMatchObject({ tipo: 'file-salva', mime: 'application/json' });
+    expect(inviati[0]?.nome).toMatch(/^ironhorse-salvagente-\d{4}-\d{2}-\d{2}\.json$/);
+    const x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(inviati[0]?.base64 ?? ''), (c) => c.charCodeAt(0)))) as { formato: string; localStorage: Record<string, unknown> };
+    expect(x.formato).toBe('ironhorse-salvagente');
+    expect(x.localStorage['gym_v1']).toBe('{"nota":"più tardi"}');
+    expect(b?.textContent).toBe('Salvati in Download ✔');
+    localStorage.clear();
+  });
+
+  it('ponte che lancia, risponde no o non è JSON: nessuna eccezione, resta <a download>', () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:sentinella'), revokeObjectURL: vi.fn() }));
+    const scaricati: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { scaricati.push(this.download); });
+    const rotti = [() => { throw new Error('ponte rotto (test)'); }, () => '{"ok":false,"errore":"scrittura"}', () => 'non sono JSON'];
+    rotti.forEach((invia, k) => {
+      document.body.innerHTML = '<div id="ih-sentinella" hidden></div>';
+      w.IronHorseNativo = { invia };
+      esegui();
+      vi.advanceTimersByTime(10_000);
+      const b = document.querySelector<HTMLElement>('[data-sentinella="scarica"]');
+      expect(() => b?.click()).not.toThrow();
+      expect(scaricati).toHaveLength(k + 1);
+      expect(b?.textContent).toBe('Scarica i dati');
+    });
   });
 
   it('browser senza IndexedDB o senza color-mix(): browser.vecchio SUBITO, senza bottoni', () => {

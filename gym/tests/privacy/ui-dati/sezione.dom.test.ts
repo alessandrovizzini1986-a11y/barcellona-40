@@ -8,12 +8,12 @@ import { azioneProtetta, proteggiVista } from '../../../src/errori/confine.ts';
 import { azzeraDiagnostica } from '../../../src/errori/diagnostica.ts';
 import { creaStatoUi } from '../../../src/ui/stato-ui.ts';
 import { creaSezioneDati } from '../../../src/ui/dati/sezione.ts';
-import type { Archivio, BustaCifrataV1, Contesto, DepositoSegreti, Servizi, Stato } from '../../../src/types.ts';
+import type { Archivio, BustaCifrataV1, Contesto, DepositoSegreti, EsitoFile, Servizi, Stato } from '../../../src/types.ts';
 import { stato } from '../../fabbrica/sintetico.ts';
 import { ADESSO, ambiente, apri } from '../../persistenza/fabbrica.ts';
 import { CHIAVE, archivioV4, busta, fetchFinto, json, statoMisto } from '../condivisione/aiuti.ts';
 
-type Esito = 'condiviso' | 'scaricato' | 'annullato';
+type Esito = EsitoFile;
 
 interface Banco {
   s: Servizi; host: HTMLElement; archivio: Archivio; segreti: DepositoSegreti;
@@ -370,6 +370,20 @@ describe('azzeramenti (INV-207, INV-209, C-43, C-07)', () => {
     await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Backup non riuscito: non ho cancellato nulla.', 'warn'); });
     expect(sost).not.toHaveBeenCalled();
   });
+
+  it('app Android: il solo foglio di condivisione aperto non è un backup fatto, l\'azzeramento non avviene; col file nei Download sì', async () => {
+    const b = await banco({ stato: statoMisto(), esito: 'proposto' });
+    const sost = vi.spyOn(b.archivio, 'sostituisci');
+    b.disegna();
+    tocca('#btnWipeSess');
+    await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Backup non riuscito: non ho cancellato nulla.', 'warn'); });
+    expect(sost).not.toHaveBeenCalled();
+    expect(b.archivio.meta.ultimoExportIl).toBeNull();
+    b.salvaFile.mockResolvedValueOnce('salvato');
+    tocca('#btnWipeSess');
+    await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Storico azzerato · backup scaricato', 'good'); });
+    expect(sost).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('backup, import, ripristino, link', () => {
@@ -383,6 +397,22 @@ describe('backup, import, ripristino, link', () => {
     expect(b.salvaFile.mock.calls[0]?.[0]).toBe('ironhorse-backup-2026-11-25.json');
     await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Backup scaricato ✔', 'good'); });
     await vi.waitFor(() => { expect(b.archivio.meta.ultimoExportIl).toBe(ADESSO); });
+  });
+
+  it('app Android: «salvato» → «Salvato in Download ✔» e la data dell\'ultimo export; «proposto» → «Scegli dove mandarlo», senza data', async () => {
+    const b = await banco({ stato: statoMisto(), esito: 'proposto' });
+    b.disegna();
+    tocca('#btnExport');
+    tocca('#sheetHost [data-a="backup-chiaro"]');
+    await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Scegli dove mandarlo'); });
+    expect(b.toast.mock.calls.flat().join(' ')).not.toContain('✔');
+    expect(b.archivio.meta.ultimoExportIl).toBeNull();
+    b.salvaFile.mockResolvedValueOnce('salvato');
+    tocca('#btnExport');
+    tocca('#sheetHost [data-a="backup-chiaro"]');
+    await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Salvato in Download ✔', 'good'); });
+    await vi.waitFor(() => { expect(b.archivio.meta.ultimoExportIl).toBe(ADESSO); });
+    expect(b.toast.mock.calls.flat()).not.toContain('Backup scaricato ✔');
   });
 
   it('import di un file: piano, conferma, sostituisci; il campo file si azzera; un commit rifiutato → salva.fallito', async () => {

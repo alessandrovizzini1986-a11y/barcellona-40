@@ -20,12 +20,20 @@ object Indirizzi {
     }
 
     /**
+     * true se l'indirizzo è un pacchetto Android (finisce in .apk, prima di «?» e «#»): è l'aggiornamento
+     * dell'app, che sta sul sito accanto alle pagine. La WebView non saprebbe che farne; il browser lo scarica.
+     */
+    fun pacchetto(url: String): Boolean =
+        url.substringBefore('#').substringBefore('?').endsWith(".apk", ignoreCase = true)
+
+    /**
+     * Nella WebView resta ciò che sta dentro l'app, tranne i pacchetti .apk, che vanno sempre fuori.
      * Fuori dall'app passano solo https, mailto e tel; in debug anche http verso localhost (il server di prova).
      * Tutto il resto (intent:, file:, javascript:, http…) non si apre.
      */
     fun destino(url: String?, base: String, debug: Boolean): Destino {
         if (url.isNullOrBlank()) return Destino.VIETATO
-        if (dentro(url, base)) return Destino.APP
+        if (dentro(url, base) && !pacchetto(url)) return Destino.APP
         return when (url.substringBefore(':', "").lowercase()) {
             "https", "mailto", "tel" -> Destino.FUORI
             "http" -> if (debug && LOCALHOST.matches(url)) Destino.FUORI else Destino.VIETATO

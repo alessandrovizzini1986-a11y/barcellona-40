@@ -201,6 +201,9 @@ export const TESTI: Readonly<Record<string, string>> = {
   'azione.occupato': 'Un attimo: sto finendo di salvare.',
   'salva.fallito': 'Non sono riuscito a salvare: nulla è cambiato. Riprova o esporta un backup.',
   'condividi.android': 'Su Android il file finisce in Download: allegalo a mano su WhatsApp.',
+  // app Android: il file è nei Download e si apre il foglio di condivisione; oppure solo il foglio, e allora non si promette nulla
+  'file.salvato': 'Salvato in Download ✔',
+  'file.scegli': 'Scegli dove mandarlo',
   'azzera.copia': 'Prima scarico un backup; una copia resta comunque in Copie di sicurezza.',
   'browser.vecchio': 'Questo browser è troppo vecchio per IronHorse 2: serve iOS 16.4 o Chrome 111.',
 };

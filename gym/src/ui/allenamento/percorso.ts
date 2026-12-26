@@ -5,7 +5,9 @@
    - Le serie fatte si accendono, il cavallo sta sulla prossima; gli esercizi saltati restano spenti.
    - L'arrivo è stimato sul ritmo vero: durata reale / durata del piano nelle ultime 3 sedute dello stesso giorno e
      scheda (altrimenti le ultime 6), corretta strada facendo col ritmo di oggi. Provata sulle sedute vere: errore medio
-     8 minuti contro i 18 della stima fissa di stimaMinuti. */
+     8 minuti contro i 18 della stima fissa di stimaMinuti. La durata reale è quella del lavoro, dalla prima serie
+     fatta (l'ancora della seduta): ciò che sta fra «Inizia» e la prima serie, cioè riscaldamento e avvicinamento,
+     non entra nel ritmo; i minuti di riscaldamento ancora da fare li aggiunge chi mostra l'arrivo (guida.ts). */
 import type { Dominio, EpochMs, EsercizioPiatto, Serie, Sessione } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { saltato } from '../../dominio/giorno.ts';
@@ -45,11 +47,15 @@ const mediana = (v: readonly number[]): number => {
   return o.length % 2 ? o[m] ?? 1 : ((o[m - 1] ?? 1) + (o[m] ?? 1)) / 2;
 };
 
+/** Da quando conta il lavoro di una seduta iniziata: dalla prima serie fatta, se la seduta la ricorda (le sedute della
+ *  1.0 no: per loro vale l'inizio). */
+const inizioLavoro = (s: Pick<Sessione, 'ancora'>, inizio: EpochMs): EpochMs => Math.max(inizio, s.ancora ?? 0);
+
 /** Durata reale / durata del piano delle sedute passate; 1 senza sedute utili (durata fra 15 minuti e 3 ore). */
 export function ritmo(d: Dominio, giorno: string, scheda: number): number {
   const dati = d.sessioni().flatMap((s) => {
     if (!s.chiusa || !s.inizio || !s.fine) return [];
-    const vero = (s.fine - s.inizio) / 1000;
+    const vero = (s.fine - inizioLavoro(s, s.inizio)) / 1000;
     const piano = Object.entries(s.esercizi).reduce((t, [id, arr]) => {
       const e = d.cat.defById(id);
       return e ? t + pesoS(e.rec) * arr.filter((x) => x.fatta).length : t;
@@ -145,7 +151,7 @@ export function modelloPercorso(d: Dominio, m: ModelloAllenamento, scheda: numbe
   // il ritmo di oggi conta sempre di più: con 8 serie fatte vale quanto lo storico
   let r = base;
   if (ses?.inizio && fatti >= 3 && pianoFatto > 0) {
-    const oggi = Math.min(3, Math.max(0.5, (adesso - ses.inizio) / 1000 / pianoFatto));
+    const oggi = Math.min(3, Math.max(0.5, (adesso - inizioLavoro(ses, ses.inizio)) / 1000 / pianoFatto));
     r = (base * 8 + oggi * fatti) / (8 + fatti);
   }
   return {

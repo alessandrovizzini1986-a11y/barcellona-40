@@ -4,7 +4,8 @@
    percorso in alto e l'ora d'arrivo sono quelli di percorso.ts. Chi preferisce l'elenco lo ritrova con «Elenco».
    Passa di qui anche ciò che prima si faceva solo dall'elenco, sempre con le sue azioni: il riscaldamento
    prima della prima serie (un passo alla volta, mai obbligatorio), l'avvicinamento dove la rampa è consigliata, «Quante
-   ne avevi ancora?» nel recupero di fine esercizio, la nota della seduta e lo stretching alla fine.
+   ne avevi ancora?» dopo l'ultima serie di ogni esercizio per cui la chiede l'elenco, la nota della seduta e lo
+   stretching alla fine.
    L'unico colore è l'alone (--aura): ambra = lavora, ciano = recupera, verde = fatto. */
 import type { BloccoDef, EpochMs, ProssimaSerie, Rir, Servizi } from '../../types.ts';
 import { CHIAVI_LS } from '../../costanti.ts';
@@ -33,12 +34,13 @@ export interface ModelloGuida {
   readonly blocco: { readonly def: BloccoDef; readonly corre: boolean; readonly min: number } | null;
   readonly prima: string; readonly poi: string;
   readonly serie: number; readonly minuti: number; readonly saltate: number;
-  /** Il passo del riscaldamento sullo schermo: il primo da fare, o quello del suo timer in corso. */
-  readonly warm: { readonly i: number; readonly n: number; readonly nome: string; readonly min: number; readonly d: string } | null;
+  /** Il passo del riscaldamento sullo schermo: il primo da fare, o quello del suo timer in corso (`ok`: già segnato). */
+  readonly warm: { readonly i: number; readonly n: number; readonly nome: string; readonly min: number; readonly d: string; readonly ok: boolean } | null;
   /** Il passo di avvicinamento alla prima serie, dove la rampa è consigliata (o aperta a mano nell'elenco) e non finita. */
   readonly rampa: { readonly k: number; readonly n: number; readonly kg: number; readonly rip: number } | null;
-  /** «Quante ne avevi ancora?» per l'esercizio a carico appena finito, finché dura il suo recupero. */
-  readonly rir: { readonly exId: string; readonly v: Rir | null } | null;
+  /** «Quante ne avevi ancora?» per gli esercizi appena finiti (due con un superset), nella prima schermata che segue la
+   *  loro ultima serie: il recupero, l'esercizio dopo se un recupero non c'è, la fine. Vuoto = niente da chiedere. */
+  readonly rir: readonly { readonly exId: string; readonly nome: string; readonly v: Rir | null }[];
   readonly stretch: ModelloStretch | null;
   readonly nota: string;
 }
@@ -73,8 +75,18 @@ export function modelloGuida(s: Servizi, warmSaltato: string | null = null): Mod
   const k = r?.aperta ? r.passi.findIndex((x) => !x.fatta) : -1, passo = r?.passi[k];
   const rampa = r && passo ? { k, n: r.passi.length, kg: passo.kg, rip: passo.rip } : null;
 
-  // il recupero di fine esercizio porta il nome dell'esercizio (esitoSpunta): è il momento della domanda
-  const finito = vivo && !tenuta && (vivo.tipo ?? 'recupero') === 'recupero' ? ma.card.find((x) => x.rir && x.ex.nome === vivo.label) : undefined;
+  // «Quante ne avevi ancora?» (INV-110) per ogni esercizio per cui la chiede l'elenco (card.rir). Nel recupero di fine
+  // esercizio è quello che dà il nome al timer (esitoSpunta). Dove il timer non lo nomina o non parte (ultimo giro di un
+  // superset, cronometro EMOM/AMRAP, esercizio senza recupero, ultimo del giorno) è quello dell'ultima serie fatta prima
+  // del punto in cui si è, col compagno di superset: nella schermata che segue, finché l'esercizio dopo non è cominciato.
+  const dietro = percorso?.passi.filter((x, j) => x.fatta && (percorso.qui < 0 || j < percorso.qui)).at(-1);
+  const exDietro = g.esercizi.find((e) => e.id === dietro?.exId);
+  const coppia = ma.card.filter((x) => x.rir && exDietro && (x.ex.id === exDietro.id || (exDietro.ss !== '' && x.ex.ss === exDietro.ss)));
+  const nominato = ma.card.filter((x) => x.rir && x.ex.nome === vivo?.label);
+  const fineEsercizio = vivo !== null && !tenuta && (vivo.tipo ?? 'recupero') === 'recupero' && vivo.cavallo === true;
+  const senzaRecupero = exDietro !== undefined && (exDietro.rec <= 0 || s.cat.defById(exDietro.id)?.blocco !== undefined);
+  const daIniziare = p !== null && p.idx === 0 && !ses?.rampa?.[p.exId]?.some((x) => x.fatta);
+  const finiti = fineEsercizio ? (nominato.length ? nominato : coppia) : vivo ? [] : !p || (daIniziare && senzaRecupero) ? coppia : [];
   return {
     stato: tenuta ? 'tenuta' : vw ? 'riscaldamento' : vivo ? (vivo.tipo === 'stretching' ? 'stretching' : 'recupero') : rampa ? 'rampa' : p ? 'serie' : 'fine',
     p, percorso, arrivo: percorso ? percorso.arrivo + restoWarm : null, timer: vivo ? { fine: vivo.fine, tot: vivo.tot } : null,
@@ -85,8 +97,8 @@ export function modelloGuida(s: Servizi, warmSaltato: string | null = null): Mod
       : rampa ? caricoTxt(rampa.kg, p) + ' kg × ' + String(rampa.rip) + ', avvicinamento ' + String(rampa.k + 1) + ' di ' + String(rampa.n) : testoBreve(p),
     serie: st.serie, minuti: ses?.inizio ? Math.max(1, Math.round((adesso - ses.inizio) / 60000)) : 0,
     saltate: percorso?.passi.filter((x) => x.saltata).length ?? 0,
-    warm: w && vw ? { i: iw, n: w.voci.length, nome: vw.n, min: vw.min, d: vw.d } : null,
-    rampa, rir: finito?.rir ? { exId: finito.ex.id, v: finito.rir.v } : null,
+    warm: w && vw ? { i: iw, n: w.voci.length, nome: vw.n, min: vw.min, d: vw.d, ok: vw.ok } : null,
+    rampa, rir: finiti.map((x) => ({ exId: x.ex.id, nome: x.ex.nome, v: x.rir?.v ?? null })),
     stretch: ma.stretch, nota: ma.note,
   };
 }
@@ -144,8 +156,9 @@ function schermoRampa(m: ModelloGuida, p: ProssimaSerie, r: NonNullable<ModelloG
   return testa(m) + '<div class="gd-centro"><p class="gd-eyebrow">Avvicinamento · ' + String(r.k + 1) + ' di ' + String(r.n) + '</p>' +
     '<p class="gd-nome">' + esc(p.nome) + '</p><p class="gd-quale">prima di ' + esc(testoBreve(p)) + '</p>' +
     '<p class="gd-grande tnum">' + esc(caricoTxt(r.kg, p)) + '<small>kg</small></p><p class="gd-per tnum">× ' + String(r.rip) + ' <span>ripetizioni</span></p>' +
-    '<p class="gd-prima">non conta nel volume né nei record</p></div>' +
-    '<div class="gd-piede"><button type="button" class="gd-lieve" data-a="gd-rampa-salta">Salta l\'avvicinamento</button>' +
+    '<p class="gd-prima">non conta nel volume né nei record</p>' + domandaRir(m.rir, true) + '</div>' +
+    '<div class="gd-piede"><div class="gd-lievi"><button type="button" class="gd-lieve" data-a="gd-rampa-salta">Salta l\'avvicinamento</button>' +
+    '<button type="button" class="gd-lieve" data-a="gd-salta">Salta questo esercizio</button></div>' +
     '<button type="button" class="gd-via" data-a="gd-rampa">Fatta</button></div>';
 }
 
@@ -168,15 +181,21 @@ function schermoSerie(m: ModelloGuida, p: ProssimaSerie): string {
   else if (tempo) azione = '<button type="button" class="gd-via" data-a="gd-tieni">Avvia ' + esc(rip) + '″</button>';
   else azione = '<button type="button" class="gd-via" data-a="gd-fatta">Fatta</button>';
   return testa(m) + '<div class="gd-centro"><p class="gd-nome">' + esc(p.nome) + '</p><p class="gd-quale">' + esc(quale) + '</p>' + numeri +
-    (m.prima ? '<p class="gd-prima">l\'ultima volta: ' + esc(m.prima) + '</p>' : '') + '</div>' +
+    (m.prima ? '<p class="gd-prima">l\'ultima volta: ' + esc(m.prima) + '</p>' : '') + domandaRir(m.rir, true) + '</div>' +
     '<div class="gd-piede"><button type="button" class="gd-lieve" data-a="gd-salta">Salta questo esercizio</button>' + azione + '</div>';
 }
 
-/** INV-110 nella guida: le stesse quattro risposte dell'elenco, sotto l'anello; chi non risponde va avanti lo stesso. */
-function domandaRir(v: Rir | null): string {
-  return '<div class="gd-rir" role="group" aria-label="Quante ne avevi ancora?"><p>Quante ne avevi ancora?<span>nell\'ultima serie · 0 = cedimento</span></p><div>' +
-    ([0, 1, 2, 3] as const).map((x) => '<button type="button" class="tnum" data-a="gd-rir" data-v="' + String(x) + '" aria-pressed="' + String(v === x) + '">' +
-      (x === 3 ? '3+' : String(x)) + '</button>').join('') + '</div></div>';
+/** INV-110 nella guida: le stesse quattro risposte dell'elenco per ogni esercizio appena finito; chi non risponde va
+ *  avanti lo stesso. Con due esercizi (superset) ogni riga porta il suo nome. `diChi`: la schermata è già quella
+ *  dell'esercizio dopo, quindi la domanda dice di quale parla. */
+function domandaRir(rir: ModelloGuida['rir'], diChi: boolean): string {
+  const [uno] = rir, piu = rir.length > 1;
+  if (!uno) return '';
+  return '<div class="gd-rir' + (piu ? ' gd-piu' : '') + '" role="group" aria-label="Quante ne avevi ancora?"><p>Quante ne avevi ancora?<span>' +
+    (diChi && !piu ? esc(uno.nome) : 'nell\'ultima serie') + ' · 0 = cedimento</span></p>' +
+    rir.map((r) => '<div' + (piu ? ' role="group" aria-label="' + esc(r.nome) + '"><b>' + esc(r.nome) + '</b>' : '>') +
+      ([0, 1, 2, 3] as const).map((x) => '<button type="button" class="tnum" data-ex="' + esc(r.exId) + '" data-a="gd-rir" data-v="' + String(x) +
+        '" aria-pressed="' + String(r.v === x) + '">' + (x === 3 ? '3+' : String(x)) + '</button>').join('') + '</div>').join('') + '</div>';
 }
 
 /** L'anello col conto alla rovescia: recupero (ciano), tenuta, e i timer di riscaldamento e stretching. */
@@ -185,28 +204,29 @@ function schermoAttesa(m: ModelloGuida, adesso: EpochMs): string {
   if (!t) return '';
   const resta = t.fine - adesso;
   const sotto = warm ? esc(warm.nome) : tenuta ? esc(m.p?.nome ?? '') : m.poi ? 'Poi <b>' + esc(m.poi) + '</b>' : m.p ? '' : 'Poi hai <b>finito</b>';
-  return testa(m) + '<div class="gd-centro"><div class="gd-cerchio"><svg class="gd-anello" viewBox="0 0 300 300" aria-hidden="true"><circle class="b" cx="150" cy="150" r="' + String(RAGGIO) + '"/>' +
+  return testa(m) + '<div class="gd-centro' + (m.rir.length > 1 ? ' gd-stretto' : '') + '"><div class="gd-cerchio"><svg class="gd-anello" viewBox="0 0 300 300" aria-hidden="true"><circle class="b" cx="150" cy="150" r="' + String(RAGGIO) + '"/>' +
     '<circle class="f" data-z="gd-arco" cx="150" cy="150" r="' + String(RAGGIO) + '" stroke-dasharray="' + GIRO.toFixed(1) + '" stroke-dashoffset="' +
     (GIRO * (1 - Math.max(0, resta) / (t.tot * 1000))).toFixed(1) + '"/></svg>' +
     '<p class="gd-eyebrow">' + (tenuta ? 'Tieni' : warm ? esc(titoloWarm(warm)) : recupero ? 'Recupera' : 'Stretching') + '</p>' +
     '<p class="gd-grande gd-conto tnum" data-z="gd-conto">' + mmss(resta) + '</p>' + (sotto ? '<p class="gd-poi">' + sotto + '</p>' : '') + '</div>' +
-    (m.rir ? domandaRir(m.rir.v) : '') + '</div>' +
+    domandaRir(m.rir, false) + '</div>' +
     '<div class="gd-piede">' + (recupero ? '<div class="gd-tempi"><button type="button" data-a="gd-meno">− 15″</button><button type="button" data-a="gd-piu">+ 15″</button></div>' : '') +
     '<button type="button" class="gd-via' + (tenuta ? '' : ' gd-quieta') + '" data-a="' + (tenuta ? 'gd-tieni' : 'gd-pronto') + '">' +
     (tenuta ? 'Ferma' : recupero ? 'Sono pronto' : 'Fatto') + '</button></div>';
 }
 
-/** La fine: il riepilogo, poi ciò che resta facoltativo (stretching e nota) e «Chiudi e salva». */
+/** La fine: il riepilogo, poi ciò che resta facoltativo («Quante ne avevi ancora?» per l'ultimo esercizio, stretching e
+ *  nota) e «Chiudi e salva». */
 function schermoFine(m: ModelloGuida): string {
   const st = m.stretch;
   const stretching = !st ? '' : st.ok ? '<button type="button" class="gd-lieve gd-ok" data-a="gd-stretch" aria-pressed="true">✓ Stretching fatto</button>'
     : '<div class="gd-dopo"><p><b>Stretching</b> · ' + String(st.min) + '′<span>' + esc(st.d) + '</span></p><div class="gd-tempi">' +
       '<button type="button" data-a="gd-stretch-via">Avvia ' + String(st.min) + '′</button><button type="button" data-a="gd-stretch">Fatto</button></div></div>';
-  return testa(m) + '<div class="gd-centro"><span class="gd-cavallo" aria-hidden="true">' + CAVALLO_SVG + '</span>' +
+  return testa(m) + '<div class="gd-centro' + (m.rir.length ? ' gd-stretto' : '') + '"><span class="gd-cavallo" aria-hidden="true">' + CAVALLO_SVG + '</span>' +
     '<p class="gd-eyebrow">' + (m.saltate ? String(m.saltate) + (m.saltate === 1 ? ' serie saltata' : ' serie saltate') : 'Tutte le serie fatte') + '</p>' +
     '<p class="gd-titolo">Seduta <b>completa</b>.</p>' +
     '<div class="gd-cifre"><div><b class="tnum">' + String(m.serie) + '</b><span>serie</span></div><div><b class="tnum">' + String(m.minuti) + '′</b><span>durata</span></div></div></div>' +
-    '<div class="gd-piede">' + stretching +
+    '<div class="gd-piede">' + domandaRir(m.rir, false) + stretching +
     '<button type="button" class="gd-notina" data-a="gd-nota">' + (m.nota ? '<small>Nota</small><span>' + esc(m.nota) + '</span>' : 'Aggiungi una nota') + '</button>' +
     '<button type="button" class="gd-via" data-a="gd-chiudi">Chiudi e salva</button></div>';
 }
@@ -229,7 +249,11 @@ export function preferisceElenco(storage: Storage | null): boolean {
   return tenta('guida.pref', () => storage?.getItem(CHIAVI_LS.elenco) === '1') === true;
 }
 
-export interface Guida { apri(): void; chiudi(): void; aperta(): boolean; aggiorna(): void }
+export interface Guida {
+  apri(): void; chiudi(): void; aperta(): boolean; aggiorna(): void;
+  /** L'ora d'arrivo che la guida mostra aprendola adesso: la stessa per «Oggi» e per il percorso dell'elenco. */
+  arrivo(): EpochMs | null;
+}
 
 export function creaGuida(s: Servizi, d: { doc: Document; win: Window; blocco: (exId: string) => void }): Guida {
   const { doc, win } = d;
@@ -289,7 +313,13 @@ export function creaGuida(s: Servizi, d: { doc: Document; win: Window; blocco: (
       case 'gd-tieni': if (p) s.esegui('guida-tieni', () => azioni.plank(s, p.exId)); break;
       case 'gd-meno': s.motore.aggiungi(-15); break;
       case 'gd-piu': s.motore.aggiungi(15); break;
-      case 'gd-pronto': s.motore.ferma(); s.aptica.vibra('tap', 'tocco'); break;
+      case 'gd-pronto':
+        s.motore.ferma();
+        // un timer di riscaldamento o di stretching avviato dall'elenco non ha segnato nulla: «Fatto» lo segna qui
+        if (m?.timer && w && !w.ok) s.esegui('guida-warm', () => azioni.warm(s, w.i));
+        else if (m?.stato === 'stretching' && m.stretch && !m.stretch.ok) s.esegui('guida-stretch', () => azioni.stretch(s));
+        else s.aptica.vibra('tap', 'tocco');
+        break;
       // il passo si segna alla partenza del suo timer: a tempo scaduto (anche a telefono in tasca) si è già al passo dopo
       case 'gd-warm-via': if (w && !m?.timer) s.esegui('guida-warm', () => { const fatto = azioni.warm(s, w.i); void azioni.warmGo(s, w.i); return fatto; }); break;
       case 'gd-warm': if (w && !m?.timer) s.esegui('guida-warm', () => azioni.warm(s, w.i)); break;
@@ -298,7 +328,7 @@ export function creaGuida(s: Servizi, d: { doc: Document; win: Window; blocco: (
       // come chiudere la rampa nell'elenco: la stessa scelta, che lì si vede
       case 'gd-rampa-salta': if (p) { rampeManuali(s.ui).set(p.exId, false); s.aptica.vibra('tap', 'tocco'); s.router.invalida('ui'); } break;
       case 'gd-rir': {
-        const v = Number(el.dataset['v']), exId = m?.rir?.exId;
+        const v = Number(el.dataset['v']), exId = m?.rir.find((x) => x.exId === el.dataset['ex'])?.exId;
         if (exId && (v === 0 || v === 1 || v === 2 || v === 3)) s.esegui('guida-rir', () => azioni.rir(s, exId, v));
         break;
       }
@@ -337,6 +367,7 @@ export function creaGuida(s: Servizi, d: { doc: Document; win: Window; blocco: (
     },
     aperta: () => host !== null,
     aggiorna: disegna,
+    arrivo: () => modelloGuida(s, warmSaltato)?.arrivo ?? null,
   };
   return api;
 }

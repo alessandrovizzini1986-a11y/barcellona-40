@@ -98,13 +98,15 @@ export async function raccogliSalvagente(motivo: string, idb: IDBFactory | null,
 const due = (n: number): string => String(n).padStart(2, '0');
 
 /** <a download> diretto, in chiaro (in emergenza conta recuperare), revoca dell'URL dopo 60 s. Nell'app Android, dove
- *  <a download> non funziona, il file passa dal ponte: foglio di condivisione, altrimenti cartella Download. */
-export function scaricaSalvagente(s: Salvagente, doc: Document = document): void {
+ *  <a download> non funziona, il file passa dal ponte come ogni altro (cartella Download, poi foglio di condivisione) e
+ *  la funzione dice com'è andata, per chi ha un messaggio da dare; null = è partito il download del browser. */
+export function scaricaSalvagente(s: Salvagente, doc: Document = document): 'salvato' | 'proposto' | null {
   const d = new Date();
   const nome = 'ironhorse-salvagente-' + String(d.getFullYear()) + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()) + '.json';
   const testo = JSON.stringify(s, null, 1);
   const ponte = creaPonte(doc.defaultView ?? globalThis);
-  if (tenta('salvagente.nativo', () => consegnaFile(ponte, nome, 'application/json', new TextEncoder().encode(testo)), 'avviso')) return;
+  const nativo = tenta('salvagente.nativo', () => consegnaFile(ponte, nome, 'application/json', new TextEncoder().encode(testo)), 'avviso') ?? null;
+  if (nativo) return nativo;
   const url = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
   const a = doc.createElement('a');
   a.href = url;
@@ -114,4 +116,5 @@ export function scaricaSalvagente(s: Salvagente, doc: Document = document): void
   a.click();
   a.remove();
   setTimeout(() => { URL.revokeObjectURL(url); }, COSTANTI.revocaUrlMs);
+  return null;
 }

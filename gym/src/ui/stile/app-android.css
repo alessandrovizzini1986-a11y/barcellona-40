@@ -2,8 +2,8 @@
    - .f3: un foglio che dice una cosa sola, nella lingua della guida (titolo Sora leggero, un bottone chiaro, il resto
      sussurrato). Lo usano il primo avvio (ui/dati/fogli.ts) e il permesso delle notifiche (app/notifiche-nativo.ts).
      L'unico colore è l'alone --aura in cima al foglio: ambra di suo, ciano quando parla del recupero (.f3-recupero).
-   - #avviso-app (app/versione-app.ts): una riga sopra la barra delle schede, nel posto della Focus Bar; se la Focus Bar
-     c'è (seduta in corso, recupero) l'avviso le lascia il posto. */
+   - #avviso-app (app/versione-app.ts): una riga sopra la barra delle schede, nel posto e con le misure della Focus Bar;
+     se la Focus Bar c'è (seduta in corso, recupero) l'avviso le lascia il posto. */
 .f3{--aura:var(--ambra)}
 .f3.f3-recupero{--aura:var(--ciano)}
 .f3 .pan{position:relative;overflow-x:hidden;padding-left:24px;padding-right:24px}
@@ -26,7 +26,8 @@
 .f3-strada::after{content:'';position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-5px;border-top:2px solid var(--testo-2);
   border-right:2px solid var(--testo-2);transform:rotate(45deg)}
 
-#avviso-app{position:fixed;left:var(--sp);right:var(--sp);z-index:var(--z-fb);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+#avviso-app{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:var(--z-fb);
+  bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 22px);max-width:520px;margin:0 auto;
   display:flex;align-items:center;gap:6px;padding:8px 6px 8px 18px;border-radius:30px;background:var(--e3);border:1px solid var(--linea-2);
   box-shadow:var(--ombra-l3);animation:aa-sale var(--dur-foglio) var(--ease)}
 @keyframes aa-sale{from{transform:translateY(16px);opacity:0}}

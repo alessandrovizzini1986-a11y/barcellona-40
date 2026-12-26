@@ -8,9 +8,11 @@
      (C-03). Gli interruttori del personal trainer passano da `change` (decisione 2 di P14).
    - Presentazione «Tactical Dark Forge» (SPEC §4.1, §4.4): arco e percentuale dell'hero animati, medaglia NEW PR che
      non rifà l'ingresso a ogni cifra. Solo aspetto: nessuna scrittura, testi e attributi letti dai test invariati. */
-import type { MotivoRidisegno, Rir, Servizi, Vista } from '../../types.ts';
+import type { EpochMs, MotivoRidisegno, Rir, Servizi, Vista } from '../../types.ts';
+import { COSTANTI } from '../../costanti.ts';
 import { secondiRT, testoMSS } from '../../dominio/rt.ts';
 import { $, $$, delega, esc, riduciMovimento } from '../dom.ts';
+import { fmtOra } from '../formato.ts';
 import { tenta } from '../../errori/diagnostica.ts';
 import { apriComeSiFa } from '../componenti/come-si-fa.ts';
 import { scorriSottoTestata } from '../scorri.ts';
@@ -24,7 +26,6 @@ import { heroHtml } from './hero.ts';
 import { corrente, costruisciModelloAllenamento, firmaStruttura, rampeManuali, type ModelloAllenamento, type ModelloChip } from './modello.ts';
 import { pannelloSchermo, pannelloVoce } from './pannello-voce.ts';
 import { modelloOggi, oggiHtml } from './oggi.ts';
-import { modelloPercorso } from './percorso.ts';
 import { creaPercorso } from './percorso-vista.ts';
 import { prossimoHtml } from './prossimo.ts';
 import { riscaldamentoHtml, stretchingHtml } from './riscaldamento.ts';
@@ -167,16 +168,23 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista & { r
   const blocco: ControlloBlocco | null = s.modo === 'proprietario' && win
     ? creaControlloBlocco(s, { win, doc, host: doc.getElementById('sheetHost') ?? doc.body, storage: tenta('blocco', () => win.localStorage) ?? null })
     : null;
-  const percorso = creaPercorso(s, host);
   /** «Una serie alla volta» (IronHorse 3): solo per il proprietario. */
   const guida: Guida | null = s.modo === 'proprietario' && win
     ? creaGuida(s, { doc, win, blocco: (exId) => { blocco?.avvia(exId); } }) : null;
   const conGuida = (): boolean => guida !== null && !preferisceElenco(tenta('guida', () => win?.localStorage) ?? null);
+  /** Per chi usa la guida l'ora d'arrivo è una sola, la sua: «Oggi» e il percorso scrivono quella che si legge aprendola. */
+  const arrivo = (): EpochMs | null => (conGuida() ? guida?.arrivo() ?? null : null);
+  const percorso = creaPercorso(s, host, arrivo);
   let firma = '';
   let scorriAlPrimo = false;
   let tick: number | null = null;
 
-  const pannelli = (): string => pannelloVoce(s.voce.disponibile(), s.voce.livello()) + pannelloSchermo(s.schermo.modalita(), s.timerNativo === true);
+  const pannelli = (): string => {
+    const livello = s.voce.livello();
+    // app Android: a telefono bloccato avvisa il guscio, con la notifica se il permesso c'è, altrimenti solo a voce
+    const nativo = !s.timerNativo ? null : s.notifiche?.attive() !== false ? 'notifica' : livello === 'off' ? 'niente' : 'voce';
+    return pannelloVoce(s.voce.disponibile(), livello, s.voce.senzaItaliano?.() === true) + pannelloSchermo(s.schermo.modalita(), nativo);
+  };
 
   /* Anello dell'hero (SPEC Forge §4.1). L'hero si riscrive con innerHTML a ogni tasto, quindi una transizione CSS non
      partirebbe mai: l'arco lo anima la WAAPI (stroke-dashoffset, eccezione dichiarata di §5) e la percentuale la conta
@@ -295,8 +303,8 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista & { r
     if (riga) riga.innerHTML = guida && m.sessione?.inizio && m.attivo !== null
       ? '<button type="button" class="btn pri gd-riprendi" data-a="guida">▶ Continua, una serie alla volta</button>' : '';
     // «Oggi» (IronHorse 3): per chi usa la guida, al posto della card «Prossimo allenamento»
-    const oggi = $('#oggi', host), ctx = s.contesto();
-    const mo = conGuida() ? modelloOggi(s.dominio, ctx, m, modelloPercorso(s.dominio, m, ctx.scheda.id, s.adesso())?.arrivo ?? null) : null;
+    const oggi = $('#oggi', host);
+    const mo = conGuida() ? modelloOggi(s.dominio, s.contesto(), m, arrivo()) : null;
     if (oggi) oggi.innerHTML = oggiHtml(mo);
     host.classList.toggle('con-oggi', mo !== null);
     percorso.disegna(m);
@@ -449,6 +457,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista & { r
         if (v === 'seduta' || v === 'timer' || v === 'mai') s.esegui('schermo', () => { azioni.modalitaSchermo(s, v); });
         break;
       }
+      case 'notifiche': s.notifiche?.chiedi(); break;
       case 'chiudi-seduta': s.esegui('chiudi-seduta', () => azioni.chiudiSeduta(s)); break;
       case 'annulla-seduta': s.esegui('annulla-seduta', () => azioni.annullaSeduta(s)); break;
       case 'fx-prec': focusVai(s, -1); break;
@@ -470,6 +479,12 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista & { r
       s.esegui('ptex', () => azioni.ptEx(s, exId));
     }
   }
+
+  // l'ora di «Oggi» si sposta anche a schermo fermo, come quella del percorso: chi tocca «Inizia» la ritrova nella guida
+  win?.setInterval(() => {
+    const b = $('[data-z="oggi-ora"]', host), a = doc.visibilityState === 'visible' && b ? arrivo() : null;
+    if (b && a !== null && b.textContent !== fmtOra(a)) b.textContent = fmtOra(a);
+  }, COSTANTI.contestoMs);
 
   delega(host, 'click', clic);
   delega(host, 'change', cambio);

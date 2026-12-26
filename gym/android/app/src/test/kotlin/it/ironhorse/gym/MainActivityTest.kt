@@ -69,13 +69,56 @@ class MainActivityTest {
     }
 
     @Test
-    fun `primo piano segue onResume e onPause`() {
-        val controllo = Robolectric.buildActivity(MainActivity::class.java).setup()
+    fun `primo piano e pausa della WebView cambiano insieme`() {
+        // creata e non ancora davanti: la pagina nasce in pausa (nascosta), e a fine timer avviserebbe il guscio
+        val controllo = Robolectric.buildActivity(MainActivity::class.java).create()
+        val a = controllo.get()
+        assertFalse(Processo.inPrimoPiano)
+        assertTrue(shadowOf(a.web).wasOnPauseCalled())
+        assertFalse(shadowOf(a.web).wasOnResumeCalled())
+
+        controllo.start().resume()
         assertTrue(Processo.inPrimoPiano)
+        assertTrue(shadowOf(a.web).wasOnResumeCalled())
+
         controllo.pause()
         assertFalse(Processo.inPrimoPiano)
         controllo.resume()
         assertTrue(Processo.inPrimoPiano)
+    }
+
+    @Test
+    fun `la WebView rifatta dopo un crollo parte nello stato dell'Activity`() {
+        val controllo = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val a = controllo.get()
+        // crollo con l'app davanti: quella nuova non è mai stata in pausa, e la pagina torna a pensare lei ai segnali
+        val prima = a.web!!
+        shadowOf(prima).webViewClient.onRenderProcessGone(prima, morto)
+        val seconda = a.web!!
+        assertFalse(shadowOf(seconda).wasOnPauseCalled())
+        assertTrue(Processo.inPrimoPiano)
+
+        // secondo crollo di fila: resta la schermata con «Riprova». Senza pagina avvisa il guscio, anche con l'app davanti
+        shadowOf(seconda).webViewClient.onRenderProcessGone(seconda, morto)
+        assertNull(a.web)
+        assertFalse(Processo.inPrimoPiano)
+        a.findViewById<View>(R.id.riprova).performClick()
+        assertTrue(Processo.inPrimoPiano)
+
+        // crollo in background: la pagina torna col rientro, e solo allora l'app è di nuovo in primo piano
+        controllo.pause()
+        shadowOf(a.web).webViewClient.onRenderProcessGone(a.web!!, morto)
+        assertNull(a.web)
+        assertFalse(Processo.inPrimoPiano)
+        controllo.resume()
+        assertFalse(shadowOf(a.web).wasOnPauseCalled())
+        assertTrue(Processo.inPrimoPiano)
+    }
+
+    @Suppress("DEPRECATION")
+    private val morto = object : RenderProcessGoneDetail() {
+        override fun didCrash() = true
+        override fun rendererPriorityAtExit() = 0
     }
 
     @Test
@@ -108,6 +151,25 @@ class MainActivityTest {
         assertTrue(a.cliente().shouldOverrideUrlLoading(a.web, richiesta("intent://x#Intent;end")))
         assertTrue(a.cliente().shouldOverrideUrlLoading(a.web, richiesta("https://example.com/", principale = false)))
         assertNull(shadowOf(a).nextStartedActivity)
+    }
+
+    @Test
+    fun `l'apk dell'aggiornamento non si carica nella WebView - lo scarica il browser`() {
+        val a = avvia()
+        val apk = BuildConfig.URL_APP + "app/ironhorse.apk"
+        // un link della pagina
+        assertTrue(a.cliente().shouldOverrideUrlLoading(a.web, richiesta(apk)))
+        assertEquals(apk, shadowOf(a).nextStartedActivity.dataString)
+        // un download partito lo stesso
+        shadowOf(a.web).downloadListener.onDownloadStart(apk, "", "", "application/vnd.android.package-archive", 10)
+        assertEquals(apk, shadowOf(a).nextStartedActivity.dataString)
+        // il messaggio «apri» dell'avviso di aggiornamento
+        a.cliente().onPageStarted(a.web, BuildConfig.URL_APP, null)
+        assertEquals("""{"ok":true}""", a.ponte().invia(JSONObject().put("tipo", "apri").put("url", apk).toString()))
+        val fuori = shadowOf(a.application).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, fuori.action)
+        assertEquals(apk, fuori.dataString)
+        assertEquals("nella WebView resta l'app", BuildConfig.URL_APP, shadowOf(a.web).lastLoadedUrl)
     }
 
     @Test
@@ -315,11 +377,6 @@ class MainActivityTest {
     fun `se il processo della pagina muore la WebView si rifa senza crash`() {
         val controllo = Robolectric.buildActivity(MainActivity::class.java).setup()
         val a = controllo.get()
-        @Suppress("DEPRECATION")
-        val morto = object : RenderProcessGoneDetail() {
-            override fun didCrash() = true
-            override fun rendererPriorityAtExit() = 0
-        }
         val prima = a.web!!
         assertTrue(shadowOf(prima).webViewClient.onRenderProcessGone(prima, morto))
         val seconda = a.web!!

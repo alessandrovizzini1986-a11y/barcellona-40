@@ -16,14 +16,18 @@ let ora: number;
 let libero: boolean;
 let attese: { f: () => void; ms: number }[];
 let toast: [string, string | undefined][];
-let n: { suRecupero(): void };
+let n: ReturnType<typeof creaNotificheNative>;
+let cambi: number;
+let create = 0;
 
 function crea(o: { notifiche?: boolean; iniziale?: Record<string, string>; storage?: null } = {}): void {
   finto = installaPonteFinto({ risposte: { permessi: { ok: true, notifiche: o.notifiche ?? false, svegliaEsatta: true } } }, window);
   storage = creaStorageFinto(o.iniziale ?? {});
+  // ogni caso ne crea una sulla stessa finestra, e quelle di prima restano in ascolto: conta solo l'ultima
+  const mia = ++create;
   n = creaNotificheNative({
     ponte: creaPonte(window), host, storage: o.storage === null ? null : storage, ora: () => ora, libero: () => libero,
-    pianifica: (f, ms) => { attese.push({ f, ms }); }, toast: (t, s) => { toast.push([t, s]); },
+    pianifica: (f, ms) => { attese.push({ f, ms }); }, toast: (t, s) => { toast.push([t, s]); }, suCambio: () => { if (mia === create) cambi++; },
   });
 }
 const scadi = (): void => { for (const a of attese.splice(0)) a.f(); };
@@ -38,6 +42,7 @@ beforeEach(() => {
   libero = true;
   attese = [];
   toast = [];
+  cambi = 0;
 });
 
 describe('quando proporlo', () => {
@@ -162,5 +167,51 @@ describe('«Attiva»', () => {
     expect(toast).toEqual([[T_NOTIFICHE.negate, 'warn']]);
     n.suRecupero();
     expect(attese).toEqual([]);
+  });
+});
+
+describe('lo stato del permesso, per il pannello «Schermo»', () => {
+  const esito = (notifiche: boolean): void => {
+    window.dispatchEvent(new CustomEvent(EVENTO_NATIVO, { detail: { tipo: 'permessi', notifiche, svegliaEsatta: true } }));
+  };
+  it('attive() lo chiede al guscio la prima volta e poi lo ricorda; nessun messaggio prima che serva', () => {
+    crea();
+    expect(tipi()).toEqual([]);
+    expect(n.attive()).toBe(false);
+    expect(n.attive()).toBe(false);
+    expect(tipi()).toEqual(['permessi']);
+    expect(cambi).toBe(0);                                          // lo sta leggendo chi disegna: niente ridisegno
+  });
+  it('cambia con l\'evento «permessi», col rientro (rileggi) e a ogni recupero; chi lo mostra viene avvisato solo se cambia', () => {
+    crea();
+    n.rileggi();                                                    // nessuno l'ha ancora mostrato: non serve chiederlo
+    expect(tipi()).toEqual([]);
+    expect(n.attive()).toBe(false);
+    esito(true);
+    expect([n.attive(), cambi]).toEqual([true, 1]);
+    esito(true);
+    expect(cambi).toBe(1);
+    finto.risposte['permessi'] = { ok: true, notifiche: false, svegliaEsatta: true };
+    n.rileggi();                                                    // tolto dalle impostazioni di Android
+    expect([n.attive(), cambi]).toEqual([false, 2]);
+    expect(toast).toEqual([]);                                      // nessuno ha toccato «Attiva»: niente messaggi
+  });
+  it('chiedi() è la richiesta del foglio: l\'esito arriva con l\'evento e si dice una volta', () => {
+    crea();
+    n.chiedi();
+    expect(tipi()).toEqual(['chiedi-notifiche']);
+    esito(true);
+    expect(toast).toEqual([[T_NOTIFICHE.attive, 'good']]);
+    expect(n.attive()).toBe(true);
+  });
+  it('guscio che non lo sa dire: vale «attive», senza allarmi a vuoto', () => {
+    crea();
+    finto.risposte['permessi'] = { ok: false, errore: 'interno' };
+    expect(n.attive()).toBe(true);
+    finto.risposte['chiedi-notifiche'] = { ok: false, errore: 'interno' };
+    n.chiedi();
+    esito(false);                                                   // un evento che nessuno ha chiesto: lo stato sì, il messaggio no
+    expect(n.attive()).toBe(false);
+    expect(toast).toEqual([]);
   });
 });

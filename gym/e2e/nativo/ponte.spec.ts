@@ -1,55 +1,25 @@
 /* E2E del ponte verso l'app Android (contratto del ponte, versione 1). Prima dell'app la pagina riceve un finto
    window.IronHorseNativo (tests/fabbrica/ponte-finto.ts) che registra i messaggi: «pronto» all'avvio, schermo acceso con
    «Inizia», il timer con la scadenza giusta dopo «Fatta», «timer-ferma» con «Sono pronto», la voce alla scadenza viva,
-   la riconciliazione dopo una scadenza a pagina nascosta, il backup e il report che passano dal guscio.
+   la riconciliazione dopo una scadenza a pagina nascosta, i file (prima nei Download, poi il foglio di condivisione) e
+   il report che passano dal guscio.
    Le API del browser che l'app sostituisce (speechSynthesis, wake lock, vibrate, print, download) sono quelle spiate
    da piattaformaFinta: col ponte devono restare ferme. Scheda 3, giorno A, dati sintetici. */
 import { expect, test } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { CHIAVI_LS, COSTANTI } from '../../src/costanti.ts';
-import { installaPonteFinto, type OpzioniPonteFinto, type PonteFinto } from '../../tests/fabbrica/ponte-finto.ts';
 import { impostaVisibilita, registroPiattaforma } from '../aiuti/piattaforma.ts';
+import { leggiIDB } from '../aiuti/dati.ts';
 import { apriPaginaStorico } from '../aiuti/storico-pagine.ts';
-import { apri } from '../strumenti/sala.ts';
+import { allaPrimaSerie, avvia, di, inizia, messaggi, type ConPonte, type Messaggio } from './aiuti.ts';
 
-const ORA = '2026-12-28T18:00:00+01:00';
-type Messaggio = Record<string, unknown>;
-type ConPonte = { IronHorseNativo: PonteFinto };
-
-async function avvia(page: Page, o: OpzioniPonteFinto = {}): Promise<void> {
-  await page.addInitScript(installaPonteFinto, o);
-  await apri(page, ORA);
-  await page.evaluate((k) => { localStorage.removeItem(k); }, CHIAVI_LS.elenco);   // la guida è la scelta di partenza
-  await page.locator('#dayChips button[data-g="A"]').click();
-}
-
-const messaggi = (page: Page): Promise<Messaggio[]> => page.evaluate(() => (window as unknown as ConPonte).IronHorseNativo.messaggi);
-const di = async (page: Page, tipo: string): Promise<Messaggio[]> => (await messaggi(page)).filter((m) => m['tipo'] === tipo);
 /** L'ultima cosa che il guscio ha saputo del timer: «timer» o «timer-ferma». */
 const ultimo = async (page: Page): Promise<Messaggio | undefined> =>
   (await messaggi(page)).filter((m) => m['tipo'] === 'timer' || m['tipo'] === 'timer-ferma').at(-1);
+/** Quando si è fatto l'ultimo export, come lo ricorda l'archivio (null = mai). */
+const ultimoExport = async (page: Page): Promise<number | null> => ((await leggiIDB(page)).meta as { ultimoExportIl: number | null } | null)?.ultimoExportIl ?? null;
 /** Il testo di un messaggio file-*, riletto dal base64 (UTF-8). */
 const contenuto = (m: Messaggio | undefined): string => Buffer.from(String(m?.['base64']), 'base64').toString('utf8');
-
-/** «Inizia» apre la guida sul riscaldamento (come in guida.spec.ts: la pagina si lascia ferma prima del tocco). */
-async function inizia(page: Page): Promise<Locator> {
-  await expect(page.locator('#oggi [data-a="inizia"]')).toBeVisible();
-  await page.evaluate(async () => { window.scrollTo(0, 0); await document.fonts.ready; });
-  await expect(page.locator('body')).not.toHaveClass(/\bscrolled\b/);
-  await page.locator('#oggi [data-a="inizia"]').click();
-  const g = page.locator('#guidaHost .guida');
-  await expect(g).toHaveAttribute('data-stato', 'riscaldamento');
-  return g;
-}
-
-/** …e oltre il riscaldamento e l'avvicinamento, sulla prima serie. */
-async function allaPrimaSerie(page: Page): Promise<Locator> {
-  const g = await inizia(page);
-  await g.locator('[data-a="gd-warm-salta"]').click();
-  await g.locator('[data-a="gd-rampa-salta"]').click();
-  await expect(g).toHaveAttribute('data-stato', 'serie');
-  return g;
-}
 
 test('avvio: «pronto» a fine avvio, nessun timer nel guscio, pannello della voce con la prova che parla dal telefono', async ({ page }) => {
   await avvia(page);
@@ -141,7 +111,8 @@ test('scadenza a pagina nascosta: se il guscio ha già avvisato, al rientro nien
   await expect(g.locator('.gd-quale')).toHaveText('serie 2 di 5');
   await expect(page.locator('#avviso-perso')).toBeHidden();
   const dopo = (await messaggi(page)).slice(prima).map((m) => m['tipo']);
-  expect(dopo.filter((t) => t !== 'schermo')).toEqual(['timer-esito', 'timer-ferma']);
+  // al rientro il guscio sente anche lo schermo e, per la riga del pannello «Schermo», il permesso delle notifiche
+  expect(dopo.filter((t) => t !== 'schermo' && t !== 'permessi')).toEqual(['timer-esito', 'timer-ferma']);
 });
 
 test('scadenza a pagina nascosta senza avviso del guscio: l\'avviso perso di sempre', async ({ page }) => {
@@ -156,7 +127,7 @@ test('scadenza a pagina nascosta senza avviso del guscio: l\'avviso perso di sem
   await expect(page.locator('#avviso-perso [data-testid="avviso-perso-titolo"]')).toContainText('Recupero finito alle');
 });
 
-test('backup in chiaro: va al foglio di condivisione del telefono, intero; nessun download del browser', async ({ page }) => {
+test('backup in chiaro: prima nei Download del telefono, intero, e l\'app lo dice; poi il foglio di condivisione; nessun download del browser', async ({ page }) => {
   let scaricati = 0;
   page.on('download', () => { scaricati++; });
   page.on('dialog', (d) => { void d.accept(); });
@@ -167,36 +138,52 @@ test('backup in chiaro: va al foglio di condivisione del telefono, intero; nessu
   await g.locator('[data-a="gd-elenco"]').click();
   await page.locator('nav.tabs button[data-v=history]').click();
   await apriPaginaStorico(page, 'dati');
+  expect(await ultimoExport(page)).toBeNull();
   await page.locator('#btnExport').click();
   await page.locator('#sheetHost [data-a="backup-chiaro"]').click();
-  await expect(page.locator('#toasts')).toContainText('Backup scaricato ✔');
-  const file = await di(page, 'file-condividi');
-  expect(file).toHaveLength(1);
-  expect(file[0]).toMatchObject({ nome: 'ironhorse-backup-2026-12-28.json', mime: 'application/json', titolo: 'ironhorse-backup-2026-12-28.json' });
-  const backup = JSON.parse(contenuto(file[0])) as { formato: string; sessioni: { giorno: string; esercizi: Record<string, { fatta: boolean }[]> }[] };
+  await expect(page.locator('#toasts')).toContainText('Salvato in Download ✔');
+  await expect(page.locator('#toasts')).not.toContainText('Backup scaricato');
+  expect((await messaggi(page)).map((m) => m['tipo']).filter((t) => String(t).startsWith('file-'))).toEqual(['file-salva', 'file-condividi']);
+  const [file] = await di(page, 'file-salva'), [foglio] = await di(page, 'file-condividi');
+  expect(file).toMatchObject({ nome: 'ironhorse-backup-2026-12-28.json', mime: 'application/json' });
+  expect(foglio).toMatchObject({ nome: 'ironhorse-backup-2026-12-28.json', titolo: 'ironhorse-backup-2026-12-28.json', base64: file?.['base64'] });
+  const backup = JSON.parse(contenuto(file)) as { formato: string; sessioni: { giorno: string; esercizi: Record<string, { fatta: boolean }[]> }[] };
   expect(backup.formato).toBe('ironhorse-backup');
   expect(backup.sessioni).toHaveLength(1);
   expect(backup.sessioni[0]?.esercizi['vertical-leg-press']?.[0]?.fatta).toBe(true);
-  expect(await di(page, 'file-salva')).toEqual([]);
   expect(scaricati).toBe(0);
+  await expect.poll(() => ultimoExport(page)).toBeGreaterThan(0);  // il file c'è: l'ultimo backup è di adesso
 });
 
-test('foglio di condivisione che non si apre: il file va nei Download e l\'app lo dice; il report si stampa dal guscio', async ({ page }) => {
+test('Download che non riesce: resta il foglio di condivisione, il messaggio non promette nulla e l\'ultimo backup non si segna', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await avvia(page, { risposte: { 'file-condividi': { ok: false, errore: 'interno' } } });
+  page.on('dialog', (d) => { void d.accept(); });
+  await avvia(page, { risposte: { 'file-salva': { ok: false, errore: 'scrittura' } } });
+  await page.locator('nav.tabs button[data-v=history]').click();
+  await apriPaginaStorico(page, 'dati');
+  await page.locator('#btnExport').click();
+  await page.locator('#sheetHost [data-a="backup-chiaro"]').click();
+  await expect(page.locator('#toasts')).toContainText('Scegli dove mandarlo');
+  await expect(page.locator('#toasts')).not.toContainText('✔');
+  expect((await messaggi(page)).map((m) => m['tipo']).filter((t) => String(t).startsWith('file-'))).toEqual(['file-salva', 'file-condividi']);
+  await page.clock.runFor(1000);
+  expect(await ultimoExport(page)).toBeNull();
+});
+
+test('briefing: nell\'app il bottone dice ciò che fa («Salva .md») e il foglio dice dov\'è finito il file; il report si stampa dal guscio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await avvia(page);
   await page.locator('nav.tabs button[data-v=history]').click();
   await apriPaginaStorico(page, 'seduta');
   await page.locator('#storicoPag [data-a="briefing"]').click();
+  await expect(page.locator('#sheetHost [data-a="briefing-scarica"]')).toHaveText('💾 Salva .md');
   await page.locator('#sheetHost [data-a="briefing-scarica"]').click();
-  await expect.poll(() => di(page, 'file-salva')).toHaveLength(1);
+  await expect(page.locator('#sheetHost .briefing-android')).toHaveText('Salvato in Download ✔');
   const [md] = await di(page, 'file-salva');
   expect(md).toMatchObject({ mime: 'text/markdown' });
   expect(String(md?.['nome'])).toMatch(/\.md$/);
   expect(contenuto(md)).toContain('#');
-  // la riga «Su Android il file finisce in Download…» compare solo su un telefono Android (pixel), dove ora è vera
-  const android = await page.evaluate(() => /Android/i.test(navigator.userAgent));
-  if (android) await expect(page.locator('#sheetHost .briefing-android')).toBeVisible();
-  else await expect(page.locator('#sheetHost .briefing-android')).toBeHidden();
+  expect(await di(page, 'file-condividi')).toHaveLength(1);
   await page.locator('#sheetHost [data-close]').click();
 
   await page.locator('nav.tabs button[data-v=report]').click();

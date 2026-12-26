@@ -5,7 +5,7 @@
 // 3; briefing con «Copia» (ripiego: testo selezionato), «Condividi» (AbortError ignorato), «Scarica .md» e la riga
 // condividi.android solo dopo un download su Android.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Sessione } from '../../src/types.ts';
+import type { EsitoFile, Sessione } from '../../src/types.ts';
 import { creaVistaStorico } from '../../src/ui/storico/vista.ts';
 import { S, seduta } from '../fabbrica/sintetico.ts';
 import { ms, serviziFinti, type Finti } from './aiuti.ts';
@@ -342,7 +342,7 @@ describe('briefing: riga condividi.android e «📤 Condividi» (C-34, D-25/INV-
   });
   const agente = (ua: string): void => { Object.defineProperty(navigator, 'userAgent', { configurable: true, value: ua }); };
   /** La vista col foglio del briefing aperto; salvaFile risponde con gli esiti dati, in ordine. */
-  function foglio(...esiti: ('condiviso' | 'scaricato' | 'annullato')[]): Finti & { el: HTMLElement } {
+  function foglio(...esiti: EsitoFile[]): Finti & { el: HTMLElement } {
     const f = crea();
     f.s.salvaFile = () => Promise.resolve(esiti.shift() ?? 'scaricato');
     f.v.disegna();
@@ -373,6 +373,23 @@ describe('briefing: riga condividi.android e «📤 Condividi» (C-34, D-25/INV-
     expect(/Android/i.test(navigator.userAgent)).toBe(false);
     const f = foglio('scaricato');
     expect(await scarica(f.el)).toBe(true);
+    expect(f.errori).toEqual([]);
+  });
+
+  it('nell\'app Android il bottone è «Salva .md» e la riga dice dov\'è finito il file: nei Download, o solo proposto', async () => {
+    const f = crea();
+    (f.s as { fileNativo?: boolean }).fileNativo = true;
+    const esiti: EsitoFile[] = ['salvato', 'proposto'];
+    f.s.salvaFile = () => Promise.resolve(esiti.shift() ?? 'annullato');
+    f.v.disegna();
+    clic('[data-a="briefing"]');
+    const el = document.querySelector<HTMLElement>('#sheetHost .sheet')!, riga = el.querySelector<HTMLElement>('.briefing-android')!;
+    expect(el.querySelector('[data-a="briefing-scarica"]')?.textContent).toBe('💾 Salva .md');
+    expect(await scarica(el)).toBe(false);
+    expect(riga.textContent).toBe('Salvato in Download ✔');
+    expect(await scarica(el)).toBe(false);
+    expect(riga.textContent).toBe('Scegli dove mandarlo');
+    expect(await scarica(el)).toBe(true);
     expect(f.errori).toEqual([]);
   });
 

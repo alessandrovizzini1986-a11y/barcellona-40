@@ -2,7 +2,7 @@
    chiedi), conferma del piano d'import, consegna in due tempi (C-45), link selezionabile, copie di sicurezza,
    quarantena, diagnostica, avvisi. Tutti su apriFoglio (P07) con testo passato da esc()/html. Firme interne a P06.
    Le domande restituiscono una promessa che si risolve al tocco o alla chiusura del foglio (null / 'annulla'). */
-import type { DescrizionePiano, InfoSlot, MotivoSnapshot, VoceQuarantena } from '../../types.ts';
+import type { DescrizionePiano, EsitoFile as Esito, InfoSlot, MotivoSnapshot, VoceQuarantena } from '../../types.ts';
 import { RE_CHIAVE, estraiChiave, valutaPassphrase } from '../../crypto/chiave.ts';
 import { messaggioCifratura } from '../../crypto/messaggi.ts';
 import { annota } from '../../errori/diagnostica.ts';
@@ -63,7 +63,6 @@ const MOTIVI: Readonly<Record<MotivoSnapshot, string>> = {
   'pre-riconciliazione': 'prima di una riconciliazione',
 };
 
-type Esito = 'condiviso' | 'scaricato' | 'annullato';
 type Esegui = (nome: string, fn: () => void | Promise<void>) => void;
 
 /** Foglio con una domanda: `su` riceve le azioni [data-a] (click); `fine` chiude e risolve una volta sola. */
@@ -283,7 +282,8 @@ export interface Consegna {
 
 /** Consegna in due tempi (C-45, bp-5 §6.1 punto 3): prima «attesa» (la cifratura), poi il riepilogo e la consegna;
  *  il bottone di consegna è un tocco nuovo, quindi un'attivazione fresca per share/download (MDN Navigator.share(),
- *  WebKit 197779). Su Android, dopo un 'scaricato', la riga condividi.android (C-34). 'annullato' → resta sul bottone. */
+ *  WebKit 197779). Su Android, dopo un 'scaricato', la riga condividi.android (C-34). 'annullato' → resta sul bottone;
+ *  anche 'proposto' (app Android: si è aperto solo il foglio di condivisione), ma lì `dopo` dà il suo messaggio. */
 export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: string; esegui: Esegui; android: boolean }): Consegna {
   let consegna: (() => Promise<Esito>) | null = null;
   let dopo: (e: Esito) => void = () => undefined;
@@ -303,7 +303,11 @@ export function apriConsegna(host: HTMLElement, o: { titolo: string; attesa: str
     inVolo = true;
     return consegna().then((e) => {
       inVolo = false;
-      if (e === 'annullato') { if (bottone) bottone.hidden = false; return; }
+      if (e === 'annullato' || e === 'proposto') {
+        if (bottone) bottone.hidden = false;
+        if (e === 'proposto') dopo(e);
+        return;
+      }
       if (bottone) bottone.hidden = true;
       // il riepilogo resta (bp-5 §6.1 punto 3): con l'attivazione valida la consegna parte subito, altrimenti non si vedrebbe mai
       if (stato) stato.textContent = T.consegnaFatto + ' · ' + riepilogo;

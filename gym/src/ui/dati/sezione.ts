@@ -7,7 +7,7 @@
    s.esegui (C-03); import, ripristini e azzeramenti fanno il commit con archivio.sostituisci e, se rifiuta, mostrano
    salva.fallito (C-07); export cifrato e pubblicazione con la consegna in due tempi (C-45); l'export in chiaro chiama
    salvaFile subito nel tocco. In vista trainer la sezione non si monta (§4.5): disegna lascia l'host vuoto. */
-import type { RapportoAvvio, Servizi, Stato, StileToast } from '../../types.ts';
+import type { EsitoFile as Esito, RapportoAvvio, Servizi, Stato, StileToast } from '../../types.ts';
 import { ErroreCifratura } from '../../crypto/busta.ts';
 import { generaChiave, linkTrainer, mascheraChiave } from '../../crypto/chiave.ts';
 import { messaggioCifratura } from '../../crypto/messaggi.ts';
@@ -104,7 +104,6 @@ const T = {
   exportGrezzo: 'Backup non riuscito: scarico i dati grezzi.',
 } as const;
 
-type Esito = 'condiviso' | 'scaricato' | 'annullato';
 const DIDASCALIA_PRIMA_DEL_RESET = 'ironhorse-backup-prima-del-reset-';
 
 const eAndroid = (): boolean => /Android/i.test(globalThis.navigator.userAgent);
@@ -139,6 +138,25 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
   const dati = (): { app: string; adesso: number; schedaAttivaId: number } =>
     ({ app: versioneNota ?? 'IronHorse 2', adesso: s.adesso(), schedaAttivaId: s.contesto().scheda.id });
   const segnaExport = (): void => { void tentaAsync('dati.export', s.archivio.aggiornaMeta({ ultimoExportIl: s.adesso() }), 'avviso'); };
+  /** App Android, dopo la consegna di un file: nei Download (e il foglio di condivisione si apre da solo), oppure solo
+   *  il foglio, e allora il messaggio non promette nulla. */
+  const diciFile = (e: 'salvato' | 'proposto'): void => {
+    if (e === 'salvato') s.toast(testo('file.salvato'), 'good');
+    else s.toast(testo('file.scegli'));
+  };
+  /** Dopo la consegna di un backup: il messaggio dice il vero, e la data dell'ultimo export si segna solo se il file
+   *  c'è davvero. */
+  const dopoBackup = (e: Esito): void => {
+    if (e === 'annullato') return;
+    if (e === 'proposto') { diciFile(e); return; }
+    segnaExport();
+    if (e === 'salvato') diciFile(e);
+    else s.toast(testo('backup.scaricato'), 'good');
+  };
+  const scaricaGrezzi = (x: Parameters<typeof scaricaSalvagente>[0]): void => {
+    const e = scaricaSalvagente(x, doc());
+    if (e) diciFile(e);
+  };
 
   /** Un flusso lungo alla volta per azione (doppio tocco, bp-5 §4.6). */
   const unaVolta = (nome: string, f: () => Promise<void>): Promise<void> | undefined => {
@@ -294,11 +312,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
   const esportaChiaro = (): Promise<void> | undefined => {
     if (!s.conferma(testoAvvisoChiaro(stato()))) return undefined;
     const { nome, blob } = backupInChiaro(stato(), dati());
-    return s.salvaFile(nome, blob, 'application/json').then((e) => {
-      if (e === 'annullato') return;
-      segnaExport();
-      s.toast(testo('backup.scaricato'), 'good');
-    });
+    return s.salvaFile(nome, blob, 'application/json').then(dopoBackup);
   };
 
   /** riquadro: aperto dal riquadro d'errore (apriExport), dove un guasto che non è di cifratura va al salvagente. */
@@ -321,8 +335,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     }
     c.pronto({
       riepilogo: prep.nome, etichetta: T.salvaBackup.replace('{nome}', prep.nome), subito: attivazioneValida(),
-      consegna: () => s.salvaFile(prep.nome, prep.blob, 'application/json'),
-      dopo: (e: Esito) => { if (e !== 'annullato') { segnaExport(); s.toast(testo('backup.scaricato'), 'good'); } },
+      consegna: () => s.salvaFile(prep.nome, prep.blob, 'application/json'), dopo: dopoBackup,
     });
   });
 
@@ -335,8 +348,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     } catch (e) {
       annota('errore', 'dati.export', e);
       s.toast(T.exportGrezzo, 'warn');
-      const x = await raccogliSalvagente('export dal riquadro', d.idb, d.storage);
-      scaricaSalvagente(x, doc());
+      scaricaGrezzi(await raccogliSalvagente('export dal riquadro', d.idb, d.storage));
     }
   };
 
@@ -382,20 +394,18 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
       f.chiudi();
       s.esegui('backup-fine', () => {
         const { nome, blob } = backupInChiaro(stato(), dati());
-        return s.salvaFile(nome, blob, 'application/json').then((e) => {
-          if (e === 'annullato') return;
-          segnaExport();
-          s.toast(testo('backup.scaricato'), 'good');
-        });
+        return s.salvaFile(nome, blob, 'application/json').then(dopoBackup);
       });
     });
   };
 
   /** App Android appena installata (lo chiede app/android.ts ad avvio finito): con lo storico vuoto, le due strade che
    *  esistono già qui, il ripristino dal sito col link del trainer e l'import di un backup. «Comincio da zero» resta
-   *  scritto sul telefono; chiuso in un altro modo, il foglio torna al prossimo avvio finché lo storico è vuoto. */
+   *  scritto sul telefono; chiuso in un altro modo, il foglio torna al prossimo avvio finché lo storico è vuoto.
+   *  Dopo un azzeramento no: come il ripristino automatico, non ripropone ciò che si è appena cancellato. */
   const proponiPrimoAvvio = (): void => {
-    if (stato().sessioni.length > 0 || tenta('dati.benvenuto', () => d.storage?.getItem(CHIAVI_LS.benvenutoApp)) === '1') return;
+    if (stato().sessioni.length > 0 || s.archivio.meta.noAutoRipristino) return;
+    if (tenta('dati.benvenuto', () => d.storage?.getItem(CHIAVI_LS.benvenutoApp)) === '1') return;
     foglioPrimoAvvio(hostFogli(), {
       ripristina: () => { s.esegui('ripristina', ripristina); },
       importa: (f) => { s.esegui('importa', () => importaFile(f)); },
@@ -495,6 +505,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
       consegna: () => s.salvaFile('storico.enc.json', blob, 'application/json'),
       dopo: (e: Esito) => {
         if (e === 'annullato') return;
+        if (e === 'proposto') { diciFile(e); return; }
         s.aptica.vibra('serie', 'tocco');                                  // r.1806
         s.toast(testo('pubblica.pronto'), 'good');
       },
@@ -549,8 +560,9 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     return azzera(s.archivio, tipo, {
       scaricaBackup: () => {
         const { nome, blob } = backupInChiaro(stato(), dati());
-        return s.salvaFile(nome.replace('ironhorse-backup-', DIDASCALIA_PRIMA_DEL_RESET), blob, 'application/json', { primaSalva: true })
-          .then((e) => e !== 'annullato');
+        // nell'app Android il solo foglio di condivisione aperto non è un backup fatto: niente azzeramento
+        return s.salvaFile(nome.replace('ironhorse-backup-', DIDASCALIA_PRIMA_DEL_RESET), blob, 'application/json')
+          .then((e) => e !== 'annullato' && e !== 'proposto');
       },
       storage: d.storage,
     }).then((esito) => {
@@ -632,7 +644,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
       testo: (avvio.length ? 'Avvio: ' + avvio.join(' · ') + '\n\n' : '')
         + testoDiagnostica({ ua: globalThis.navigator.userAgent, standalone: d.installata ?? installata(), modalita: s.archivio.modalita }),
       offline: (v ?? null) === null, toast,
-      salvagente: () => { s.esegui('salvagente', () => raccogliSalvagente('manuale', d.idb, d.storage).then((x) => { scaricaSalvagente(x, doc()); })); },
+      salvagente: () => { s.esegui('salvagente', () => raccogliSalvagente('manuale', d.idb, d.storage).then(scaricaGrezzi)); },
     });
   });
 

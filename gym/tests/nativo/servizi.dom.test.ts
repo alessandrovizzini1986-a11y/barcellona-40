@@ -74,10 +74,10 @@ describe('con tutte le capacità', () => {
     expect(dopo.filter((t) => t === 'timer-esito' || t === 'voce' || t === 'timer-ferma')).toEqual(['timer-esito', 'voce', 'timer-ferma']);
     expect(di('voce').map((m) => m['testo'])).toEqual(['Dieci secondi', di('timer')[0]?.['frase']]);   // la stessa frase data al guscio
   });
-  it('salvaFile: file-condividi; con primaSalva file-salva', async () => {
-    expect(await s.salvaFile('a.json', new Blob(['{}']), 'application/json')).toBe('condiviso');
-    expect(await s.salvaFile('b.json', new Blob(['{}']), 'application/json', { primaSalva: true })).toBe('scaricato');
-    expect(tipi()).toEqual(['file-condividi', 'file-salva']);
+  it('salvaFile: nei Download e poi il foglio di condivisione; s.fileNativo lo dichiara', async () => {
+    expect(s.fileNativo).toBe(true);
+    expect(await s.salvaFile('a.json', new Blob(['{}']), 'application/json')).toBe('salvato');
+    expect(tipi().filter((t) => String(t).startsWith('file-'))).toEqual(['file-salva', 'file-condividi']);
   });
   it('report: «Salva PDF» manda «stampa» col nome del giorno, e window.print non parte', () => {
     const stampa = spiaStampa();
@@ -90,15 +90,55 @@ describe('con tutte le capacità', () => {
   it('pannello «Schermo»: a telefono bloccato l\'avviso arriva dal guscio, e la riga sotto lo dice', () => {
     expect(s.timerNativo).toBe(true);
     s.router.avvia(s.viste, 'allenamento');
-    expect(document.querySelector('#hero .limite')?.textContent).toBe(LIMITE_NATIVO);
-    expect(pannelloSchermo('seduta', true)).toContain(LIMITE_NATIVO);
-    expect(pannelloSchermo('seduta', true)).not.toContain(testo('schermo.limite'));
+    expect(document.querySelector('#hero .limite')?.textContent).toBe(LIMITE_NATIVO.notifica);
+    expect(pannelloSchermo('seduta', 'notifica')).toContain(LIMITE_NATIVO.notifica);
+    expect(pannelloSchermo('seduta', 'notifica')).not.toContain(testo('schermo.limite'));
     expect(pannelloSchermo('seduta')).toContain(testo('schermo.limite'));
+  });
+  it('notifiche spente: la riga lo dice (solo a voce; con la voce su Off, niente) e «Attiva le notifiche» lo chiede al guscio', () => {
+    finto.risposte['permessi'] = { ok: true, notifiche: false, svegliaEsatta: true };
+    s.router.avvia(s.viste, 'allenamento');
+    const riga = (): string | null | undefined => document.querySelector('#hero .schermo .limite')?.textContent;
+    expect(riga()).toBe(LIMITE_NATIVO.voce);
+    document.querySelector<HTMLElement>('#hero [data-a="voce"][data-v="off"]')?.click();
+    vi.advanceTimersByTime(50);
+    expect(riga()).toBe(LIMITE_NATIVO.niente);
+    document.querySelector<HTMLElement>('#hero [data-a="notifiche"]')?.click();
+    expect(di('chiedi-notifiche')).toHaveLength(1);
+    window.dispatchEvent(new CustomEvent('ironhorse-nativo', { detail: { tipo: 'permessi', notifiche: true, svegliaEsatta: true } }));
+    vi.advanceTimersByTime(50);
+    expect(riga()).toBe(LIMITE_NATIVO.notifica);
+    expect(document.querySelector('#hero [data-a="notifiche"]')).toBeNull();
+    expect(document.getElementById('toasts')?.textContent).toContain('Notifiche attive');
   });
   it('diagnostica: «Installata: sì»', async () => {
     s.router.avvia(s.viste, 'storico');
     document.querySelector<HTMLElement>('#btnDiagnostica')?.click();
     await vi.waitFor(() => { expect(document.querySelector('.dati-diagnostica')?.textContent).toContain('Installata: sì'); });
+  });
+});
+
+describe('motore di sintesi che arriva dopo la pagina', () => {
+  it('il pannello nasce «Suoni» e passa a «Voce» da solo quando il motore è pronto, senza un tocco', () => {
+    crea({ risposte: { 'voce-stato': { ok: true, pronta: false, italiano: false } } });
+    s.router.avvia(s.viste, 'allenamento');
+    const titolo = (): string | null | undefined => document.querySelector('#hero .voce > span')?.textContent;
+    expect(titolo()).toBe('🔊 Suoni');
+    vi.advanceTimersByTime(2000);
+    expect(titolo()).toBe('🔊 Suoni');
+    finto.risposte['voce-stato'] = { ok: true, pronta: true, italiano: true };
+    vi.advanceTimersByTime(1100);
+    expect(titolo()).toBe('🔊 Voce');
+    expect(document.querySelector('#hero [data-a="voceprova"]')).not.toBeNull();
+    const chieste = di('voce-stato').length;
+    vi.advanceTimersByTime(5000);                                   // pronta: non lo si chiede più
+    expect(di('voce-stato')).toHaveLength(chieste);
+  });
+  it('motore pronto ma senza voce italiana: la riga sotto il pannello della voce', () => {
+    crea({ risposte: { 'voce-stato': { ok: true, pronta: true, italiano: false } } });
+    s.router.avvia(s.viste, 'allenamento');
+    expect(document.querySelector('#hero > .limite')?.textContent).toContain('manca la voce italiana');
+    expect(document.querySelector('#hero .voce > span')?.textContent).toBe('🔊 Voce');
   });
 });
 

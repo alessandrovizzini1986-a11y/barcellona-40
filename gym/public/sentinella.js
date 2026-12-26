@@ -4,7 +4,9 @@
    2. Browser minimi (contratto §5.6): senza indexedDB, crypto.subtle, structuredClone o color-mix() mostra SUBITO il
       testo browser.vecchio di ui/testi.ts, copiato qui alla lettera perché qui non ci sono import.
    3. Dopo 10 s, se documentElement non ha data-ih-avvio, un riquadro minimo con «Ricarica» e «Scarica i dati» (le sole
-      chiavi gym_* di CHIAVI_SALVAGENTE, mai l'intero localStorage: l'origine è condivisa con altre app).
+      chiavi gym_* di CHIAVI_SALVAGENTE, mai l'intero localStorage: l'origine è condivisa con altre app). Nell'app
+      Android, dove <a download> non fa nulla, il file va al guscio con «file-salva» (contratto del ponte, come
+      src/nativo/ponte.ts: qui non ci sono import) e finisce nei Download del telefono.
    Il riquadro va in #ih-sentinella (index.html); avviaProtetto lo toglie se l'avvio finisce dopo.
    Stile in linea (qui il CSS del bundle può non esserci): colori dai token di token.css con lo stesso valore come
    ripiego (§5.1), z-index 200 sopra tutta la pila dei token (eccezione dichiarata nel rapporto P06). */
@@ -14,6 +16,7 @@
   var TITOLO = 'IronHorse non riesce a partire';
   var RICARICA = 'Ricarica';
   var SCARICA = 'Scarica i dati';
+  var SALVATI = 'Salvati in Download ✔';
   var CHIAVI = ['gym_v1', 'gym_v1_bak', 'palestra_dati_v1', 'gym_timer_v1', 'gym_voce', 'gym_noauto', 'gym_tut_v1'];
   var ATTESA_MS = 10000;
   var MAX_PRECOCI = 20;
@@ -45,7 +48,24 @@
 
   function due(n) { return (n < 10 ? '0' : '') + n; }
 
-  function scaricaDati() {
+  /* App Android: il file al guscio (window.IronHorseNativo.invia, JSON in e JSON fuori). Risponde dove l'ha messo
+     ('Download'; prima di Android 10 apre il foglio di condivisione e lo dice), null se il ponte non c'è o non ce la
+     fa: allora resta <a download>. Mai un'eccezione. */
+  function salvaNativo(nome, testo) {
+    try {
+      var n = w.IronHorseNativo;
+      if (!n || typeof n.invia !== 'function') return null;
+      // btoa vuole un byte per carattere: il testo passa prima in UTF-8
+      var byte = encodeURIComponent(testo).replace(/%([0-9A-F]{2})/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); });
+      var r = JSON.parse(n.invia(JSON.stringify({ tipo: 'file-salva', nome: nome, mime: 'application/json', base64: w.btoa(byte) })));
+      return r && r.ok === true ? String(r.dove || '') : null;
+    } catch (e) {
+      raccogli(e && e.name, e && e.message, '');
+      return null;
+    }
+  }
+
+  function scaricaDati(b) {
     var ls = {}, i, k, oggi = new Date();
     for (i = 0; i < CHIAVI.length; i++) {
       k = CHIAVI[i];
@@ -53,10 +73,16 @@
     }
     var dati = { formato: 'ironhorse-salvagente', v: 1, creatoIl: oggi.toISOString(), app: 'sentinella', motivo: 'avvio non riuscito',
       localStorage: ls, idb: { errore: 'non letto dalla sentinella' } };
-    var url = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 1)], { type: 'application/json' }));
+    var nome = 'ironhorse-salvagente-' + oggi.getFullYear() + '-' + due(oggi.getMonth() + 1) + '-' + due(oggi.getDate()) + '.json';
+    var testo = JSON.stringify(dati, null, 1), dove = salvaNativo(nome, testo);
+    if (dove !== null) {
+      if (dove === 'Download') b.textContent = SALVATI;
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
     var a = d.createElement('a');
     a.href = url;
-    a.download = 'ironhorse-salvagente-' + oggi.getFullYear() + '-' + due(oggi.getMonth() + 1) + '-' + due(oggi.getDate()) + '.json';
+    a.download = nome;
     a.style.display = 'none';
     d.body.appendChild(a);
     a.click();
@@ -73,7 +99,7 @@
       + 'background:var(--tasto,#2B3548);color:var(--testo,#F1F5F9);font:inherit;font-weight:800';
     b.addEventListener('click', function () {
       if (azione === 'ricarica') w.location.reload();
-      else scaricaDati();
+      else scaricaDati(b);
     });
     return b;
   }

@@ -146,27 +146,37 @@ describe('file dal ponte', () => {
     expect(base64(grande)).toBe(Buffer.from(grande).toString('base64'));
     expect(base64(new Uint8Array())).toBe('');
   });
-  it('prima il foglio di condivisione: «condiviso», e nei Download non va nulla', () => {
+  it('prima nei Download, poi il foglio di condivisione: «salvato»', () => {
     const win = {};
     const f = installaPonteFinto({}, win);
-    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('condiviso');
-    expect(f.messaggi).toEqual([{ tipo: 'file-condividi', nome: 'a.json', mime: 'application/json', base64: base64(BYTE), titolo: 'a.json' }]);
+    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('salvato');
+    expect(f.messaggi).toEqual([
+      { tipo: 'file-salva', nome: 'a.json', mime: 'application/json', base64: base64(BYTE) },
+      { tipo: 'file-condividi', nome: 'a.json', mime: 'application/json', base64: base64(BYTE), titolo: 'a.json' },
+    ]);
   });
-  it('se la condivisione fallisce: file-salva, «scaricato»', () => {
+  it('resta «salvato» anche se poi il foglio non si apre: il file c\'è', () => {
     const win = {};
-    const f = installaPonteFinto({ risposte: { 'file-condividi': { ok: false, errore: 'interno' } } }, win);
-    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('scaricato');
-    expect(f.messaggi.map((m) => m.tipo)).toEqual(['file-condividi', 'file-salva']);
-    expect(f.messaggi[1]).toEqual({ tipo: 'file-salva', nome: 'a.json', mime: 'application/json', base64: base64(BYTE) });
+    installaPonteFinto({ risposte: { 'file-condividi': { ok: false, errore: 'interno' } } }, win);
+    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('salvato');
   });
-  it('primaSalva: prima i Download, e il foglio di condivisione solo se non riesce', () => {
+  it('se il salvataggio fallisce resta il foglio di condivisione: «proposto», che non promette nulla', () => {
     const win = {};
-    const f = installaPonteFinto({}, win);
-    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE, true)).toBe('scaricato');
+    const f = installaPonteFinto({ risposte: { 'file-salva': { ok: false, errore: 'scrittura' } } }, win);
+    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('proposto');
+    expect(f.messaggi.map((m) => m.tipo)).toEqual(['file-salva', 'file-condividi']);
+  });
+  it('prima di Android 10 file-salva apre lui il foglio e lo dice: «proposto», senza un secondo foglio', () => {
+    const win = {};
+    const f = installaPonteFinto({ risposte: { 'file-salva': { ok: true, dove: 'condivisione' } } }, win);
+    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('proposto');
     expect(f.messaggi.map((m) => m.tipo)).toEqual(['file-salva']);
-    f.risposte['file-salva'] = { ok: false, errore: 'interno' };
-    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE, true)).toBe('condiviso');
-    expect(f.messaggi.map((m) => m.tipo)).toEqual(['file-salva', 'file-salva', 'file-condividi']);
+  });
+  it('un «ok» che non dice dove: non lo si dà per salvato; resta il foglio di condivisione', () => {
+    const win = {};
+    const f = installaPonteFinto({ risposte: { 'file-salva': { ok: true } } }, win);
+    expect(consegnaFile(creaPonte(win), 'a.json', 'application/json', BYTE)).toBe('proposto');
+    expect(f.messaggi.map((m) => m.tipo)).toEqual(['file-salva', 'file-condividi']);
   });
   it('tutte e due le vie fallite, capacità «file» mancante, ponte assente o rotto → null (si ripiega sul browser)', () => {
     const ko = { ok: false, errore: 'interno' };

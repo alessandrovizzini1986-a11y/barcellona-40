@@ -1,7 +1,10 @@
 package it.ironhorse.gym
 
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Looper
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
@@ -22,7 +25,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -33,6 +35,7 @@ import java.util.Base64
 @Config(sdk = [31, 35])
 class FileTest {
     private val contenuto = """{"finto":true,"nota":"però è un backup di prova"}"""
+    private val download: Uri get() = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
     /**
      * FileProvider ricorda per tutto il processo dove sta la cache dell'app; qui ogni test ha la sua cartella, e
@@ -127,24 +130,21 @@ class FileTest {
     @Test
     fun `file-salva scrive in Download con MediaStore`() {
         val a = avvia()
-        val archivio = shadowOf(a.applicationContext.contentResolver)
-        val download = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val scritto = ByteArrayOutputStream()
-        archivio.setNextDatabaseIdForInserts(41)
-        archivio.registerOutputStream(Uri.parse("$download/42"), scritto)
-
         assertEquals("""{"ok":true,"dove":"Download"}""", a.invia(file("file-salva", nome = "cartella/ironhorse backup?.json")))
-        val nuovo = archivio.insertStatements.single()
-        assertEquals(download, nuovo.uri)
-        assertEquals("ironhorse backup_.json", nuovo.contentValues.getAsString(MediaStore.Downloads.DISPLAY_NAME))
-        assertEquals("application/json", nuovo.contentValues.getAsString(MediaStore.Downloads.MIME_TYPE))
-        assertEquals("Download", nuovo.contentValues.getAsString(MediaStore.Downloads.RELATIVE_PATH))
-        assertEquals("in sospeso finché non è scritto", 1, nuovo.contentValues.getAsInteger(MediaStore.Downloads.IS_PENDING))
-        assertEquals(contenuto, scritto.toString(Charsets.UTF_8.name()))
-        val fatto = archivio.updateStatements.single()
-        assertEquals("$download/42", fatto.uri.toString())
-        assertEquals(0, fatto.contentValues.getAsInteger(MediaStore.Downloads.IS_PENDING))
-        assertTrue(archivio.deletedUris.isEmpty())
+        val colonne = arrayOf(
+            MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME, MediaStore.Downloads.MIME_TYPE,
+            MediaStore.Downloads.RELATIVE_PATH, MediaStore.Downloads.IS_PENDING,
+        )
+        a.contentResolver.query(download, colonne, null, null, null)!!.use { voci ->
+            assertEquals(1, voci.count)
+            voci.moveToFirst()
+            assertEquals("ironhorse backup_.json", voci.getString(1))
+            assertEquals("application/json", voci.getString(2))
+            assertEquals("Download", voci.getString(3).trimEnd('/'))
+            assertEquals("scritto tutto: non è più in sospeso", 0, voci.getInt(4))
+            val uri = ContentUris.withAppendedId(download, voci.getLong(0))
+            assertEquals(contenuto, a.contentResolver.openInputStream(uri)!!.use { it.readBytes() }.decodeToString())
+        }
         attesa()
         assertNull("nessun foglio di condivisione", shadowOf(a).nextStartedActivity)
     }
@@ -152,15 +152,28 @@ class FileTest {
     @Test
     fun `una scrittura che si rompe non lascia un mezzo file`() {
         val a = avvia()
-        val archivio = shadowOf(a.applicationContext.contentResolver)
-        val download = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        archivio.setNextDatabaseIdForInserts(6)
-        archivio.registerOutputStream(Uri.parse("$download/7"), object : OutputStream() {
-            override fun write(b: Int) = throw IOException("memoria piena")
+        val archivio = a.contentResolver
+        // l'indirizzo che avrà il file: quello dopo una voce messa qui apposta
+        val altro = archivio.insert(download, ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, "altro.json")
+            put(MediaStore.Downloads.MIME_TYPE, "application/json")
+        })!!
+        val prossimo = ContentUris.withAppendedId(download, ContentUris.parseId(altro) + 1)
+        var inSospeso: Int? = null
+        shadowOf(archivio).registerOutputStream(prossimo, object : OutputStream() {
+            override fun write(b: Int) {
+                inSospeso = archivio.query(prossimo, arrayOf(MediaStore.Downloads.IS_PENDING), null, null, null)!!
+                    .use { if (it.moveToFirst()) it.getInt(0) else null }
+                throw IOException("memoria piena")
+            }
         })
         assertEquals("""{"ok":false,"errore":"scrittura"}""", a.invia(file("file-salva")))
-        assertEquals(listOf(Uri.parse("$download/7")), archivio.deletedUris)
-        assertTrue(archivio.updateStatements.isEmpty())
+        assertEquals("finché si scrive resta in sospeso: le altre app non lo vedono", 1, inSospeso)
+        archivio.query(download, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)!!.use { voci ->
+            assertEquals("la voce a metà è stata tolta", 1, voci.count)
+            voci.moveToFirst()
+            assertEquals("altro.json", voci.getString(0))
+        }
     }
 
     @Test
@@ -168,7 +181,6 @@ class FileTest {
     fun `prima di Android 10 file-salva ripiega sul foglio di condivisione e lo dice`() {
         val a = avvia()
         assertEquals("""{"ok":true,"dove":"condivisione"}""", a.invia(file("file-salva")))
-        assertTrue(shadowOf(a.applicationContext.contentResolver).insertStatements.isEmpty())
         attesa()
         val (_, invio, uri) = foglioAperto(a)
         assertEquals(Intent.ACTION_SEND, invio.action)
@@ -189,7 +201,9 @@ class FileTest {
         assertEquals("""{"ok":false,"errore":"parametri"}""", a.invia(file("file-condividi").put("titolo", 3)))
         attesa()
         assertNull(shadowOf(a).nextStartedActivity)
-        assertTrue(shadowOf(a.applicationContext.contentResolver).insertStatements.isEmpty())
+        if (Build.VERSION.SDK_INT >= 29) {
+            assertEquals(0, a.contentResolver.query(download, null, null, null, null)!!.use { it.count })
+        }
         assertFalse(File(a.cacheDir, Condivisione.CARTELLA).exists())
     }
 }

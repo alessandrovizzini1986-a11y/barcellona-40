@@ -65,6 +65,23 @@ class IndirizziTest {
     }
 
     @Test
+    fun `un pacchetto apk non resta mai nella WebView, nemmeno se sta dentro l'app`() {
+        assertEquals(Destino.FUORI, destino(base + "app/ironhorse.apk"))
+        assertEquals(Destino.FUORI, destino(base + "app/IronHorse.APK"))
+        assertEquals(Destino.FUORI, destino(base + "app/ironhorse.apk?v=7#giu"))
+        assertEquals(Destino.FUORI, destino("https://example.com/altra.apk"))
+        // conta la fine del percorso, non la parola
+        assertEquals(Destino.APP, destino(base + "app/versione.json"))
+        assertEquals(Destino.APP, destino(base + "?file=ironhorse.apk"))
+        assertEquals(Destino.APP, destino(base + "#ironhorse.apk"))
+        assertEquals(Destino.APP, destino(base + "ironhorse.apk/"))
+        // dal server di prova si apre fuori solo in debug, come ogni http
+        val locale = "http://localhost:4173/barcellona-40/gym/"
+        assertEquals(Destino.FUORI, Indirizzi.destino(locale + "app/ironhorse.apk", locale, true))
+        assertEquals(Destino.VIETATO, Indirizzi.destino(locale + "app/ironhorse.apk", locale, false))
+    }
+
+    @Test
     fun `la posizione solo alla nostra origine`() {
         assertTrue(Indirizzi.stessaOrigine("https://esempio.github.io", base))
         assertTrue(Indirizzi.stessaOrigine("https://esempio.github.io/", base))

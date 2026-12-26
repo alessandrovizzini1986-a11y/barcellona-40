@@ -41,7 +41,7 @@ describe('cercaVersioneApp', () => {
     const fetch = con(Response.json(json()));
     expect(await cercaVersioneApp({ fetch, base, installata: 3 })).toMatchObject({ codice: 4, url: 'https://esempio.github.io/barcellona-40/gym/app/ironhorse-1.3.apk' });
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(String(fetch.mock.calls[0]?.[0])).toBe(DA.href);
+    expect((fetch.mock.calls[0]?.[0] as URL).href).toBe(DA.href);
     expect(fetch.mock.calls[0]?.[1]).toEqual({ cache: 'no-store' });
   });
   it('404 (il file può mancare) o un altro errore del server: niente', async () => {

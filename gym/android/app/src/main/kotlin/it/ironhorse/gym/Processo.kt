@@ -1,8 +1,12 @@
 package it.ironhorse.gym
 
-/** Stato che vale per tutto il processo: si legge anche senza Activity (lo userà la sveglia del timer). */
+/** Stato che vale per tutto il processo: si legge anche senza Activity (lo legge la sveglia del timer). */
 object Processo {
-    /** true tra onResume e onPause dell'Activity: l'app è in primo piano e ai segnali di fine timer pensa il web. */
+    /**
+     * true quando l'Activity è fra onResume e onPause e la pagina c'è: ai segnali di fine timer pensa il web.
+     * false in ogni altro caso, anche a processo appena nato per una sveglia: avvisa il guscio.
+     * Lo scrive solo MainActivity.allineaPrimoPiano(), insieme allo stato della WebView.
+     */
     @Volatile
     var inPrimoPiano = false
 }

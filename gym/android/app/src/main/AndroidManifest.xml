@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Senza, la WebView non sa se c'è rete: navigator.onLine resta sempre true e gli eventi online/offline
+         non arrivano, e la pagina li usa per la sincronizzazione. Non chiede niente all'utente. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Il timer: la sveglia esatta di fine recupero (da Android 13 senza chiedere niente; su Android 12 è il

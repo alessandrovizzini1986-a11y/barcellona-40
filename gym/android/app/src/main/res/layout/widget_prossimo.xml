@@ -3,6 +3,7 @@
      Così com'è (senza dati) dice «Apri IronHorse»: è ciò che si vede finché l'app non ha mandato niente.
      L'id di sistema «background» dice ad Android 12+ quale vista porta gli angoli arrotondati. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -57,6 +58,7 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- Stella e conteggio restano due viste: la stella ha la sua misura e il suo nome per il lettore di schermo. -->
     <LinearLayout
         android:id="@+id/widget_stella"
         android:layout_width="wrap_content"
@@ -64,7 +66,8 @@
         android:layout_marginStart="14dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:visibility="gone">
+        android:visibility="gone"
+        tools:ignore="UseCompoundDrawables">
 
         <ImageView
             android:layout_width="18dp"

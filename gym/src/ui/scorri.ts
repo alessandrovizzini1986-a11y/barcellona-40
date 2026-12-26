@@ -92,9 +92,10 @@ export function creaBottoneSu(doc: Document, win: Window, soglia = (): number =>
     const mostra = win.scrollY > soglia() && !doc.body.classList.contains('cassetto-aperto') && !doc.querySelector('#sheetHost .sheet');
     if (b.hidden === mostra) b.hidden = !mostra;
     if (!mostra) return;
-    // sopra la Focus Bar se c'è, altrimenti sopra la nav
-    const fb = doc.getElementById('focus-bar'), nav = doc.querySelector('nav.tabs');
-    const sopra = fb && !fb.hidden && fb.getBoundingClientRect().height > 0 ? fb : nav;
+    // sopra la Focus Bar se c'è (o l'avviso che nell'app Android ne prende il posto), altrimenti sopra la nav
+    const nav = doc.querySelector('nav.tabs');
+    const sopra = [doc.getElementById('focus-bar'), doc.getElementById('avviso-app')]
+      .find((el) => el && !el.hidden && el.getBoundingClientRect().height > 0) ?? nav;
     const cima = sopra ? sopra.getBoundingClientRect().top : win.innerHeight;
     b.style.bottom = String(Math.max(16, Math.round(win.innerHeight - cima + 12))) + 'px';
   };

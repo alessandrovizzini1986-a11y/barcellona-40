@@ -3,6 +3,7 @@
 // Le azioni che scrivono restituiscono la promessa di modifica() e chiamano schermo.aggiorna() prima di tornare,
 // senza await: tutto ciò che conta è già nel registro quando la chiamata restituisce.
 import { describe, expect, it } from 'vitest';
+import { catalogo } from '../../src/catalogo/catalogo.ts';
 import { azioni, cellaDi, creaAzioniSerie, impostaValore, spuntaSerie } from '../../src/ui/allenamento/azioni.ts';
 import { rampeManuali } from '../../src/ui/allenamento/modello.ts';
 import { ORA_S1, S, aperta, banco, ms, pos, scheda, seduta, tutteFatte } from './aiuti.ts';
@@ -257,6 +258,24 @@ describe('azioni senza scrittura', () => {
     expect(b.modifiche).toEqual([]);
     expect(b.avvii).toEqual([{ sec: 480, label: 'Aerobico', tipo: 'riscaldamento' }, { sec: 600, label: 'Stretching', tipo: 'stretching' }]);
     expect(b.toast.map((t) => t.testo)).toEqual(['Timer riscaldamento avviato', 'Timer stretching avviato']);
+  });
+
+  it('dalla Scheda 3 il timer del riscaldamento annuncia ciò che viene dopo davvero: l\'altro passo, poi l\'avvicinamento, poi la serie', async () => {
+    const b = banco({ cat: catalogo, ora: '2026-12-28T18:00:00', giorno: 'A' });
+    void azioni.warmGo(b.s, 0);                                     // resta la mobilità
+    expect(b.avvii[0]).toEqual({ sec: 480, label: 'Aerobico', tipo: 'riscaldamento',
+      annuncio: { testo: 'Riscaldamento · Mobilità · 7′', frase: 'Mobilità, 7 minuti' } });
+    await azioni.warm(b.s, 0);
+    void azioni.warmGo(b.s, 1);                                     // dopo l\'ultimo passo: la rampa consigliata della leg press
+    expect(b.avvii[1]).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento',
+      annuncio: { testo: 'Rampa · passo 1/3 · 75 kg × 6', frase: 'Passo di rampa: 75 per 6' } });
+    rampeManuali(b.s.ui).set('vertical-leg-press', false);          // rampa chiusa a mano: la prima serie, come sempre
+    void azioni.warmGo(b.s, 1);
+    expect(b.avvii[2]).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento' });
+    await spuntaSerie(b.s, 'vertical-leg-press', 0);                // a seduta cominciata il riscaldamento non si ripropone
+    await azioni.warm(b.s, 0);
+    void azioni.warmGo(b.s, 1);
+    expect(b.avvii.at(-1)).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento' });
   });
 });
 

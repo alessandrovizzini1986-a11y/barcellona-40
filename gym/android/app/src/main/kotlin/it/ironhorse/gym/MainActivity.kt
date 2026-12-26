@@ -81,6 +81,9 @@ class MainActivity : ComponentActivity(), Guscio {
     private var azioneInAttesa: String? = null
     private var fallito = false
     private var ultimoCrollo = 0L
+
+    /** L'Activity è fra onResume e onPause. Cambia solo lì, e subito dopo si chiama [allineaPrimoPiano]. */
+    private var ripresa = false
     private var sceltaFile: ValueCallback<Array<Uri>>? = null
     private var posizioneInAttesa: Pair<String, GeolocationPermissions.Callback>? = null
 
@@ -153,19 +156,36 @@ class MainActivity : ComponentActivity(), Guscio {
 
     override fun onResume() {
         super.onResume()
-        Processo.inPrimoPiano = true
+        ripresa = true
+        allineaPrimoPiano()
         Avvisi.togliFine(this)   // l'avviso di fine recupero ha fatto il suo: l'utente è tornato
         sicuro("onResume") {
-            web?.onResume()
             // si torna con la rete accesa, o dopo che Android ha tolto la pagina mentre l'app era in background
             if (web == null || errore.isVisible) carica()
         }
     }
 
     override fun onPause() {
-        Processo.inPrimoPiano = false
-        sicuro("onPause") { web?.onPause() }   // mai pauseTimers(): fermerebbe i timer di tutte le WebView
+        ripresa = false
+        allineaPrimoPiano()
         super.onPause()
+    }
+
+    /**
+     * L'UNICO punto in cui cambia «in primo piano». A fine timer deve avvisare uno solo: la pagina quando è
+     * visibile, il guscio (RicevitoreSveglia) quando [Processo.inPrimoPiano] è false. Perciò le due cose si
+     * decidono qui, insieme, e da nessun'altra parte: in primo piano vuol dire Activity ripresa e pagina viva, e la
+     * WebView è in pausa esattamente quando l'Activity lo è. È WebView.onPause() a rendere la pagina «hidden»
+     * (document.visibilityState, evento visibilitychange) anche quando l'Activity è in pausa ma si vede ancora:
+     * la finestra di un permesso, il foglio di condivisione, un dialogo di sistema. Lo fa il motore della WebView;
+     * la sua documentazione non lo promette (vedi README, «Primo piano»).
+     * Si chiama a ogni cambio di [ripresa] e ogni volta che [web] nasce o muore: così anche la WebView rifatta
+     * dopo un crollo parte nello stato giusto. Mai pauseTimers(): fermerebbe i timer di tutte le WebView.
+     */
+    private fun allineaPrimoPiano() {
+        val w = web
+        Processo.inPrimoPiano = ripresa && w != null
+        if (w != null) sicuro("primo piano") { if (ripresa) w.onResume() else w.onPause() }
     }
 
     override fun onDestroy() {
@@ -175,6 +195,7 @@ class MainActivity : ComponentActivity(), Guscio {
                 contenitore.removeView(it)
                 it.destroy()
             }
+            // qui niente allineaPrimoPiano(): onPause è già passato, e un'Activity nuova può essere già davanti
             web = null
         }
         super.onDestroy()
@@ -327,6 +348,7 @@ class MainActivity : ComponentActivity(), Guscio {
         w.addJavascriptInterface(Ponte(this, versioneWebView(), { paginaNostra }), NOME_PONTE)
         contenitore.addView(w, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         web = w
+        allineaPrimoPiano()
         w
     } catch (e: Exception) {
         // Android System WebView assente o in aggiornamento: schermata d'errore invece di un crash
@@ -390,6 +412,7 @@ class MainActivity : ComponentActivity(), Guscio {
             sicuro("onRenderProcessGone") {
                 if (view !== web) return@sicuro
                 web = null
+                allineaPrimoPiano()   // senza pagina avvisa il guscio, anche con l'app davanti
                 paginaNostra = false
                 pronta = false
                 sceltaFile = null
@@ -397,7 +420,7 @@ class MainActivity : ComponentActivity(), Guscio {
                 contenitore.removeView(view)
                 view.destroy()
                 // in background non si ricarica (la memoria manca già): ci pensa onResume
-                if (isFinishing || isDestroyed || !Processo.inPrimoPiano) return@sicuro
+                if (isFinishing || isDestroyed || !ripresa) return@sicuro
                 val ora = SystemClock.elapsedRealtime()
                 val diNuovo = ultimoCrollo != 0L && ora - ultimoCrollo < CROLLI_VICINI_MS
                 ultimoCrollo = ora

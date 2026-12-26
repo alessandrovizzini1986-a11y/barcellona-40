@@ -40,7 +40,7 @@ export async function cercaVersioneApp(d: { fetch: typeof fetch; base: URL; inst
 /** L'avviso: non modale, una riga e due bottoni; `apri` risponde false se il guscio non è riuscito ad aprire il browser. */
 export function mostraAvvisoVersione(doc: Document, v: VersioneApp, d: { apri: (url: string) => boolean; nonSiApre: () => void }): void {
   doc.getElementById('avviso-app')?.remove();
-  const el = doc.createElement('aside');
+  const el = doc.createElement('div');
   el.id = 'avviso-app';
   el.setAttribute('role', 'status');
   const sotto = [v.nome, v.note].filter(Boolean).join(' · ');

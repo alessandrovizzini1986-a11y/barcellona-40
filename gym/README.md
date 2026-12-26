@@ -101,6 +101,35 @@ ogni versione che tocca timer, schermo, condivisione o vista trainer; annotare v
 - [ ] M-IH-04 · azzeramento su iOS con l'anteprima del file non salvata: la copia «pre-azzeramento» si ripristina da
       Dati → Copie di sicurezza.
 
+**App Android** (il guscio in `gym/android`, che carica questo sito e gli mette davanti `window.IronHorseNativo`)
+
+Negli E2E il guscio è un doppio finto (`tests/fabbrica/ponte-finto.ts`): sul telefono vero resta da provare tutto ciò
+che passa dal ponte.
+
+- [ ] A1 · recupero a telefono bloccato: la notifica col conto alla rovescia, e a fine recupero notifica con suono,
+      vibrazione e frase a voce (la musica si abbassa); al rientro nessun suono in ritardo e nessun «recupero perso».
+- [ ] A2 · notifiche negate: al primo recupero il foglio «Ti avviso quando finisce il recupero»; sotto «☀ Schermo» la
+      riga dice che l'avviso arriva solo a voce e «Attiva le notifiche» apre la richiesta di Android. Tolte dalle
+      impostazioni di Android e tornati nell'app, la riga cambia da sola.
+- [ ] A3 · voce: appena aperta l'app il pannello passa da «Suoni» a «Voce» senza toccare nulla; su un telefono senza
+      la voce italiana compare la riga «Sul telefono manca la voce italiana…» e la voce parla lo stesso.
+- [ ] A4 · file (backup in chiaro e cifrato, backup di fine seduta, briefing, dati grezzi dalla Diagnostica): il file è
+      nella cartella Download, l'app dice «Salvato in Download ✔» e subito dopo si apre il foglio di condivisione.
+      Chiuso il foglio senza mandare nulla, il messaggio resta vero. Il messaggio si legge anche col foglio di
+      condivisione aperto?
+- [ ] A5 · azzeramento dello storico: il backup «prima-del-reset» è nei Download prima che i dati spariscano.
+- [ ] A6 · tasto Indietro: chiude una cosa alla volta (tour, foglio, tastierino, cronometro, guida, modalità trainer,
+      pagina dello Storico, scheda), poi manda l'app in secondo piano senza chiuderla.
+- [ ] A7 · widget e scorciatoie dell'icona: «Oggi» e «Storico» aprono la scheda giusta; il widget cambia quando la
+      seduta comincia e quando si chiude, e dopo mezzanotte mostra il giorno dopo anche ad app chiusa.
+- [ ] A8 · primo avvio con lo storico vuoto: «Porta qui il tuo storico», il link del trainer incollato e il file di
+      backup scelto dal selettore di Android.
+- [ ] A9 · «Salva PDF» del report: la stampa di Android col foglio di stile della stampa.
+- [ ] A10 · se la pagina si carica ma l'app non parte (dopo 10 secondi compare il riquadro di soccorso): «Scarica i
+      dati» mette il file nei Download e il bottone lo dice.
+- [ ] A11 · pubblicato un `app/versione.json` con un codice più alto: l'avviso sopra la barra delle schede, «Scarica»
+      apre il file nel browser del telefono.
+
 ## Dove sta cosa
 
 `src/types.ts` (tipi condivisi, non si modifica), `src/costanti.ts`, `src/catalogo/` e `src/data/` (le schede),
@@ -108,3 +137,14 @@ ogni versione che tocca timer, schermo, condivisione o vista trainer; annotare v
 `src/pwa/`, `src/sw/`, `src/timer/`, `src/schermo/`, `src/feedback/`, `src/ui/` (viste e stile), `src/app/` e
 `src/main.ts` (composizione: servizi, avvio, contesto vivo, vista trainer, tour guidato dell'atleta e del trainer in `src/app/tour/`). Test Vitest in `tests/<area>/`,
 E2E in `e2e/<area>/`.
+
+`src/nativo/ponte.ts` è il ponte verso l'app Android (`gym/android`): l'unico punto che tocca `window.IronHorseNativo`,
+con i messaggi del contratto, le capacità dichiarate dal guscio e la consegna dei file. È una foglia: lo usano `src/app/`,
+`pwa/`, `feedback/`, `schermo/`, `timer/` e il salvagente; la UI no, riceve tutto dai Servizi. Nel browser l'oggetto non
+c'è e ogni scelta ricade su ciò che fa il browser. Gli adattatori nativi stanno accanto a quelli del browser
+(`feedback/voce.ts`, `feedback/aptica.ts`, `schermo/controllo-nativo.ts`, `pwa/file.ts`); in `src/app/` c'è ciò che
+l'app ha in più del sito: `android.ts` (lo collega all'avvio, solo col ponte), `indietro.ts` (tasto Indietro),
+`timer-nativo.ts` (il conto alla rovescia tenuto dal guscio), `notifiche-nativo.ts` (permesso delle notifiche),
+`widget-nativo.ts` (dati del widget), `versione-app.ts` (avviso di una versione nuova dell'app). Stile in
+`src/ui/stile/app-android.css`; test in `tests/nativo/` ed `e2e/nativo/`, col guscio finto di
+`tests/fabbrica/ponte-finto.ts`.

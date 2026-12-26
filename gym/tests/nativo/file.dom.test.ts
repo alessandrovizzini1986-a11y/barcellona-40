@@ -1,5 +1,5 @@
-// File e installazione nell'app Android: salvaFile e il salvagente passano dal ponte (foglio di condivisione, poi
-// Download) e ripiegano sul browser quando il ponte non ce la fa; con window.IronHorseNativo l'app è installata.
+// File e installazione nell'app Android: salvaFile e il salvagente passano dal ponte (prima i Download, poi il foglio
+// di condivisione) e ripiegano sul browser quando il ponte non ce la fa; con window.IronHorseNativo l'app è installata.
 // Il browser senza ponte resta quello di tests/pwa/file.dom.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { raccogliSalvagente, scaricaSalvagente } from '../../src/errori/salvagente.ts';
@@ -32,36 +32,31 @@ function navChe() {
 }
 
 describe('salvaFile col ponte', () => {
-  it('capacità «file»: file-condividi col contenuto intero → «condiviso»; né share né <a download>', async () => {
+  it('capacità «file»: nei Download col contenuto intero, poi il foglio di condivisione → «salvato»; né share né <a download>', async () => {
     const win = {}, n = navChe();
     const f = installaPonteFinto({}, win);
-    expect(await salvaFile('ironhorse-backup-2026-12-28.json', blob(), 'application/json', { nav: n.nav, ponte: creaPonte(win) })).toBe('condiviso');
-    expect(f.messaggi).toHaveLength(1);
-    expect(f.messaggi[0]).toMatchObject({ tipo: 'file-condividi', nome: 'ironhorse-backup-2026-12-28.json', mime: 'application/json', titolo: 'ironhorse-backup-2026-12-28.json' });
-    expect(contenuto(f.messaggi[0])).toBe(TESTO);
+    expect(await salvaFile('ironhorse-backup-2026-12-28.json', blob(), 'application/json', { nav: n.nav, ponte: creaPonte(win) })).toBe('salvato');
+    expect(tipi(f)).toEqual(['file-salva', 'file-condividi']);
+    expect(f.messaggi[0]).toMatchObject({ nome: 'ironhorse-backup-2026-12-28.json', mime: 'application/json' });
+    expect(f.messaggi[1]).toMatchObject({ nome: 'ironhorse-backup-2026-12-28.json', titolo: 'ironhorse-backup-2026-12-28.json' });
+    expect(f.messaggi.map(contenuto)).toEqual([TESTO, TESTO]);
     expect(n.condivisi).toEqual([]);
     expect(clic).toEqual([]);
   });
-  it('la condivisione fallisce → file-salva, «scaricato» (il file è nei Download: la riga condividi.android resta vera)', async () => {
+  it('il salvataggio fallisce → solo il foglio di condivisione, «proposto»: nessuno può dire dove sia il file', async () => {
     const win = {};
-    const f = installaPonteFinto({ risposte: { 'file-condividi': KO } }, win);
-    expect(await salvaFile('briefing.md', new Blob(['# x']), 'text/markdown', { ponte: creaPonte(win) })).toBe('scaricato');
-    expect(tipi(f)).toEqual(['file-condividi', 'file-salva']);
+    const f = installaPonteFinto({ risposte: { 'file-salva': KO } }, win);
+    expect(await salvaFile('briefing.md', new Blob(['# x']), 'text/markdown', { ponte: creaPonte(win) })).toBe('proposto');
+    expect(tipi(f)).toEqual(['file-salva', 'file-condividi']);
     expect(f.messaggi[1]).toMatchObject({ nome: 'briefing.md', mime: 'text/markdown' });
     expect(contenuto(f.messaggi[1])).toBe('# x');
     expect(clic).toEqual([]);
-  });
-  it('primaSalva (il backup prima di un azzeramento): solo file-salva, «scaricato»', async () => {
-    const win = {};
-    const f = installaPonteFinto({}, win);
-    expect(await salvaFile('a.json', blob(), 'application/json', { ponte: creaPonte(win), primaSalva: true })).toBe('scaricato');
-    expect(tipi(f)).toEqual(['file-salva']);
   });
   it('tutte e due le vie fallite → il browser: qui <a download>', async () => {
     const win = {};
     const f = installaPonteFinto({ risposte: { 'file-condividi': KO, 'file-salva': KO } }, win);
     expect(await salvaFile('a.json', blob(), 'application/json', { nav: {} as Navigator, ponte: creaPonte(win) })).toBe('scaricato');
-    expect(tipi(f)).toEqual(['file-condividi', 'file-salva']);
+    expect(tipi(f)).toEqual(['file-salva', 'file-condividi']);
     expect(clic).toEqual(['a.json']);
   });
   it('capacità «file» mancante o ponte rotto: il browser, subito e senza messaggi (share resta nel tocco)', async () => {
@@ -79,34 +74,34 @@ describe('salvaFile col ponte', () => {
     expect(await salvaFile('a.json', blob(), 'application/json', { nav: n.nav })).toBe('condiviso');
     expect(n.condivisi).toHaveLength(1);
     const f = installaPonteFinto({}, window);
-    expect(await salvaFile('a.json', blob(), 'application/json', { nav: n.nav })).toBe('condiviso');
-    expect(tipi(f)).toEqual(['file-condividi']);
+    expect(await salvaFile('a.json', blob(), 'application/json', { nav: n.nav })).toBe('salvato');
+    expect(tipi(f)).toEqual(['file-salva', 'file-condividi']);
     expect(n.condivisi).toHaveLength(1);
   });
 });
 
 describe('salvagente col ponte', () => {
-  it('nell\'app: file-condividi col JSON intero, niente <a download>', async () => {
+  it('nell\'app: nei Download col JSON intero e poi il foglio di condivisione, niente <a download>; dice com\'è andata', async () => {
     const f = installaPonteFinto({}, window);
     const s = await raccogliSalvagente('prova', null, creaStorageFinto({ gym_v1: '{"nota":"già"}' }));
-    scaricaSalvagente(s);
-    expect(tipi(f)).toEqual(['file-condividi']);
+    expect(scaricaSalvagente(s)).toBe('salvato');
+    expect(tipi(f)).toEqual(['file-salva', 'file-condividi']);
     expect(f.messaggi[0]).toMatchObject({ mime: 'application/json' });
     expect(String(f.messaggi[0]?.['nome'])).toMatch(/^ironhorse-salvagente-\d{4}-\d\d-\d\d\.json$/);
     expect(JSON.parse(contenuto(f.messaggi[0]))).toEqual(s);
     expect(clic).toEqual([]);
   });
-  it('condivisione fallita → Download; ponte che non consegna o rotto → <a download> come nel browser', async () => {
+  it('salvataggio fallito → solo condivisione; ponte che non consegna o rotto → <a download> come nel browser', async () => {
     const s = await raccogliSalvagente('prova', null, null);
-    const f = installaPonteFinto({ risposte: { 'file-condividi': KO } }, window);
-    scaricaSalvagente(s);
-    expect(tipi(f)).toEqual(['file-condividi', 'file-salva']);
+    const f = installaPonteFinto({ risposte: { 'file-salva': KO } }, window);
+    expect(scaricaSalvagente(s)).toBe('proposto');
+    expect(tipi(f)).toEqual(['file-salva', 'file-condividi']);
     expect(clic).toEqual([]);
     installaPonteFinto({ risposte: { 'file-condividi': KO, 'file-salva': KO } }, window);
-    scaricaSalvagente(s);
+    expect(scaricaSalvagente(s)).toBeNull();
     expect(clic).toHaveLength(1);
     installaPonteFinto({ rotto: 'lancia' }, window);
-    scaricaSalvagente(s);
+    expect(scaricaSalvagente(s)).toBeNull();
     expect(clic).toHaveLength(2);
   });
 });

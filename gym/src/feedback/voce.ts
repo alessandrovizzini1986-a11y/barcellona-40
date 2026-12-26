@@ -135,15 +135,22 @@ export function creaVoce(d: DatiScelta & { win: Window; doc: Document }): Voce {
 /** La voce dell'app Android (capacità «voce» del ponte): stessi livelli, stesso lega(), niente frasi da nascosta (a
  *  pagina nascosta la frase di fine timer la dice il guscio, che la riceve col timer). Una frase nuova interrompe la
  *  precedente, come ss.cancel(). Il motore di sintesi del telefono si prepara da solo e può arrivare dopo la pagina:
- *  disponibile() lo richiede finché non risponde «pronta», poi non lo chiede più. */
+ *  disponibile() lo richiede finché non risponde «pronta», poi non lo chiede più. Con «pronta» il guscio dice anche se
+ *  ha una voce italiana: senza, parla lo stesso (con quella che c'è) e senzaItaliano() lo fa sapere al pannello. */
 export function creaVoceNativa(d: DatiScelta & { ponte: Ponte; doc: Document }): Voce {
   const { lega, livello, scrivi } = creaScelta(d);
-  let pronta = false;
+  let pronta = false, italiano = true;
+  const disponibile = (): boolean => {
+    if (!pronta) {
+      const r = d.ponte.invia({ tipo: 'voce-stato' });
+      pronta = r?.pronta === true;
+      italiano = !pronta || r?.italiano !== false;
+    }
+    return pronta;
+  };
   return {
-    disponibile(): boolean {
-      if (!pronta) pronta = d.ponte.invia({ tipo: 'voce-stato' })?.pronta === true;
-      return pronta;
-    },
+    disponibile,
+    senzaItaliano: () => disponibile() && !italiano,
     sblocca: lega,
     parla(testo: string, forzato?: LivelloVoce): void {
       lega();

@@ -7,6 +7,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { registroPiattaforma } from '../aiuti/piattaforma.ts';
 import { apri, apriCard, card, serieIDB, tocchiAlmeno44 } from '../strumenti/sala.ts';
 import { sedute } from './aiuti.ts';
 
@@ -136,6 +137,51 @@ test('«Oggi» al posto della card: frase, ora d\'arrivo, righe capite da sola; 
   await expect(page.locator('#guidaHost .guida')).toBeVisible();
 });
 
+test('una sola ora d\'arrivo: quella di «Oggi» e del percorso è la stessa che la guida mostra un attimo dopo, riscaldamento compreso', async ({ page }) => {
+  const ora = await page.locator('[data-z="oggi-ora"]').innerText();
+  expect(ora).toMatch(/^\d\d:\d\d$/);
+  await expect(page.locator('[data-testid="percorso-arrivo"]')).toHaveText('🏁 ' + ora);
+  const g = await inizia(page);
+  await expect(g.locator('[data-z="gd-arrivo"]')).toHaveText('arrivo previsto ' + ora);
+  const conRiscaldamento = await arrivo(g);
+  await g.locator('[data-a="gd-warm-salta"]').click();             // saltato: la guida lo toglie, e «Oggi» e il percorso con lei
+  expect(Math.abs(conRiscaldamento - await arrivo(g) - 15)).toBeLessThanOrEqual(1);
+  const senza = (await g.locator('[data-z="gd-arrivo"]').innerText()).replace('arrivo previsto ', '');
+  await g.locator('[data-a="gd-elenco"]').click();
+  await expect(page.locator('[data-z="oggi-ora"]')).toHaveText(senza);
+  await expect(page.locator('[data-testid="percorso-arrivo"]')).toHaveText('🏁 ' + senza);
+});
+
+test('un timer di riscaldamento avviato dall\'elenco: nella guida «Fatto» lo ferma e segna il passo, che non viene riproposto', async ({ page }) => {
+  await page.locator('#warmup [data-a="warmgo"][data-i="0"]').click();
+  await expect(page.locator('#focus-bar [data-testid="fb-tempo"]')).toHaveText('8:00');
+  expect(await sedute(page)).toEqual([]);                           // dall'elenco il timer non segna nulla
+  const g = await inizia(page);
+  await expect(g.locator('[data-z="gd-conto"]')).toBeVisible();
+  await expect(g.locator('.gd-poi')).toHaveText('Aerobico');
+  await g.locator('[data-a="gd-pronto"]').click();                // «Fatto»
+  await expect(g.locator('.gd-eyebrow')).toHaveText('Riscaldamento · 2 di 2');
+  await expect(g.locator('.gd-nome')).toHaveText('Mobilità');
+  expect((await sedute(page))[0]?.['warm']).toEqual({ w0: true });
+});
+
+test('lo stesso per lo stretching avviato dall\'elenco: «Fatto» nella guida lo ferma e lo segna', async ({ page }) => {
+  const g = await allaPrimaSerie(page);
+  await g.locator('[data-a="gd-fatta"]').click();
+  await g.locator('[data-a="gd-pronto"]').click();
+  for (let i = 0; i < 6; i++) await salta(g);
+  await expect(g).toHaveAttribute('data-stato', 'fine');
+  await g.locator('[data-a="gd-elenco"]').click();
+  await page.locator('#stretch [data-a="stretchgo"]').click();
+  expect((await sedute(page))[0]?.['warm']).toBeUndefined();
+  await page.locator('#oggi [data-a="guida"]').click();
+  await expect(g).toHaveAttribute('data-stato', 'stretching');
+  await g.locator('[data-a="gd-pronto"]').click();                // «Fatto»
+  await expect(g).toHaveAttribute('data-stato', 'fine');
+  await expect(g.locator('[data-a="gd-stretch"]')).toHaveText('✓ Stretching fatto');
+  expect((await sedute(page))[0]?.['warm']).toEqual({ stretch: true });
+});
+
 test('riscaldamento: un passo alla volta col suo timer; a tempo scaduto tocca al passo dopo; «Già fatto» lo segna', async ({ page }) => {
   const g = await inizia(page);
   await expect(g.locator('.gd-eyebrow')).toHaveText('Riscaldamento · 1 di 2');
@@ -155,6 +201,8 @@ test('riscaldamento: un passo alla volta col suo timer; a tempo scaduto tocca al
   await expect(g.locator('.gd-eyebrow')).toHaveText('Riscaldamento · 2 di 2');
   await expect(g.locator('.gd-nome')).toHaveText('Mobilità');
   await expect(g.locator('[data-a="gd-warm-via"]')).toHaveText('Avvia 7′');
+  // la voce dice ciò che viene dopo davvero, non la prima serie
+  expect((await registroPiattaforma(page)).parlato.at(-1)).toBe('Vai! Mobilità, 7 minuti');
 
   await g.locator('[data-a="gd-warm"]').click();                  // «Già fatto»
   await expect(g).toHaveAttribute('data-stato', 'rampa');
@@ -204,6 +252,18 @@ test('avvicinamento: i passi della rampa uno alla volta, col recupero fra l\'uno
   await expect(g.locator('.gd-quale')).toHaveText('serie 1 di 5');
   await g.locator('[data-a="gd-elenco"]').click();               // la stessa scelta dell'elenco: lì la rampa è chiusa
   await expect(page.locator('[data-testid="rampa-' + LP + '"]')).toHaveClass(/chiusa/);
+});
+
+test('avvicinamento: «Salta questo esercizio» c\'è anche qui, e porta all\'esercizio dopo con un tocco solo', async ({ page }) => {
+  const g = await inizia(page);
+  await g.locator('[data-a="gd-warm-salta"]').click();
+  await expect(g).toHaveAttribute('data-stato', 'rampa');
+  await expect(g.locator('.gd-lieve')).toHaveText(['Salta l\'avvicinamento', 'Salta questo esercizio']);
+  await accessibile(page, '#guidaHost');
+  await g.locator('[data-a="gd-salta"]').click();
+  await expect(g.locator('.gd-nome')).toContainText('Chin up');
+  await g.locator('[data-a="gd-elenco"]').click();
+  await expect(card(page, LP)).toHaveClass(/saltato/);
 });
 
 test('«Quante ne avevi ancora?» nel recupero di fine esercizio: le risposte dell\'elenco, e non blocca', async ({ page }) => {

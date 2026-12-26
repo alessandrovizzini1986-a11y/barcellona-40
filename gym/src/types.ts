@@ -737,6 +737,9 @@ export interface Aptica { readonly tipo: 'vibrate' | 'switch-ios' | 'nessuna'; v
 export type LivelloVoce = 'off' | 'bassa' | 'media';
 export interface Voce {
   disponibile(): boolean;
+  /** Solo nell'app Android: il motore di sintesi del telefono c'è ma non ha una voce italiana. Parla lo stesso; il
+   *  pannello della voce dice come installarla. */
+  senzaItaliano?(): boolean;
   sblocca(): void;
   /** Niente se la pagina è nascosta o il livello è off (salvo `livello` forzato). */
   parla(testo: string, livello?: LivelloVoce): void;
@@ -882,6 +885,12 @@ export interface ApiLuogo {
 /** Contesto applicativo passato esplicitamente a viste e azioni (nessun singleton globale fuori da main.ts).
  *  C-32: in vista trainer motore, schermo, cassetto, serie, allenamento, luogo, avvisoPerso sono implementazioni
  *  NULLE dichiarate in app/servizi.ts (non scrivono nulla, annotano 'errore' se chiamate) e segreti è in memoria. */
+/** Com'è andata la consegna di un file (pwa/file.ts). Nel browser: 'condiviso' (la condivisione è riuscita), 'scaricato'
+ *  (<a download>), 'annullato' (foglio di condivisione chiuso). Nell'app Android: 'salvato' (il file è nei Download del
+ *  telefono, e il foglio di condivisione si è aperto per chi lo vuole mandare) o 'proposto' (solo il foglio aperto:
+ *  nulla dice che il file sia arrivato da qualche parte, quindi nessuno lo dà per salvato). */
+export type EsitoFile = 'condiviso' | 'scaricato' | 'annullato' | 'salvato' | 'proposto';
+
 export interface Servizi {
   readonly modo: ModoApp;
   readonly cat: Catalogo;
@@ -906,6 +915,9 @@ export interface Servizi {
   /** true solo nell'app Android con la capacità «timer»: a telefono bloccato la fine del timer la segnala il guscio
    *  (notifica, suono, voce). Serve ai testi che parlano di ciò che succede a schermo spento. */
   readonly timerNativo?: boolean;
+  /** Solo nell'app Android, dove quella segnalazione è una notifica: se il permesso c'è (finché il guscio non lo dice
+   *  vale sì) e come chiederlo; l'esito della richiesta arriva con un messaggio. */
+  readonly notifiche?: { attive(): boolean; chiedi(): void } | undefined;
   /**
    * C-03: UNICO modo per eseguire un'azione dell'utente che può scrivere. Chiama fn SUBITO (nessun await prima: il
    * wake lock resta nel gesto) e intercetta sia l'eccezione sincrona sia il rifiuto della promessa: annota('errore'),
@@ -918,12 +930,12 @@ export interface Servizi {
   conferma(testo: string): boolean;
   /** window.prompt iniettato: solo per il nome di una palestra nuova (INV-213). */
   chiedi(testo: string, predefinito: string): string | null;
+  /** true solo nell'app Android con la capacità «file»: i file vanno nei Download del telefono e poi al foglio di
+   *  condivisione. Serve alle etichette che dicono che cosa succede al file. */
+  readonly fileNativo?: boolean;
   /** pwa/file.ts salvaFile(): condivisione file o download con revoca a 60 s. Da chiamare nel tocco, prima di ogni
    *  await lento. C-45: un flusso con un await crittografico (export cifrato, pubblicazione) prima del salvataggio
-   *  passa dalla «consegna in due tempi» di §3.8 (bottone di consegna = attivazione fresca).
-   *  `primaSalva`: per un file che deve esistere sul telefono prima di andare avanti (il backup che precede un
-   *  azzeramento). Conta solo nell'app Android, dove il file va prima nei Download e solo dopo, se non riesce, al foglio
-   *  di condivisione (che risponde appena si apre, non quando il file è arrivato). */
-  salvaFile(nome: string, blob: Blob, tipo: string, opz?: { primaSalva?: boolean }): Promise<'condiviso' | 'scaricato' | 'annullato'>;
+   *  passa dalla «consegna in due tempi» di §3.8 (bottone di consegna = attivazione fresca). */
+  salvaFile(nome: string, blob: Blob, tipo: string): Promise<EsitoFile>;
   adesso(): EpochMs;
 }

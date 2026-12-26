@@ -20,6 +20,7 @@ import it.ironhorse.gym.timer.Avvisi
 import it.ironhorse.gym.timer.MemoriaTimer
 import it.ironhorse.gym.timer.RicevitoreSveglia
 import it.ironhorse.gym.timer.ServizioVoce
+import it.ironhorse.gym.timer.Sveglia
 import it.ironhorse.gym.voce.MotoreVoce
 import org.json.JSONObject
 import org.junit.After
@@ -279,6 +280,40 @@ class FineTimerTest {
         suona(buona)
         suona(buona)
         assertNotNull(notifiche.getNotification(Avvisi.ID_FINE))
+    }
+
+    @Test
+    fun `al rientro la pagina chiede timer-esito e poi manda timer-ferma - il ricordo dell'avviso regge`() {
+        // l'id che manda la pagina: «<id del motore>@<fine>»
+        val id = "rec-7@1767000090000"
+        val sveglia = timer(id = id)
+        assertEquals(id, sveglia.getStringExtra(Sveglia.EXTRA_ID))
+        suona(sveglia)
+        assertTrue(JSONObject(esito(id)).getBoolean("avvisato"))
+        // timer-ferma a sveglia già scattata non è un errore, e non cancella il ricordo
+        assertEquals("""{"ok":true}""", ponte.invia("""{"tipo":"timer-ferma"}"""))
+        assertTrue(JSONObject(esito(id)).getBoolean("avvisato"))
+        assertNotNull("l'avviso resta finché l'utente non torna nell'app", notifiche.getNotification(Avvisi.ID_FINE))
+        // ±15 lascia l'id del motore e cambia la fine: per il guscio è un altro timer, mai avvisato
+        assertEquals("""{"ok":true,"avvisato":false,"alle":0}""", esito("rec-7@1767000105000"))
+        // e il ricordo regge anche al timer dopo, finché quello non avvisa a sua volta
+        timer(id = "rec-8@1767000300000")
+        assertTrue(JSONObject(esito(id)).getBoolean("avvisato"))
+    }
+
+    @Test
+    fun `timer-ferma dopo la scadenza viva - sveglia gia scattata con l'app davanti`() {
+        val id = "rec-7@1767000090000"
+        val sveglia = timer(id = id)
+        Processo.inPrimoPiano = true
+        suona(sveglia)
+        // la pagina ha fatto da sé suono e voce: chiede l'esito, poi ferma
+        assertEquals("""{"ok":true,"avvisato":false,"alle":0}""", esito(id))
+        assertEquals("""{"ok":true}""", ponte.invia("""{"tipo":"timer-ferma"}"""))
+        assertTrue(notifiche.allNotifications.isEmpty())
+        assertTrue(sveglie.scheduledAlarms.isEmpty())
+        assertNull(MemoriaTimer(app).corrente)
+        assertNull(shadowOf(app).nextStartedService)
     }
 
     @Test

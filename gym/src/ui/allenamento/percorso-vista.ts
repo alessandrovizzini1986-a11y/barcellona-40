@@ -1,15 +1,21 @@
 /* «Il percorso di oggi», parte viva (percorso.ts ha modello e HTML): il cavallo che galoppa lungo il profilo quando
    cambia la prossima serie, il dito che scorre sulle serie, l'ora di arrivo che si aggiorna ogni 30 secondi. */
-import type { Servizi } from '../../types.ts';
+import type { EpochMs, Servizi } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { CAVALLO_DEFS, CAVALLO_SVG } from '../componenti/cavallo.ts';
 import { $, riduciMovimento } from '../dom.ts';
 import { costruisciModelloAllenamento, type ModelloAllenamento } from './modello.ts';
 import { altezza, dettaglioHtml, modelloPercorso, percorsoHtml, puntoCavallo, type ModelloPercorso } from './percorso.ts';
 
-export function creaPercorso(s: Servizi, host: HTMLElement): { disegna(m: ModelloAllenamento): void } {
+/** `arrivo`: l'ora d'arrivo da scrivere al posto di quella del percorso (null = la sua): con «Oggi» sulla pagina è
+ *  quella della guida, che conta anche il riscaldamento ancora da fare. */
+export function creaPercorso(s: Servizi, host: HTMLElement, arrivo: () => EpochMs | null = () => null): { disegna(m: ModelloAllenamento): void } {
   const doc = host.ownerDocument, win = doc.defaultView;
   let m: ModelloPercorso | null = null;
+  const modello = (mod: ModelloAllenamento): ModelloPercorso | null => {
+    const p = modelloPercorso(s.dominio, mod, s.contesto().scheda.id, s.adesso());
+    return p && { ...p, arrivo: arrivo() ?? p.arrivo };
+  };
   /** Dove si vede il cavallo e per quale giorno: cambiando giorno non corre, ci si ritrova. */
   let visto: { x: number; y: number; giorno: string } | null = null;
   /** Punto di partenza della corsa non ancora vista: chi spunta le serie è più in basso, il percorso è fuori schermo. */
@@ -58,7 +64,7 @@ export function creaPercorso(s: Servizi, host: HTMLElement): { disegna(m: Modell
   function disegna(mod: ModelloAllenamento): void {
     const el = $('#percorso', host);
     if (!el) return;
-    m = modelloPercorso(s.dominio, mod, s.contesto().scheda.id, s.adesso());
+    m = modello(mod);
     const h = percorsoHtml(m);
     if (h === html && el.firstElementChild) return;       // un ridisegno uguale non ferma il cavallo a metà corsa
     html = h;
@@ -89,7 +95,7 @@ export function creaPercorso(s: Servizi, host: HTMLElement): { disegna(m: Modell
   win?.setInterval(() => {
     const b = $('[data-testid="percorso-arrivo"]', host);
     if (!b || !m || m.qui < 0 || doc.visibilityState !== 'visible') return;
-    const mod = modelloPercorso(s.dominio, costruisciModelloAllenamento(s), s.contesto().scheda.id, s.adesso());
+    const mod = modello(costruisciModelloAllenamento(s));
     if (!mod) return;
     const t = doc.createElement('template');
     t.innerHTML = percorsoHtml(mod);

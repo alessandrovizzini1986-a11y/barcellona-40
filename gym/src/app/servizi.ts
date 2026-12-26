@@ -80,6 +80,8 @@ export const T = {
   degradato: 'Archivio del telefono non raggiungibile: i dati sono nella copia locale. Esporta un backup e riapri l\'app.',
 } as const;
 
+/** App Android: ogni quanto, e per quante volte, si richiede al guscio se il motore di sintesi è pronto. */
+const ATTESA_VOCE_MS = 1000, TENTATIVI_VOCE = 30;
 /** Un controllo d'aggiornamento del SW al rientro al massimo ogni ora (bp-2 §6.1 punto 5, INV-231). */
 export const CONTROLLO_SW_MS = 3_600_000;
 /** Lo stesso avviso arrivato due volte di fila (degradato + avviso, bp-1 §8.4) dà un toast solo. */
@@ -207,6 +209,7 @@ export function creaServizi(d: {
   let ultimoAvviso: { testo: string; il: number } | null = null;
   let viste: Vista[] = [];
   let guida: Guida | null = null;
+  let notifiche: ReturnType<typeof creaNotificheNative> | undefined;
   /** Recupero, plank, RT o modalità trainer: niente banner d'aggiornamento né ricarica a metà serie (bp-2 §6.3). */
   const occupato = (): boolean => motore.attivo() || allenamento.rtInCorsa() || ui.focus.aperto;
 
@@ -258,13 +261,15 @@ export function creaServizi(d: {
     segreti,
     get avvisoPerso() { return avvisoPerso; },
     timerNativo: !trainer && ponte.ha('timer'),
+    get notifiche() { return notifiche; },
+    fileNativo: ponte.ha('file'),
     esegui(nome, fn) {
       azioneProtetta(nome, fn, { toast, dopo: () => { router.invalida('ui'); } })();
     },
     toast,
     conferma: (t) => win.confirm(t),
     chiedi: (t, predefinito) => win.prompt(t, predefinito),
-    salvaFile: (nome, blob, tipo, opz) => salvaFile(nome, blob, tipo, { nav: win.navigator, doc, ponte, ...opz }),
+    salvaFile: (nome, blob, tipo) => salvaFile(nome, blob, tipo, { nav: win.navigator, doc, ponte }),
     adesso,
 
     contestoVivo,
@@ -285,6 +290,7 @@ export function creaServizi(d: {
         motore.riconcilia();                                                          // 3
         if (allenamento.rtInCorsa()) router.invalida('ui');                          // 4
         schermo.aggiorna();                                                           // 5
+        notifiche?.rileggi();                          // app Android: il permesso può essere cambiato nelle impostazioni
         const ora = adesso();                                                         // 6 (INV-231)
         if (registrazione && ora - ultimoControlloSw >= CONTROLLO_SW_MS) {
           ultimoControlloSw = ora;
@@ -364,14 +370,14 @@ export function creaServizi(d: {
     focusBar = fb;
     const timerNativo = s.timerNativo ? creaTimerNativo({ ponte, allenamento: () => allenamento, voce, ora: adesso }) : null;
     // la notifica di fine recupero ha bisogno del permesso: lo si propone a recupero avviato, mai sopra un'altra cosa aperta
-    const notifiche = timerNativo && ponte.ha('notifiche') ? creaNotificheNative({
-      ponte, host: perId(doc, 'sheetHost'), storage, ora: adesso, pianifica, toast,
+    if (timerNativo && ponte.ha('notifiche')) notifiche = creaNotificheNative({
+      ponte, host: perId(doc, 'sheetHost'), storage, ora: adesso, pianifica, toast, suCambio: () => { router.invalida('ui'); },
       libero: () => {
         const t = motore.stato();
         return t !== null && tipoDi(t) === 'recupero' && t.fine > adesso() && doc.visibilityState !== 'hidden'
           && cassetto.aperto() === null && doc.querySelector('#sheetHost .sheet, #tutHost .tut') === null;
       },
-    }) : null;
+    });
     const esegui = creaEsecutoreEffetti({
       vista: () => fb, allenamento: () => allenamento, celebra: () => celebra, voce, aptica, avvisoPerso: ap,
       motore: () => motore, ora: adesso, dopoChiusura: () => { banner.aggiorna(); },
@@ -466,6 +472,15 @@ export function creaServizi(d: {
 
   // §4.2 punto 4 (INV-062): il giorno del boot
   if (!trainer) ui.giorno = giornoAlBoot(dominio, contestoVivo.contesto());
+
+  // app Android: il motore di sintesi del telefono può arrivare dopo la pagina. Lo si richiede ogni secondo, e quando è
+  // pronto il pannello passa da «Suoni» a «Voce» da solo, senza aspettare un tocco
+  if (ponte.ha('voce') && !voce.disponibile()) {
+    const riprova = (restano: number): void => {
+      pianifica(() => { if (voce.disponibile()) router.invalida('ui'); else if (restano > 1) riprova(restano - 1); }, ATTESA_VOCE_MS);
+    };
+    riprova(TENTATIVI_VOCE);
+  }
 
   // §4.2 punto 6
   let togliAscolto = archivio.ascolta((e) => { s.gestoreEventi(e); });

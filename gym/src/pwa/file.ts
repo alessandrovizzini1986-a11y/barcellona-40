@@ -3,14 +3,13 @@
    nel tocco, prima di ogni await lento (C-45: chi ha un await crittografico prima passa dal bottone di consegna).
    C-34: su Android .json e .md finiscono quasi sempre nel download; il tipo MIME non si cambia per aggirarlo.
    Nell'app Android (capacità «file» del ponte) la WebView non ha né share né <a download>: il file va al guscio, che
-   apre il foglio di condivisione ('condiviso') o, se non ci riesce, lo salva nei Download ('scaricato'). Lì 'condiviso'
-   vuol dire «foglio aperto» (il guscio risponde subito) e 'annullato' non esiste. */
+   lo salva nei Download e poi apre il foglio di condivisione ('salvato'); se non riesce a salvarlo resta il foglio
+   ('proposto': nessuno può dire dove sia finito il file). Vedi consegnaFile in nativo/ponte.ts. */
 import { COSTANTI } from '../costanti.ts';
 import { annota, tentaAsync } from '../errori/diagnostica.ts';
 import { consegnaFile, creaPonte, type Ponte } from '../nativo/ponte.ts';
+import type { EsitoFile as Esito } from '../types.ts';
 import { registraCicloVita } from './ciclo-vita.ts';
-
-type Esito = 'condiviso' | 'scaricato' | 'annullato';
 
 function scarica(file: File, doc: Document): Esito {
   const url = URL.createObjectURL(file);
@@ -37,16 +36,13 @@ function scarica(file: File, doc: Document): Esito {
   return 'scaricato';
 }
 
-/** `primaSalva`: nell'app Android il file va prima nei Download e solo se non riesce al foglio di condivisione (per un
- *  file che deve esistere sul telefono prima di andare avanti). Nel browser non cambia nulla. */
-export function salvaFile(nome: string, blob: Blob, tipo: string,
-  d: { nav?: Navigator; doc?: Document; ponte?: Ponte; primaSalva?: boolean } = {}): Promise<Esito> {
+export function salvaFile(nome: string, blob: Blob, tipo: string, d: { nav?: Navigator; doc?: Document; ponte?: Ponte } = {}): Promise<Esito> {
   const nav = d.nav ?? navigator;
   const doc = d.doc ?? document;
   const file = new File([blob], nome, { type: tipo });
   const ponte = d.ponte ?? creaPonte();
   if (!ponte.ha('file')) return conBrowser(file, nav, doc);
-  return tentaAsync('file', file.arrayBuffer().then((b) => consegnaFile(ponte, nome, tipo, new Uint8Array(b), d.primaSalva)), 'avviso')
+  return tentaAsync('file', file.arrayBuffer().then((b) => consegnaFile(ponte, nome, tipo, new Uint8Array(b))), 'avviso')
     .then((e) => e ?? conBrowser(file, nav, doc));
 }
 

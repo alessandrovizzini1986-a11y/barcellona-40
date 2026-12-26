@@ -6,13 +6,13 @@
    dentro s.esegui(nome, () => azioni.x(…)), che intercetta eccezioni sincrone e promesse rifiutate.
    La seduta nasce SOLO qui (assicuraSessione dentro modifica, INV-015, C-30), col luogo riconosciuto (C-35). */
 import type {
-  AzioniSerie, BersaglioCassetto, DatoRT, EpochMs, GiornoPiatto, InfoCella, LivelloVoce, ModalitaSchermo, MotivoModifica,
+  AnnuncioTimer, AzioniSerie, BersaglioCassetto, DatoRT, EpochMs, GiornoPiatto, InfoCella, LivelloVoce, ModalitaSchermo, MotivoModifica,
   Rir, Servizi, Sessione, Stato, ValoreCella,
 } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { assicuraSessione, uidSeduta } from '../../persistenza/bonifica.ts';
 import { esitoChiusura } from '../../dominio/chiusura.ts';
-import { giornoCompleto, partnerDi, saltato, togliSalto } from '../../dominio/giorno.ts';
+import { esercizioAttivo, giornoCompleto, partnerDi, saltato, togliSalto } from '../../dominio/giorno.ts';
 import { statSessione } from '../../dominio/metriche.ts';
 import { nomeLato, numVoce, valoreMostrato } from '../../dominio/prossima.ts';
 import { RAMPA_REC_TRA_PASSI_S } from '../../dominio/rampa.ts';
@@ -213,6 +213,26 @@ const accumula = (d: DatoRT, adesso: EpochMs): void => {
   d.start = null;
 };
 
+/** C-18: ciò che un timer annuncia quando dopo viene il passo k della rampa (Focus Bar e voce). */
+const annuncioRampa = (k: number, n: number, passo: { kg: number; rip: number }): AnnuncioTimer => ({
+  testo: 'Rampa · passo ' + String(k + 1) + '/' + String(n) + ' · ' + fmtNum(passo.kg) + ' kg × ' + String(passo.rip),
+  frase: 'Passo di rampa: ' + numVoce(passo.kg) + ' per ' + String(passo.rip),
+});
+
+/** Dalla Scheda 3 (prima la voce dice sempre la prima serie, come la 1.0): ciò che il timer del passo i del riscaldamento
+ *  annuncia quando dopo non viene la prima serie ma un altro passo ancora da fare o l'avvicinamento, gli stessi che la
+ *  guida mostra a tempo scaduto. null = la prossima serie, come sempre. */
+function dopoRiscaldamento(s: Servizi, c: Corrente, i: number): AnnuncioTimer | null {
+  const g = c.giorno, ses = c.sessione;
+  if (c.ctx.scheda.id < 3 || !g || (ses && statSessione(ses).serie > 0)) return null;
+  const dopo = c.ctx.scheda.riscaldamento.find((_, j) => j !== i && !ses?.warm?.[`w${j}`]);
+  if (dopo) return { testo: 'Riscaldamento · ' + dopo.n + ' · ' + String(dopo.min) + '′', frase: dopo.n + ', ' + String(dopo.min) + ' minuti' };
+  const ex = esercizio(g, esercizioAttivo(g, ses) ?? '');
+  const r = ex ? modelloRampa(s, g, ex, ses, rampeManuali(s.ui).get(ex.id)) : null;
+  const k = r?.aperta ? r.passi.findIndex((x) => !x.fatta) : -1, passo = r?.passi[k];
+  return r && passo ? annuncioRampa(k, r.passi.length, passo) : null;
+}
+
 export const azioni: {
   inizia(s: Servizi, focus: boolean): Promise<void>;
   togliSpunta(s: Servizi, exId: string, i: number): Promise<void>;
@@ -409,9 +429,10 @@ export const azioni: {
 
   /** INV-105: timer di min·60 s con il nome della voce; nessuna scrittura nella seduta. */
   warmGo(s, i) {
-    const v = corrente(s).ctx.scheda.riscaldamento[i];
+    const c = corrente(s), v = c.ctx.scheda.riscaldamento[i];
     if (!v) return nulla();
-    s.motore.avvia({ sec: v.min * 60, label: v.n, tipo: 'riscaldamento' });
+    const annuncio = dopoRiscaldamento(s, c, i);
+    s.motore.avvia({ sec: v.min * 60, label: v.n, tipo: 'riscaldamento', ...(annuncio ? { annuncio } : {}) });
     s.toast(testo('timer.riscaldamento'), 'good');
     s.avvisoPerso.chiudi();
     gesto(s);
@@ -557,13 +578,7 @@ export const azioni: {
     if (fare) {
       const n = r.passi.length, dopo = r.passi[k + 1];
       if (dopo) {
-        s.motore.avvia({
-          sec: RAMPA_REC_TRA_PASSI_S, label: 'Rampa · ' + ex.nome, tipo: 'rampa', cavallo: false,
-          annuncio: {
-            testo: 'Rampa · passo ' + String(k + 2) + '/' + String(n) + ' · ' + fmtNum(dopo.kg) + ' kg × ' + String(dopo.rip),
-            frase: 'Passo di rampa: ' + numVoce(dopo.kg) + ' per ' + String(dopo.rip),
-          },
-        });
+        s.motore.avvia({ sec: RAMPA_REC_TRA_PASSI_S, label: 'Rampa · ' + ex.nome, tipo: 'rampa', cavallo: false, annuncio: annuncioRampa(k + 1, n, dopo) });
       } else if (ex.rec > 0) {
         s.motore.avvia({ sec: ex.rec, label: 'Rampa finita · si parte', tipo: 'rampa', cavallo: false });
       }

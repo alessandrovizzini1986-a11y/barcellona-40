@@ -160,14 +160,17 @@ export function base64(byte: Uint8Array): string {
   return btoa(s);
 }
 
-/** Consegna di un file dall'app Android: il foglio di condivisione, e se non si apre la cartella Download.
- *  `primaSalva` inverte l'ordine, per i file che devono esistere sul telefono prima di andare avanti: la risposta al
- *  foglio di condivisione arriva quando si apre, non quando il file è arrivato da qualche parte.
+/** Consegna di un file dall'app Android, uguale per tutti i file: prima nella cartella Download del telefono, poi il
+ *  foglio di condivisione per chi lo vuole mandare. 'salvato' solo se il guscio dice di averlo scritto nei Download: il
+ *  foglio di condivisione risponde quando si apre, non quando il file è arrivato da qualche parte, quindi da solo è
+ *  'proposto' e non promette nulla. Prima di Android 10 il guscio non può scrivere nei Download e a file-salva apre lui
+ *  il foglio (lo dice con `dove: "condivisione"`): è 'proposto', senza aprirne un secondo.
  *  null = non consegnato (capacità assente o entrambe le vie fallite): chi chiama ripiega sul browser. */
-export function consegnaFile(ponte: Ponte, nome: string, mime: string, byte: Uint8Array, primaSalva = false): 'condiviso' | 'scaricato' | null {
+export function consegnaFile(ponte: Ponte, nome: string, mime: string, byte: Uint8Array): 'salvato' | 'proposto' | null {
   if (!ponte.ha('file')) return null;
   const f: FileNativo = { nome, mime, base64: base64(byte) };
-  const condividi = (): 'condiviso' | null => (ponte.invia({ tipo: 'file-condividi', ...f, titolo: nome }) ? 'condiviso' : null);
-  const salva = (): 'scaricato' | null => (ponte.invia({ tipo: 'file-salva', ...f }) ? 'scaricato' : null);
-  return primaSalva ? salva() ?? condividi() : condividi() ?? salva();
+  const dove = ponte.invia({ tipo: 'file-salva', ...f })?.dove;
+  if (dove === 'condivisione') return 'proposto';
+  const aperto = ponte.invia({ tipo: 'file-condividi', ...f, titolo: nome }) !== null;
+  return dove === 'Download' ? 'salvato' : aperto ? 'proposto' : null;
 }

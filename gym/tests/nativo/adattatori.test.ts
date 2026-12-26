@@ -78,6 +78,18 @@ describe('voce nativa', () => {
     expect(b.voce.disponibile()).toBe(true);
     expect(b.finto.messaggi).toEqual([{ tipo: 'voce-stato' }, { tipo: 'voce-stato' }, { tipo: 'voce-stato' }]);
   });
+  it('motore senza voce italiana (voce-stato): la voce c\'è e parla, senzaItaliano() lo dice; non pronta, non lo dice ancora', () => {
+    const b = voce({ risposte: { 'voce-stato': { ok: true, pronta: true, italiano: false } } });
+    expect(b.voce.senzaItaliano?.()).toBe(true);
+    expect(b.voce.disponibile()).toBe(true);
+    b.voce.parla('Vai!');
+    expect(parlate(b)).toHaveLength(1);
+    expect(voce().voce.senzaItaliano?.()).toBe(false);
+    const fredda = voce({ risposte: { 'voce-stato': { ok: true, pronta: false, italiano: false } } });
+    expect(fredda.voce.senzaItaliano?.()).toBe(false);
+    fredda.finto.risposte['voce-stato'] = { ok: true, pronta: true, italiano: false };
+    expect(fredda.voce.senzaItaliano?.()).toBe(true);
+  });
   it('ponte rotto o voce non pronta: nessuna eccezione, nessuna frase, non disponibile', () => {
     const rotto = voce({ rotto: 'lancia' });
     expect(rotto.voce.disponibile()).toBe(false);

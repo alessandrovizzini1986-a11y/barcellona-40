@@ -112,7 +112,7 @@ export async function avviaProprietario(): Promise<void> {
   }
   // app Android: tasto Indietro, scorciatoie e widget, primo avvio, versione nuova dell'app (prima che main.ts mandi «pronto»)
   const ponte = creaPonte(win);
-  if (ponte.presente) collegaAndroid(s, { ponte, doc, win, tour });
+  if (ponte.presente) tenta('avvio.android', () => { collegaAndroid(s, { ponte, doc, win, tour }); }, 'errore');
   const base = import.meta.env.BASE_URL;
   const reg = registraSW({ base, firmaPagina: firmaDocumento(doc, base), aggiornamento: s.aggiornamento });   // INV-242
   void tentaAsync('avvio.sw', reg.then(async (r) => {

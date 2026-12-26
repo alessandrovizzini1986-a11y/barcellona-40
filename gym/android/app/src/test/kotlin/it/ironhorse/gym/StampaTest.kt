@@ -8,8 +8,9 @@ import android.print.PrintDocumentAdapter
 import android.print.PrintJob
 import android.print.PrintManager
 import it.ironhorse.gym.ponte.Ponte
+import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -22,14 +23,15 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.annotation.RealObject
-import org.robolectric.util.ReflectionHelpers
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowContextImpl
 
 /** Il messaggio stampa: la finestra di stampa di Android, chiesta dall'Activity sul thread principale. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], shadows = [StampaTest.StampanteFinta::class])
 class StampaTest {
 
-    /** Al posto del gestore di stampa: si segna chi ha chiesto di stampare, con che nome e su quale thread. */
+    /** Al posto del gestore di stampa: si segna a quale gestore è stato chiesto di stampare, con che nome e su quale thread. */
     @Implements(PrintManager::class)
     class StampanteFinta {
         @RealObject
@@ -38,30 +40,46 @@ class StampaTest {
         @Suppress("unused", "UNUSED_PARAMETER")
         @Implementation
         fun print(nome: String, adattatore: PrintDocumentAdapter?, attributi: PrintAttributes?): PrintJob? {
-            lavori += Lavoro(nome, ReflectionHelpers.getField(vero, "mContext"), Looper.myLooper() == Looper.getMainLooper())
+            lavori += Lavoro(nome, vero, Looper.myLooper() == Looper.getMainLooper())
             return null
         }
 
-        data class Lavoro(val nome: String, val contesto: Context, val sulPrincipale: Boolean)
+        data class Lavoro(val nome: String, val gestore: PrintManager, val sulPrincipale: Boolean)
 
         companion object {
             val lavori = mutableListOf<Lavoro>()
         }
     }
 
-    @Before
-    fun pulisci() = StampanteFinta.lavori.clear()
-
     /**
-     * L'Activity con la pagina dell'app dentro e, se [conStampa], il servizio di stampa. Robolectric quel servizio
-     * non ce l'ha: il gestore di stampa si prende prima di dichiararlo presente, così esiste (ed è quello finto).
+     * Sotto Robolectric l'Activity di norma prende in prestito il contesto dell'applicazione; qui ha il suo, come
+     * su un telefono, così il suo gestore di stampa si distingue da quello dell'applicazione.
      */
+    @Before
+    fun prepara() {
+        StampanteFinta.lavori.clear()
+        System.setProperty(CONTESTO_PROPRIO, "true")
+    }
+
+    @After
+    fun ripristina() {
+        System.clearProperty(CONTESTO_PROPRIO)
+    }
+
+    /** Il gestore di stampa dell'Activity: distinto da quello dell'applicazione, a cui Android rifiuta la stampa. */
+    private val dellActivity: PrintManager = Shadow.newInstanceOf(PrintManager::class.java)
+
+    /** L'Activity con la pagina dell'app dentro, il suo gestore di stampa e, se [conStampa], il servizio di stampa. */
     private fun avvia(conStampa: Boolean = true): MainActivity =
         Robolectric.buildActivity(MainActivity::class.java).setup().get().also {
             shadowOf(it.web).webViewClient.onPageStarted(it.web, BuildConfig.URL_APP, null)
-            assertNotNull(it.getSystemService(PrintManager::class.java))
+            Shadow.extract<ShadowContextImpl>(it.baseContext).setSystemService(Context.PRINT_SERVICE, dellActivity)
             shadowOf(it.packageManager).setSystemFeature(PackageManager.FEATURE_PRINTING, conStampa)
         }
+
+    private companion object {
+        const val CONTESTO_PROPRIO = "robolectric.createActivityContexts"
+    }
 
     private fun MainActivity.invia(json: String): String =
         (shadowOf(web).getJavascriptInterface("IronHorseNativo") as Ponte).invia(json)
@@ -74,7 +92,8 @@ class StampaTest {
         shadowOf(Looper.getMainLooper()).idle()
         val lavoro = StampanteFinta.lavori.single()
         assertEquals("ironhorse-report-2026-01-07", lavoro.nome)
-        assertSame("Android stampa solo per un'Activity", a, lavoro.contesto)
+        assertSame("Android stampa solo per un'Activity", dellActivity, lavoro.gestore)
+        assertNotSame(dellActivity, a.applicationContext.getSystemService(PrintManager::class.java))
         assertTrue(lavoro.sulPrincipale)
     }
 
