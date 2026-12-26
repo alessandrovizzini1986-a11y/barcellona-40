@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I due livelli bitmap li genera icone.mjs dall'icona della PWA. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/fondo" />
+    <foreground android:drawable="@mipmap/ic_avvio_primo_piano" />
+    <monochrome android:drawable="@mipmap/ic_avvio_mono" />
+</adaptive-icon>

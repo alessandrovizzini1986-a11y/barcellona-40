@@ -1,13 +1,15 @@
 /* Punto d'ingresso (contratto §3.14, §4.2 punto 1, §4.5; bp-5 §8.2–§8.3). La sentinella (public/sentinella.js) è già
    attiva dal <head>. Qui: CSS, gestore globale degli errori (toast generico, al massimo uno ogni 10 s), versione,
    modo dall'URL (INV-010) e avvio protetto: un'eccezione prima del primo disegno → schermata «IronHorse non è partito»
-   con «Riprova», «Scarica i dati grezzi» e «Copia dettagli». */
+   con «Riprova», «Scarica i dati grezzi» e «Copia dettagli». Ad avvio finito, riuscito o no, l'app Android riceve
+   «pronto» e toglie la sua schermata d'apertura. */
 import './ui/stile/indice.css';
 import { modoDaUrl } from './condivisione/trainer.ts';
 import { avviaProtetto } from './errori/confine.ts';
 import { annota, impostaVersione, ripulisci, tenta, tentaAsync, testoDiagnostica } from './errori/diagnostica.ts';
 import { installaGestoreGlobale } from './errori/globale.ts';
 import { raccogliSalvagente, scaricaSalvagente } from './errori/salvagente.ts';
+import { creaPonte } from './nativo/ponte.ts';
 import { creaToast } from './ui/componenti/toast.ts';
 import { T } from './ui/dati/fogli.ts';
 import { esc } from './ui/dom.ts';
@@ -62,4 +64,5 @@ function schermataErrore(e: unknown): void {
   document.body.prepend(el);
 }
 
-void avviaProtetto(() => (modo === 'trainer' ? avviaTrainer(vista) : avviaProprietario()), { schermataErrore });
+void avviaProtetto(() => (modo === 'trainer' ? avviaTrainer(vista) : avviaProprietario()), { schermataErrore })
+  .then(() => { creaPonte(window).invia({ tipo: 'pronto' }); });

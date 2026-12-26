@@ -11,14 +11,30 @@ import { LAMPO_MS } from './motore.ts';
 import { tipoDi } from './nucleo.ts';
 import type { EffettoTimer } from './nucleo.ts';
 
+/** La frase della scadenza viva (INV-140): stop del plank, «Esercizio finito. Ora: …» col cavallo, altrimenti «Vai! …».
+ *  `prossima` è la frase della prossima serie (o l'annuncio del timer); col plank non si legge. Nell'app Android è la
+ *  stessa frase che il guscio dice al posto della pagina quando è nascosta. */
+export function fraseScadenza(t: StatoTimer, prossima: () => string): string {
+  const tipo = tipoDi(t);
+  if (tipo === 'plank') return FRASI.stopPlank;
+  const f = prossima();
+  if (t.cavallo === true && tipo !== 'rampa') return f ? FRASI.esercizioFinito + f : FRASI.fine;
+  return FRASI.vai + f;
+}
+
 export function creaEsecutoreEffetti(d: {
   vista: () => VistaTimer; allenamento: () => AllenamentoPerTimer; celebra: () => Celebrazioni;
   voce: Voce; aptica: Aptica; avvisoPerso: AvvisoPerso; motore: () => MotoreTimer; ora: () => EpochMs;
   /** es. il banner d'aggiornamento può comparire */
   dopoChiusura?: () => void;
+  /** App Android: true se il guscio ha già avvisato la fine di questo timer (notifica, suono, voce) mentre l'app non
+   *  era in primo piano. Allora qui niente segnali in ritardo (vibrazione, suono, voce, cavallo) e niente avviso perso;
+   *  tutto il resto come sempre: la barra col lampo, il plank che segna la serie, il recupero che parte ancorato. */
+  giaAvvisato?: (t: StatoTimer) => boolean;
 }): (e: EffettoTimer) => void {
   const testoProssima = (t: StatoTimer): string | null => t.annuncio?.testo ?? d.allenamento().testoProssima();
-  const fraseProssima = (t: StatoTimer): string => t.annuncio?.frase ?? d.allenamento().fraseProssima();
+  const frase = (t: StatoTimer): string => fraseScadenza(t, () => t.annuncio?.frase ?? d.allenamento().fraseProssima());
+  const giaAvvisato = (t: StatoTimer): boolean => d.giaAvvisato?.(t) === true;
   /** Lampo dell'ultima scadenza viva: LAMPO_MS da quando la si applica qui, non da t.fine (bp-2 §8.5: un rientro con
    *  1,5 s di ritardo è una scadenza viva e il lampo, unico segnale visivo su iPhone, gli spetta intero). */
   let lampoDi: { fine: EpochMs; dal: EpochMs } | null = null;
@@ -37,7 +53,7 @@ export function creaEsecutoreEffetti(d: {
   }
 
   /** Il plank finito segna la serie da solo (INV-128) passando da P08; C-13: senza seduta valida non scrive nulla. */
-  function plank(t: StatoTimer, viva: boolean): void {
+  function plank(t: StatoTimer, viva: boolean, muto: boolean): void {
     const al = d.allenamento();
     const esito = al.segnaPlank(t.exId ?? '', t.idx ?? 0, t.tot, t.fine, viva, t.sessId ?? null);
     const conRecupero = esito.segnata && esito.restano > 0 && esito.recSec > 0;
@@ -47,7 +63,7 @@ export function creaEsecutoreEffetti(d: {
     if (viva && !conRecupero) d.motore().ferma();
     const base = { tipo: 'plank' as const, fineAlle: t.fine, label: t.label };
     if (!esito.segnata) {
-      d.avvisoPerso.mostra({ ...base, prossima: testoProssima(t) }, d.ora());
+      if (!muto) d.avvisoPerso.mostra({ ...base, prossima: testoProssima(t) }, d.ora());
       return;
     }
     const fineRec = t.fine + esito.recSec * 1000;
@@ -68,37 +84,37 @@ export function creaEsecutoreEffetti(d: {
       if (fineRec - d.ora() > COSTANTI.timer.tolleranzaRitardoMs) avvia();
       else dati.fineRecuperoAlle = fineRec;
     }
+    if (muto) return;
     dati.prossima = testoProssima(t);
     d.avvisoPerso.mostra(dati, d.ora());
   }
 
   function viva(t: StatoTimer): void {
-    const tipo = tipoDi(t);
+    const tipo = tipoDi(t), muto = giaAvvisato(t);
     if (tipo === 'plank') {
-      d.aptica.vibra('esercizio', 'sistema');
-      d.voce.parla(FRASI.stopPlank);
-      plank(t, true);
+      if (!muto) {
+        d.aptica.vibra('esercizio', 'sistema');
+        d.voce.parla(frase(t));
+      }
+      plank(t, true, muto);
       return;
     }
     lampoDi = { fine: t.fine, dal: d.ora() };
-    if (t.cavallo === true && tipo !== 'rampa') {
-      d.celebra().cavallata();                       // galoppo incluso
-      const f = fraseProssima(t);
-      d.voce.parla(f ? FRASI.esercizioFinito + f : FRASI.fine);
-    } else {
-      d.aptica.vibra('recupero', 'sistema');         // recupero, riscaldamento, stretching, rampa: mai cavallo nella rampa
-      d.voce.parla(FRASI.vai + fraseProssima(t));
+    if (!muto) {
+      if (t.cavallo === true && tipo !== 'rampa') d.celebra().cavallata();   // galoppo incluso
+      else d.aptica.vibra('recupero', 'sistema');    // recupero, riscaldamento, stretching, rampa: mai cavallo nella rampa
+      d.voce.parla(frase(t));
     }
     mostra({ k: 'mostra', restanteMs: 0, frazione: 0, scaduto: true });   // la Focus Bar riceve il lampo, per ultima
   }
 
   function persa(t: StatoTimer): void {
-    const tipo = tipoDi(t);
+    const tipo = tipoDi(t), muto = giaAvvisato(t);
     if (tipo === 'plank') {
-      plank(t, false);
+      plank(t, false, muto);
       return;
     }
-    d.avvisoPerso.mostra({ tipo, fineAlle: t.fine, label: t.label, prossima: testoProssima(t) }, d.ora());
+    if (!muto) d.avvisoPerso.mostra({ tipo, fineAlle: t.fine, label: t.label, prossima: testoProssima(t) }, d.ora());
   }
 
   return (e: EffettoTimer): void => {

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Costruisce l'APK di IronHorse.
+#   ./costruisci.sh [debug|release] [URL]
+# URL (facoltativo) è il sito che la WebView carica: per un server di prova, per esempio
+#   ./costruisci.sh debug http://localhost:4173/barcellona-40/gym/      (http passa solo in debug e solo verso localhost)
+# Senza URL vale il sito pubblicato. L'APK release esce NON firmato: si firma dopo con apksigner (vedi README).
+set -euo pipefail
+cd "$(dirname "$0")"
+
+variante="${1:-debug}"
+url="${2:-}"
+case "$variante" in
+  debug)   compito=assembleDebug;   apk=app/build/outputs/apk/debug/app-debug.apk ;;
+  release) compito=assembleRelease; apk=app/build/outputs/apk/release/app-release-unsigned.apk ;;
+  *) echo "uso: $0 [debug|release] [URL]" >&2; exit 2 ;;
+esac
+
+# L'SDK: ANDROID_HOME, oppure sdk.dir in local.properties, oppure il posto dove lo mette il README.
+if [ -z "${ANDROID_HOME:-}" ] && [ ! -f local.properties ] && [ -d /home/user/android-sdk ]; then
+  export ANDROID_HOME=/home/user/android-sdk
+fi
+
+# Dove Maven Central risponde «429 Too Many Requests»: SPECCHIO_MAVEN=1 ./costruisci.sh …
+specchio=()
+if [ -n "${SPECCHIO_MAVEN:-}" ]; then specchio=(--init-script gradle/specchio-maven.init.gradle.kts); fi
+
+./gradlew ${specchio[@]+"${specchio[@]}"} ":app:$compito" ${url:+"-PurlApp=$url"}
+ls -l "$apk"

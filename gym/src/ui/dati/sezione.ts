@@ -17,7 +17,8 @@ import { NOME_SPAZIO, URL_CREA_PERMESSO, URL_CREA_SPAZIO, creaSincronia, valutaP
 import { preparaPubblicazione } from '../../condivisione/pubblica.ts';
 import { scaricaArchivio } from '../../condivisione/trainer.ts';
 import { ripristinaDalSito } from '../../condivisione/ripristino.ts';
-import { annota, testoDiagnostica, tentaAsync } from '../../errori/diagnostica.ts';
+import { CHIAVI_LS } from '../../costanti.ts';
+import { annota, tenta, testoDiagnostica, tentaAsync } from '../../errori/diagnostica.ts';
 import { contaChiuse } from '../../persistenza/anello.ts';
 import { azzera } from '../../persistenza/azzera.ts';
 import { applicaPiano, descriviPiano, modoAmmesso, pianificaImport, preparaImport } from '../../persistenza/importa.ts';
@@ -29,8 +30,8 @@ import { $, delega, grezzo, html } from '../dom.ts';
 import { fmtData, fmtOra } from '../formato.ts';
 import { NOME_TRAINER, testo } from '../testi.ts';
 import {
-  apriConsegna, chiediChiave, chiediPassphrase, confermaPiano, copia, foglioCopie, foglioDiagnostica, foglioQuarantena, informa,
-  mostraLink, nuovaPassphrase, T as TF,
+  apriConsegna, chiediChiave, chiediPassphrase, confermaPiano, copia, foglioCopie, foglioDiagnostica, foglioPrimoAvvio, foglioQuarantena,
+  informa, mostraLink, nuovaPassphrase, T as TF,
 } from './fogli.ts';
 
 /** Testi nuovi di P06 che non stanno nel catalogo di ui/testi.ts (P07): rapporto P06. I bottoni della 1.0 (r.959–983)
@@ -77,6 +78,7 @@ const T = {
   diagnostica: '🩺 Diagnostica',
   quarantena: '🧩 Dati messi da parte ({n})',
   versione: 'Versione app: {v}',
+  versioneAndroid: 'App Android: {v}',
   versioneNessuna: '— · ',
   installa: 'Aggiungi IronHorse alla schermata Home: in Safari i dati spariscono dopo 7 giorni senza aprire l\'app.',
   degradato: 'Archivio del telefono non raggiungibile: i dati sono nella copia locale. Esporta un backup e riapri l\'app.',
@@ -113,7 +115,12 @@ const installata = (): boolean => {
 const testoErrore = (e: unknown): string => (e instanceof ErroreCifratura ? messaggioCifratura(e.codice, 'app-backup') : testo('errore.azione'));
 
 export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<string | null>; installazione: 'ios' | 'nessuno';
-  rapporto: RapportoAvvio | null; idb: IDBFactory | null; storage: Storage | null }): { disegna(host: HTMLElement): void; apriExport(): void; proponiBackupFine(): void; sincronia: Sincronia } {
+  rapporto: RapportoAvvio | null; idb: IDBFactory | null; storage: Storage | null;
+  /** Ciò che P12 sa già (pwa/installazione.ts, che conosce anche l'app Android); senza, lo si guarda qui. */
+  installata?: boolean;
+  /** Nell'app Android il nome della sua versione (dal ponte), per la riga accanto a «Versione app»; '' nel browser. */
+  appAndroid?: string }): { disegna(host: HTMLElement): void; apriExport(): void; proponiBackupFine(): void; proponiPrimoAvvio(): void;
+    sincronia: Sincronia } {
   const collegati = new WeakSet<HTMLElement>();
   let host: HTMLElement | null = null;
   /** Letti in modo asincrono a ogni disegno (solo lettura): undefined = non ancora letti. */
@@ -384,6 +391,18 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     });
   };
 
+  /** App Android appena installata (lo chiede app/android.ts ad avvio finito): con lo storico vuoto, le due strade che
+   *  esistono già qui, il ripristino dal sito col link del trainer e l'import di un backup. «Comincio da zero» resta
+   *  scritto sul telefono; chiuso in un altro modo, il foglio torna al prossimo avvio finché lo storico è vuoto. */
+  const proponiPrimoAvvio = (): void => {
+    if (stato().sessioni.length > 0 || tenta('dati.benvenuto', () => d.storage?.getItem(CHIAVI_LS.benvenutoApp)) === '1') return;
+    foglioPrimoAvvio(hostFogli(), {
+      ripristina: () => { s.esegui('ripristina', ripristina); },
+      importa: (f) => { s.esegui('importa', () => importaFile(f)); },
+      daZero: () => { tenta('dati.benvenuto', () => { d.storage?.setItem(CHIAVI_LS.benvenutoApp, '1'); }, 'avviso'); },
+    });
+  };
+
   /* ───────── import ───────── */
 
   const importaFile = (f: File): Promise<void> | undefined => unaVolta('importa', async () => {
@@ -530,7 +549,8 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     return azzera(s.archivio, tipo, {
       scaricaBackup: () => {
         const { nome, blob } = backupInChiaro(stato(), dati());
-        return s.salvaFile(nome.replace('ironhorse-backup-', DIDASCALIA_PRIMA_DEL_RESET), blob, 'application/json').then((e) => e !== 'annullato');
+        return s.salvaFile(nome.replace('ironhorse-backup-', DIDASCALIA_PRIMA_DEL_RESET), blob, 'application/json', { primaSalva: true })
+          .then((e) => e !== 'annullato');
       },
       storage: d.storage,
     }).then((esito) => {
@@ -610,7 +630,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
     const avvio = d.rapporto?.avvisi ?? [];
     foglioDiagnostica(hostFogli(), {
       testo: (avvio.length ? 'Avvio: ' + avvio.join(' · ') + '\n\n' : '')
-        + testoDiagnostica({ ua: globalThis.navigator.userAgent, standalone: installata(), modalita: s.archivio.modalita }),
+        + testoDiagnostica({ ua: globalThis.navigator.userAgent, standalone: d.installata ?? installata(), modalita: s.archivio.modalita }),
       offline: (v ?? null) === null, toast,
       salvagente: () => { s.esegui('salvagente', () => raccogliSalvagente('manuale', d.idb, d.storage).then((x) => { scaricaSalvagente(x, doc()); })); },
     });
@@ -670,6 +690,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
           ${st.quarantena.length ? html`<button type="button" class="btn grow" data-a="quarantena">${T.quarantena.replace('{n}', String(st.quarantena.length))}</button>` : ''}
         </div>
         <p class="muted dati-nota" id="versioneApp" data-testid="versione-app">${T.versione.replace('{v}', versioneNota === undefined ? '…' : versioneNota ?? '— · ' + testo('diagnostica.offlineOff'))}</p>
+        ${d.appAndroid ? html`<p class="muted dati-nota" data-testid="versione-android">${T.versioneAndroid.replace('{v}', d.appAndroid)}</p>` : ''}
       </div>`.grezzo;
   };
 
@@ -731,6 +752,7 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
      *  o flusso dopo la scelta) scarica il salvagente: il catch di proteggiVista non lo vedrebbe mai (C-03). */
     apriExport() { esegui('esporta', conSalvagente(() => { sceltaBackup(true); })); },
     proponiBackupFine,
+    proponiPrimoAvvio,
     sincronia,
     disegna(h) {
       host = h;

@@ -903,6 +903,9 @@ export interface Servizi {
   readonly segreti: DepositoSegreti;
   /** C-14: per chiudere l'avviso «recupero perso» a una spunta qualsiasi (bp-2 §8.6). */
   readonly avvisoPerso: { chiudi(): void };
+  /** true solo nell'app Android con la capacità «timer»: a telefono bloccato la fine del timer la segnala il guscio
+   *  (notifica, suono, voce). Serve ai testi che parlano di ciò che succede a schermo spento. */
+  readonly timerNativo?: boolean;
   /**
    * C-03: UNICO modo per eseguire un'azione dell'utente che può scrivere. Chiama fn SUBITO (nessun await prima: il
    * wake lock resta nel gesto) e intercetta sia l'eccezione sincrona sia il rifiuto della promessa: annota('errore'),
@@ -917,7 +920,10 @@ export interface Servizi {
   chiedi(testo: string, predefinito: string): string | null;
   /** pwa/file.ts salvaFile(): condivisione file o download con revoca a 60 s. Da chiamare nel tocco, prima di ogni
    *  await lento. C-45: un flusso con un await crittografico (export cifrato, pubblicazione) prima del salvataggio
-   *  passa dalla «consegna in due tempi» di §3.8 (bottone di consegna = attivazione fresca). */
-  salvaFile(nome: string, blob: Blob, tipo: string): Promise<'condiviso' | 'scaricato' | 'annullato'>;
+   *  passa dalla «consegna in due tempi» di §3.8 (bottone di consegna = attivazione fresca).
+   *  `primaSalva`: per un file che deve esistere sul telefono prima di andare avanti (il backup che precede un
+   *  azzeramento). Conta solo nell'app Android, dove il file va prima nei Download e solo dopo, se non riesce, al foglio
+   *  di condivisione (che risponde appena si apre, non quando il file è arrivato). */
+  salvaFile(nome: string, blob: Blob, tipo: string, opz?: { primaSalva?: boolean }): Promise<'condiviso' | 'scaricato' | 'annullato'>;
   adesso(): EpochMs;
 }

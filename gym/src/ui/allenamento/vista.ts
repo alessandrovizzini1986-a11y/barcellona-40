@@ -159,7 +159,9 @@ function daHtml(doc: Document, h: string): Element | null {
   return t.content.firstElementChild;
 }
 
-export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
+/** `guida`: l'istanza di «una serie alla volta», per chi la chiude da fuori (app/servizi.ts la passa al tasto Indietro
+ *  dell'app Android); null in vista trainer. */
+export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista & { readonly guida: Guida | null } {
   const doc = host.ownerDocument, win = doc.defaultView;
   /** Cronometro EMOM/AMRAP (Scheda 3): solo per il proprietario, nel foglio di #sheetHost. */
   const blocco: ControlloBlocco | null = s.modo === 'proprietario' && win
@@ -174,7 +176,7 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
   let scorriAlPrimo = false;
   let tick: number | null = null;
 
-  const pannelli = (): string => pannelloVoce(s.voce.disponibile(), s.voce.livello()) + pannelloSchermo(s.schermo.modalita());
+  const pannelli = (): string => pannelloVoce(s.voce.disponibile(), s.voce.livello()) + pannelloSchermo(s.schermo.modalita(), s.timerNativo === true);
 
   /* Anello dell'hero (SPEC Forge §4.1). L'hero si riscrive con innerHTML a ogni tasto, quindi una transizione CSS non
      partirebbe mai: l'arco lo anima la WAAPI (stroke-dashoffset, eccezione dichiarata di §5) e la percentuale la conta
@@ -482,5 +484,5 @@ export function creaVistaAllenamento(s: Servizi, host: HTMLElement): Vista {
     delega(fh, 'change', cambio);
   }
 
-  return { id: 'allenamento', host, genDisegnata: -1, disegna, aggiorna };
+  return { id: 'allenamento', host, genDisegnata: -1, disegna, aggiorna, guida };
 }

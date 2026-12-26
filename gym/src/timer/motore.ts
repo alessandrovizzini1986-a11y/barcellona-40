@@ -17,6 +17,10 @@ export function creaMotoreTimer(d: {
   esegui: (e: EffettoTimer) => void; dopoCambio: () => void;
   /** C-14: dopo ogni avvia() (precaricamento del cavallo, chiusura dell'avviso perso: lo collega P12). */
   dopoAvvio?: (t: StatoTimer) => void;
+  /** Lo stato rimasto in fondo a ogni giro (avvio, ±15, riconciliazione, ogni secondo a pagina visibile) e dopo
+   *  ferma(); null = nessun timer. Arriva dopo gli effetti: chi tiene un doppio del timer fuori dalla pagina (il conto
+   *  alla rovescia dell'app Android) lo aggiorna quando la scadenza è già stata gestita qui. */
+  dopoStato?: (t: StatoTimer | null) => void;
   uid: () => string; ascoltaStorage?: (cb: () => void) => () => void;
 }): MotoreTimer {
   const K = CHIAVI_LS.timer;
@@ -51,6 +55,7 @@ export function creaMotoreTimer(d: {
   /** Un effetto che lancia (Focus Bar, plank, voce, festa) si annota e non ferma il conto: come il setInterval della
    *  1.0 (r.2797), il giro dopo arriva comunque. */
   const esegui = (e: EffettoTimer): void => { tenta('timer', () => { d.esegui(e); }, 'errore'); };
+  const osserva = (t: StatoTimer | null): void => { tenta('timer', () => { d.dopoStato?.(t); }, 'errore'); };
 
   function ciclo(): void {
     annullaH();
@@ -63,6 +68,7 @@ export function creaMotoreTimer(d: {
         esegui({ k: 'chiudi' });
         segnaAttivo(false);
       }
+      osserva(null);
       return;
     }
     const visibile = d.visibile();
@@ -79,6 +85,7 @@ export function creaMotoreTimer(d: {
       if (gen !== g) return;
       if (e.k === 'scadenza-viva') viva = true;
     }
+    osserva(stato);
     if (stato && visibile) {
       const adesso = d.ora();
       if (viva) lampoFino = adesso + LAMPO_MS;
@@ -109,6 +116,7 @@ export function creaMotoreTimer(d: {
       rimuovi();
       esegui({ k: 'chiudi' });
       attivoNoto = false;
+      osserva(null);
       d.dopoCambio();
     },
     aggiungi(delta: 15 | -15): void {

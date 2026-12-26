@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Il timer: la sveglia esatta di fine recupero (da Android 13 senza chiedere niente; su Android 12 è il
+         permesso che l'utente può togliere), e il servizio breve che dice la frase quando l'app non è aperta. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- La posizione la chiede la pagina (riconosce la palestra): il permesso si domanda solo in quel momento. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- Da Android 11 il motore della voce si trova solo dichiarando che lo si cerca. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <!-- Niente copie fuori dal telefono: nello spazio della WebView ci sono segreti (permesso GitHub, chiave del
+         trainer). allowBackup spegne le copie fino ad Android 11, le regole di estrazione quelle da Android 12. -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/estrazione_dati"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_avvio"
+        android:label="@string/app_nome"
+        android:networkSecurityConfig="@xml/rete"
+        android:theme="@style/Tema.IronHorse.Avvio"
+        tools:targetApi="s">
+
+        <!-- singleTask: un'Activity sola, e scorciatoie o widget la riaprono senza ricaricare la pagina.
+             configChanges completi: rotazione, tema, tastiera e simili non ricreano l'Activity (né la WebView).
+             Solo verticale, come la PWA: è una scelta (lint la sconsiglia per tablet e Chrome OS). -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|layoutDirection|colorMode|fontScale|fontWeightAdjustment|grammaticalGender"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            tools:targetApi="34">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/scorciatoie" />
+        </activity>
+
+        <!-- Dove arrivano le scorciatoie dell'icona: passa l'azione a MainActivity e si chiude (Scorciatoia.kt).
+             Android apre le scorciatoie a nome dell'app, quindi non serve esportarla; il task a parte (affinità
+             vuota) è ciò che viene svuotato al posto di quello dell'app. -->
+        <activity
+            android:name=".Scorciatoia"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- La sveglia di fine timer: la manda solo AlarmManager per conto dell'app. -->
+        <receiver
+            android:name=".timer.RicevitoreSveglia"
+            android:exported="false" />
+
+        <!-- Dice la frase di fine timer quando l'app non è in primo piano; dura quanto la frase. -->
+        <service
+            android:name=".timer.ServizioVoce"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Il widget «Prossimo allenamento». Gli aggiornamenti li manda Android, che arriva anche a un receiver
+             non esportato. -->
+        <receiver
+            android:name=".widget.WidgetProssimo"
+            android:exported="false"
+            android:label="@string/widget_nome">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_prossimo" />
+        </receiver>
+
+        <!-- I file da condividere (backup, report): un'altra app li legge solo da qui, solo dalla cartella
+             cache/condivisi, e solo col permesso temporaneo che le dà il foglio di condivisione. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.file"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/percorsi_file" />
+        </provider>
+    </application>
+
+</manifest>

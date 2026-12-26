@@ -1,5 +1,6 @@
 /* «Una serie alla volta» (ui/allenamento/guida.ts, IronHorse 3): a tutto schermo, una cosa per volta. L'unico colore è
-   l'alone --aura dietro al numero: ambra = lavora, ciano = recupera, verde = fatto. Si animano solo transform e opacity. */
+   l'alone --aura dietro al numero: ambra = lavora (serie, riscaldamento, avvicinamento), ciano = recupera (e stretching),
+   verde = fatto. Si animano solo transform e opacity. */
 @import '@fontsource/sora/latin-200.css';
 @import '@fontsource/sora/latin-300.css';
 @import '@fontsource/sora/latin-600.css';
@@ -8,7 +9,7 @@
 .guida{--aura:var(--ambra);--gd-display:'Sora',var(--font);position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;
   background:var(--e0);color:var(--testo);
   padding:calc(env(safe-area-inset-top) + 18px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 16px) max(20px,env(safe-area-inset-left))}
-.guida[data-stato="recupero"]{--aura:var(--ciano)}
+.guida[data-stato="recupero"],.guida[data-stato="stretching"]{--aura:var(--ciano)}
 .guida[data-stato="fine"]{--aura:var(--ok)}
 .gd-aura{position:absolute;left:50%;top:40%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--aura) 32%,transparent),color-mix(in srgb,var(--aura) 8%,transparent) 55%,transparent 72%);
@@ -22,8 +23,9 @@
 .gd-barra i.ok{background:var(--testo)}
 .gd-barra i.no{background:var(--testo-off)}
 .gd-barra i.ora{background:var(--aura);box-shadow:0 0 10px var(--aura)}
-.gd-alta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--testo-2)}
-.gd-alta button{min-height:var(--tocco);padding:0 0 0 18px;font-size:13.5px;font-weight:700;color:var(--testo-2)}
+.gd-alta{display:flex;align-items:center;margin-top:6px;font-size:13px;color:var(--testo-2)}
+.gd-alta span{flex:1}
+.gd-alta button{min-width:var(--tocco);min-height:var(--tocco);padding:0 0 0 18px;font-size:13.5px;font-weight:700;color:var(--testo-2)}
 
 .gd-centro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .gd-nome{font-family:var(--gd-display);font-weight:300;font-size:22px;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
@@ -34,10 +36,13 @@
 .gd-per span{font-size:17px;color:var(--testo-2)}
 .gd-prima{margin-top:14px;font-size:13.5px;color:var(--testo-2)}
 .gd-eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--testo-2)}
+.gd-eyebrow+.gd-nome{margin-top:10px}
+.gd-dice{margin-top:16px;max-width:320px;font-size:13.5px;line-height:1.5;color:var(--testo-2);text-wrap:pretty}
 .gd-conto{font-size:clamp(64px,24vw,96px)}
-.gd-poi{margin-top:12px;font-size:14.5px;color:var(--testo-2);max-width:230px}
+.gd-poi{margin-top:12px;font-size:14.5px;color:var(--testo-2);max-width:230px;text-wrap:balance}
 .gd-poi b{color:var(--testo);font-weight:700}
-.gd-anello{position:absolute;width:min(300px,78vw);height:min(300px,78vw);transform:rotate(-90deg)}
+.gd-cerchio{position:relative;flex:none;width:min(300px,78vw,46svh);height:min(300px,78vw,46svh);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gd-anello{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .gd-anello circle{fill:none;stroke-width:3}
 .gd-anello .b{stroke:var(--linea-2)}
 .gd-anello .f{stroke:var(--aura);stroke-linecap:round}
@@ -46,10 +51,23 @@
 .gd-via{height:76px;border-radius:38px;background:var(--aura);color:var(--inchiostro);font-family:var(--gd-display);font-weight:600;font-size:20px;
   box-shadow:0 14px 50px color-mix(in srgb,var(--aura) 42%,transparent);transition:transform var(--dur-tocco) var(--ease)}
 .gd-via:active{transform:scale(.97)}
-.guida[data-stato="recupero"] .gd-via{background:var(--e3);color:var(--testo);border:1px solid var(--linea-2);box-shadow:none}
+/* mentre un conto alla rovescia corre (recupero, riscaldamento, stretching) il bottone non chiama: si può aspettare */
+.gd-via.gd-quieta{background:var(--e3);color:var(--testo);border:1px solid var(--linea-2);box-shadow:none}
 .gd-lieve{align-self:center;min-height:var(--tocco);padding:0 16px;font-size:13.5px;font-weight:700;color:var(--testo-2)}
+.gd-lievi{display:flex;justify-content:center}
+.gd-ok{color:var(--aura)}
 .gd-tempi{display:flex;gap:10px}
 .gd-tempi button{flex:1;height:52px;border-radius:26px;background:var(--e2);border:1px solid var(--linea-2);font-weight:700;font-size:15px;color:var(--testo)}
+
+/* «Quante ne avevi ancora?» sotto l'anello del recupero di fine esercizio */
+.gd-rir{margin-top:14px}
+.gd-rir p{font-size:14.5px;font-weight:700}
+.gd-rir p span{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--testo-2)}
+.gd-rir div{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.gd-rir button{width:50px;height:50px;border-radius:50%;background:var(--e2);border:1px solid var(--linea-2);font-family:var(--gd-display);font-weight:300;font-size:19px;color:var(--testo);
+  transition:transform var(--dur-tocco) var(--ease)}
+.gd-rir button:active{transform:scale(.94)}
+.gd-rir button[aria-pressed="true"]{background:var(--aura);border-color:var(--aura);color:var(--inchiostro);font-weight:600}
 
 .gd-cavallo{width:150px;margin-bottom:14px}
 .gd-cavallo svg{display:block;width:100%;height:auto}
@@ -59,6 +77,23 @@
 .gd-cifre div{min-width:112px;padding:14px 10px;border-radius:22px;background:var(--e2);border:1px solid var(--linea)}
 .gd-cifre b{display:block;font-family:var(--gd-display);font-weight:300;font-size:30px}
 .gd-cifre span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--testo-2)}
+/* alla fine, prima di «Chiudi e salva»: lo stretching proposto e la nota, tutti e due facoltativi */
+.gd-dopo{text-align:center}
+.gd-dopo p{font-size:14.5px;color:var(--testo-2)}
+.gd-dopo p b{color:var(--testo);font-weight:700}
+.gd-dopo p span{display:block;margin-top:2px;font-size:12.5px}
+.gd-dopo .gd-tempi{margin-top:10px}
+.gd-notina{align-self:center;max-width:100%;min-height:var(--tocco);padding:4px 16px;font-size:13.5px;font-weight:700;line-height:1.4;color:var(--testo-2)}
+.gd-notina small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.gd-notina span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:400;color:var(--testo)}
+
+/* il foglio della nota (apriFoglio su #sheetHost, sopra la guida) */
+.gd-foglio h3{font-family:'Sora',var(--font);font-weight:300;font-size:22px;letter-spacing:-.02em}
+.gd-foglio textarea{display:block;width:100%;min-height:132px;margin:14px 0 16px;padding:14px 16px;border-radius:22px;background:var(--e1);border:1px solid var(--linea-2);
+  font-size:16px;line-height:1.5;resize:none}
+.gd-foglio button{width:100%;height:60px;border-radius:30px;background:var(--testo);color:var(--inchiostro);font-family:'Sora',var(--font);font-weight:600;font-size:18px;
+  transition:transform var(--dur-tocco) var(--ease)}
+.gd-foglio button:active{transform:scale(.97)}
 
 /* a guida aperta: la barra del recupero non serve (c'è l'anello), cassetto e fogli passano sopra */
 body.guida-aperta{overflow:hidden}
@@ -66,6 +101,8 @@ body.guida-aperta #focus-bar,body.guida-aperta #btnSu,body.guida-aperta .blk-pil
 /* i messaggi in alto, sotto la riga dell'arrivo: in basso coprivano «Salta» e il bottone */
 body.guida-aperta #toasts{z-index:calc(var(--z-focus) + 3);top:calc(env(safe-area-inset-top) + 74px);bottom:auto}
 body.guida-aperta #sheetHost .sheet{z-index:var(--z-foglio-alto)}
+/* schermi bassi: alla fine ci sono anche stretching e nota, il cavallo si fa più piccolo */
+@media (max-height:680px){.gd-cavallo{width:112px;margin-bottom:8px}}
 @media (prefers-reduced-motion:reduce){.gd-aura{animation:none}}
 @media print{#guidaHost{display:none}}
 

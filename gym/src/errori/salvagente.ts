@@ -4,6 +4,7 @@
    lettura e con un tempo massimo, stato, meta e snapshot di IndexedDB. MAI i segreti né la diagnostica.
    Il file lo riconosce la pipeline d'import (formato 'ironhorse-salvagente', bp-1 formati.ts). */
 import { COSTANTI, IDB } from '../costanti.ts';
+import { consegnaFile, creaPonte } from '../nativo/ponte.ts';
 import { annota, tenta } from './diagnostica.ts';
 
 export const CHIAVI_SALVAGENTE = ['gym_v1', 'gym_v1_bak', 'palestra_dati_v1', 'gym_timer_v1', 'gym_voce', 'gym_noauto', 'gym_tut_v1'] as const;
@@ -96,11 +97,15 @@ export async function raccogliSalvagente(motivo: string, idb: IDBFactory | null,
 
 const due = (n: number): string => String(n).padStart(2, '0');
 
-/** <a download> diretto, in chiaro (in emergenza conta recuperare), revoca dell'URL dopo 60 s. */
+/** <a download> diretto, in chiaro (in emergenza conta recuperare), revoca dell'URL dopo 60 s. Nell'app Android, dove
+ *  <a download> non funziona, il file passa dal ponte: foglio di condivisione, altrimenti cartella Download. */
 export function scaricaSalvagente(s: Salvagente, doc: Document = document): void {
   const d = new Date();
   const nome = 'ironhorse-salvagente-' + String(d.getFullYear()) + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()) + '.json';
-  const url = URL.createObjectURL(new Blob([JSON.stringify(s, null, 1)], { type: 'application/json' }));
+  const testo = JSON.stringify(s, null, 1);
+  const ponte = creaPonte(doc.defaultView ?? globalThis);
+  if (tenta('salvagente.nativo', () => consegnaFile(ponte, nome, 'application/json', new TextEncoder().encode(testo)), 'avviso')) return;
+  const url = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
   const a = doc.createElement('a');
   a.href = url;
   a.download = nome;

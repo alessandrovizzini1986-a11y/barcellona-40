@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Il raggio delle card dell'app (r). Da Android 12 vale quello che il telefono dà a tutti i widget. -->
+    <dimen name="widget_raggio">22dp</dimen>
+</resources>

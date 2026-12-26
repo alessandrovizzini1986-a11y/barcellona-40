@@ -60,6 +60,12 @@ describe('T-SW-01 classifica', () => {
     expect(c(u('og-palestra.jpg'))).toBeNull();
     expect(c(u('altro.js'))).toBeNull();
   });
+  it('app/ resta al browser: né cache né shell, nemmeno per chi apre il link del file dell\'app', () => {
+    expect(c(u('app/versione.json'))).toBeNull();
+    expect(c(u('app/ironhorse.apk'), 'GET', 'navigate')).toBeNull();
+    expect(c(u('app/'), 'GET', 'navigate')).toBeNull();
+    expect(c(u('application'), 'GET', 'navigate')).toBe('navigazione');
+  });
 });
 
 describe('T-SW-02 chiaveNavigazione', () => {

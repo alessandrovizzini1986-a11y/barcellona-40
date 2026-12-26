@@ -12,6 +12,8 @@ export const PREFISSI_NOSTRI = ['gym-', 'ironhorse-'] as const;
 /** C-23: la navigazione è cache-first e non ha attese; resta solo quella dei dati. */
 export const ATTESA_RETE_DATI_MS = 6000;
 export const FILE_DATI = ['storico.enc.json', 'storico.json'] as const;
+/** Fuori dal service worker: lì stanno il file dell'app Android e versione.json (build/precache.ts li esclude). */
+export const CARTELLA_APP = 'app/';
 export const INTESTAZIONE_REV = 'X-IH-Rev';
 /** 'rete' | 'cache': la pagina dice «copia salvata, non aggiornata» quando vale 'cache'. */
 export const INTESTAZIONE_ORIGINE = 'X-IH-Origine';
@@ -37,6 +39,9 @@ export function classifica(url: URL, metodo: string, modo: RequestMode, scope: U
   if (metodo !== 'GET') return null;
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return null;   // fuori scope: passa
   const rel = relativo(url, scope);
+  // app/: il file dell'app Android e versione.json. Mai dalla cache, nemmeno come navigazione: chi apre il link per
+  // scaricare l'app riceverebbe la shell al posto del file
+  if (rel.startsWith(CARTELLA_APP)) return null;
   if (modo === 'navigate') return 'navigazione';
   if ((FILE_DATI as readonly string[]).includes(rel)) return 'dati';
   if (precache.has(rel)) return 'precache';

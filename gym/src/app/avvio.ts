@@ -11,6 +11,7 @@ import { dataLocale } from '../catalogo/calendario.ts';
 import { ripristinaDalSito } from '../condivisione/ripristino.ts';
 import { chiuseConSerie, statSessione } from '../dominio/metriche.ts';
 import { annota, collegaDeposito, collegaSegreti, impostaVersione, tenta, tentaAsync } from '../errori/diagnostica.ts';
+import { creaPonte } from '../nativo/ponte.ts';
 import { apriArchivio } from '../persistenza/archivio.ts';
 import { sessioneInCorso } from '../persistenza/bonifica.ts';
 import { registraCicloVita } from '../pwa/ciclo-vita.ts';
@@ -18,6 +19,7 @@ import { firmaDocumento, registraSW, versioneSW } from '../pwa/registra.ts';
 import { delega } from '../ui/dom.ts';
 import { confermaPiano } from '../ui/dati/fogli.ts';
 import { testo } from '../ui/testi.ts';
+import { collegaAndroid } from './android.ts';
 import { VERSIONE, VERSIONE_APP, creaServizi, perId, type ServiziApp } from './servizi.ts';
 import { creaTour } from './tour/motore.ts';
 import { puoPartireAtleta, tourDaVedere } from './tour/partenza.ts';
@@ -68,7 +70,7 @@ export async function avviaProprietario(): Promise<void> {
     // la scheda del Contesto vivo appena c'è (C-05: quella della seduta in corso), prima quella del calendario
     schedaAttivaId: () => servizi?.contesto().scheda.id ?? catalogo.schedaPerData(dataLocale(Date.now())).id,
     persistenzaStorage: 'storage' in win.navigator ? win.navigator.storage : null,
-    installata: tenta('avvio', () => win.matchMedia('(display-mode: standalone)').matches) ?? false,
+    installata: creaPonte(win).presente || (tenta('avvio', () => win.matchMedia('(display-mode: standalone)').matches) ?? false),
   });
   const kv = archivio.kv;
   collegaDeposito(kv ? {
@@ -108,6 +110,9 @@ export async function avviaProprietario(): Promise<void> {
       if (tourDaVedere(storage, CHIAVI_LS.tourAtleta) && puoPartireAtleta(s, doc)) tour.apri(PERCORSO_ATLETA, 'auto');
     }, COSTANTI.tutorial.avvioMs);                                                       // D-T4 (era INV-228)
   }
+  // app Android: tasto Indietro, scorciatoie e widget, primo avvio, versione nuova dell'app (prima che main.ts mandi «pronto»)
+  const ponte = creaPonte(win);
+  if (ponte.presente) collegaAndroid(s, { ponte, doc, win, tour });
   const base = import.meta.env.BASE_URL;
   const reg = registraSW({ base, firmaPagina: firmaDocumento(doc, base), aggiornamento: s.aggiornamento });   // INV-242
   void tentaAsync('avvio.sw', reg.then(async (r) => {

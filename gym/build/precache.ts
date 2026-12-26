@@ -7,9 +7,11 @@ import { join } from 'node:path';
 /** [percorso relativo allo scope, POSIX e senza «./», rev]. */
 export type VocePrecache = readonly [percorso: string, rev: string];
 
-/** Esclusi: il SW stesso, le mappe, i dati (strategia propria), le immagini OG (solo per gli scraper), i file nascosti. */
+/** Esclusi: il SW stesso, le mappe, i dati (strategia propria), le immagini OG (solo per gli scraper), i file nascosti
+ *  e tutto ciò che sta sotto app/ (il file dell'app Android e versione.json: mai nell'offline, sempre dalla rete). */
 export function escludiPredefinito(rel: string): boolean {
   return rel === 'sw.js'
+    || rel.startsWith('app/')
     || rel.endsWith('.map')
     || rel === 'storico.enc.json'
     || rel === 'storico.json'

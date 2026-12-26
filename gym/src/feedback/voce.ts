@@ -1,8 +1,11 @@
 /* Voce astratta (contratto §3.7, bp-2 §11, INV-135/136): livelli off · bassa · media per seduta, sintesi italiana.
    Niente frasi da nascosta (una frase tardiva è peggio del silenzio). Nessuna modifica a navigator.audioSession:
-   'playback' fermerebbe la musica in cuffia. */
+   'playback' fermerebbe la musica in cuffia.
+   Nell'app Android la WebView non ha la sintesi vocale: creaVoceNativa parla col motore del telefono attraverso il ponte
+   (che abbassa la musica delle altre app per la durata della frase), con gli stessi livelli e la stessa scelta salvata. */
 import { CHIAVI_LS, COSTANTI } from '../costanti.ts';
 import { annota } from '../errori/diagnostica.ts';
+import type { Ponte } from '../nativo/ponte.ts';
 import type { LivelloVoce, Voce } from '../types.ts';
 
 const LIVELLI: readonly LivelloVoce[] = ['off', 'bassa', 'media'];
@@ -35,24 +38,10 @@ export function scegliVoce(voci: readonly SpeechSynthesisVoice[]): SpeechSynthes
   return voci.find((v) => /^it[-_]IT/i.test(v.lang) && v.localService) ?? voci.find((v) => /^it/i.test(v.lang)) ?? null;
 }
 
-export function creaVoce(d: {
-  win: Window; doc: Document; storage: Pick<Storage, 'getItem' | 'setItem'> | null; sessioneCorrente: () => string | null;
-}): Voce {
-  const ss: SpeechSynthesis | null = 'speechSynthesis' in d.win ? d.win.speechSynthesis : null;
-  const enunciato = (testo: string): SpeechSynthesisUtterance =>
-    new (d.win as Window & typeof globalThis).SpeechSynthesisUtterance(testo);
-  let voceIt: SpeechSynthesisVoice | null = null;
-  let cercata = false;
-  let sbloccata = false;
-  ss?.addEventListener('voiceschanged', () => { voceIt = null; cercata = false; });
+interface DatiScelta { storage: Pick<Storage, 'getItem' | 'setItem'> | null; sessioneCorrente: () => string | null }
 
-  const scelta = (): SpeechSynthesisVoice | null => {
-    if (!cercata && ss) {
-      voceIt = scegliVoce(ss.getVoices());
-      cercata = voceIt !== null;
-    }
-    return voceIt;
-  };
+/** La scelta del livello (gym_voce) e il suo legame con la seduta: uguale per la voce del browser e per quella nativa. */
+function creaScelta(d: DatiScelta): { lega: () => void; livello: () => LivelloVoce; scrivi: (l: LivelloVoce, sessId: string | null) => void } {
   const leggi = (): string | null => {
     try {
       return d.storage?.getItem(CHIAVI_LS.voce) ?? null;
@@ -75,6 +64,26 @@ export function creaVoce(d: {
     if (!s || s.sess !== null) return;
     const id = d.sessioneCorrente();
     if (id !== null) scrivi(s.lvl, id);
+  };
+  return { lega, livello: () => livelloVoce(d.sessioneCorrente(), leggi()), scrivi };
+}
+
+export function creaVoce(d: DatiScelta & { win: Window; doc: Document }): Voce {
+  const ss: SpeechSynthesis | null = 'speechSynthesis' in d.win ? d.win.speechSynthesis : null;
+  const enunciato = (testo: string): SpeechSynthesisUtterance =>
+    new (d.win as Window & typeof globalThis).SpeechSynthesisUtterance(testo);
+  let voceIt: SpeechSynthesisVoice | null = null;
+  let cercata = false;
+  let sbloccata = false;
+  ss?.addEventListener('voiceschanged', () => { voceIt = null; cercata = false; });
+  const { lega, livello, scrivi } = creaScelta(d);
+
+  const scelta = (): SpeechSynthesisVoice | null => {
+    if (!cercata && ss) {
+      voceIt = scegliVoce(ss.getVoices());
+      cercata = voceIt !== null;
+    }
+    return voceIt;
   };
 
   const voce: Voce = {
@@ -117,8 +126,36 @@ export function creaVoce(d: {
         annota('debug', 'voce', e);
       }
     },
-    livello: () => livelloVoce(d.sessioneCorrente(), leggi()),
+    livello,
     impostaLivello: scrivi,
   };
   return voce;
+}
+
+/** La voce dell'app Android (capacità «voce» del ponte): stessi livelli, stesso lega(), niente frasi da nascosta (a
+ *  pagina nascosta la frase di fine timer la dice il guscio, che la riceve col timer). Una frase nuova interrompe la
+ *  precedente, come ss.cancel(). Il motore di sintesi del telefono si prepara da solo e può arrivare dopo la pagina:
+ *  disponibile() lo richiede finché non risponde «pronta», poi non lo chiede più. */
+export function creaVoceNativa(d: DatiScelta & { ponte: Ponte; doc: Document }): Voce {
+  const { lega, livello, scrivi } = creaScelta(d);
+  let pronta = false;
+  return {
+    disponibile(): boolean {
+      if (!pronta) pronta = d.ponte.invia({ tipo: 'voce-stato' })?.pronta === true;
+      return pronta;
+    },
+    sblocca: lega,
+    parla(testo: string, forzato?: LivelloVoce): void {
+      lega();
+      if (d.doc.visibilityState !== 'visible') return;
+      const lvl = forzato ?? livello();
+      if (lvl === 'off') return;
+      d.ponte.invia({ tipo: 'voce', testo, volume: COSTANTI.voce[lvl], velocita: COSTANTI.voce.rate });
+    },
+    zitta(): void {
+      d.ponte.invia({ tipo: 'voce-zitta' });
+    },
+    livello,
+    impostaLivello: scrivi,
+  };
 }

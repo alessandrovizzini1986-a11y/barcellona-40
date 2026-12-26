@@ -47,6 +47,14 @@ describe('verificaCartella', () => {
     expect(p.map((x) => x.file).sort()).toEqual(['altro.json', 'assets/nascosto.json']);
   });
 
+  it('il file dell\'app Android e versione.json sotto app/ non sono un problema', async () => {
+    const dir = build({});
+    mkdirSync(join(dir, 'app'));
+    writeFileSync(join(dir, 'app', 'ironhorse.apk'), Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0, 0xff]));
+    writeFileSync(join(dir, 'app', 'versione.json'), JSON.stringify({ codice: 2, nome: '1.1', url: 'ironhorse.apk', note: '' }));
+    expect(await verificaCartella(dir)).toEqual([]);
+  });
+
   it('cartella assente → problema', async () => {
     expect(await verificaCartella(join(radice, 'non-esiste'))).toHaveLength(1);
   });

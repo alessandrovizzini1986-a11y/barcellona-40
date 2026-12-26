@@ -88,6 +88,7 @@ describe('fotografia completa (INV-251): un valore cambiato deve essere una scel
       elenco: 'gym_elenco',                                                      // 3.0: «Inizia» apre l'elenco invece della guida
       blocco: 'gym_blocco_v1',                                                   // cronometro EMOM/AMRAP (Scheda 3)
       novitaTrainer: 'tour_trainer_novita_hub_done',                       // passo «Novità» del trainer (29/11)
+      benvenutoApp: 'gym_app_benvenuto', notificheApp: 'gym_app_notifiche',      // app Android: primo avvio, permesso delle notifiche
     });
     expect(IDB).toEqual({
       nome: 'ironhorse_barcellona40', versione: 1, store: { kv: 'kv', snapshot: 'snapshot', legacy: 'legacy' },

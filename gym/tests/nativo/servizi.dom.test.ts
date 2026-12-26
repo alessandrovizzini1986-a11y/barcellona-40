@@ -1,0 +1,140 @@
+// I Servizi dentro l'app Android: con window.IronHorseNativo creaServizi sceglie, capacità per capacità, gli adattatori
+// nativi di voce, schermo, aptica, file, stampa e timer; dove la capacità manca resta ciò che fa il browser (i Servizi
+// senza ponte sono quelli di tests/integrazione/servizi.dom.test.ts). Guscio vero di gym/index.html in happy-dom.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { COSTANTI } from '../../src/costanti.ts';
+import { azzeraDiagnostica } from '../../src/errori/diagnostica.ts';
+import { creaServizi, type ServiziApp } from '../../src/app/servizi.ts';
+import { LIMITE_NATIVO, pannelloSchermo } from '../../src/ui/allenamento/pannello-voce.ts';
+import { testo } from '../../src/ui/testi.ts';
+import { installaPonteFinto, type OpzioniPonteFinto, type PonteFinto } from '../fabbrica/ponte-finto.ts';
+import { archivioFinto, montaGuscio } from '../integrazione/aiuti.ts';
+
+const ORA = new Date('2026-11-16T18:00:00+01:00');
+
+let s: ServiziApp;
+let finto: PonteFinto;
+
+function crea(o: OpzioniPonteFinto = {}): void {
+  finto = installaPonteFinto(o, window);
+  s = creaServizi({ modo: 'proprietario', archivio: archivioFinto(), rapporto: null, doc: document, win: window });
+}
+const tipi = (): unknown[] => finto.messaggi.map((m) => m['tipo']);
+/** happy-dom non ha window.print: una spia al suo posto, tolta a fine test. */
+function spiaStampa(): ReturnType<typeof vi.fn> {
+  const spia = vi.fn();
+  (window as { print?: unknown }).print = spia;
+  return spia;
+}
+const di = (tipo: string): Record<string, unknown>[] => finto.messaggi.filter((m) => m['tipo'] === tipo);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame'] });
+  vi.setSystemTime(ORA);
+  localStorage.clear();
+  azzeraDiagnostica();
+  montaGuscio();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  delete (window as { IronHorseNativo?: unknown }).IronHorseNativo;
+  delete (window as { print?: unknown }).print;
+});
+
+describe('con tutte le capacità', () => {
+  beforeEach(() => { crea(); });
+
+  it('voce: quella del telefono; disponibile() lo chiede al guscio, la prova del pannello parla col messaggio «voce»', () => {
+    expect(s.voce.disponibile()).toBe(true);
+    s.voce.parla('Vai! Hack squat', 'media');
+    expect(tipi()).toEqual(['voce-stato', 'voce']);
+    expect(di('voce')[0]).toEqual({ tipo: 'voce', testo: 'Vai! Hack squat', volume: COSTANTI.voce.media, velocita: COSTANTI.voce.rate });
+  });
+  it('aptica: il messaggio «vibra»', () => {
+    expect(s.aptica.vibra('serie', 'tocco')).toBe(true);
+    expect(di('vibra')).toEqual([{ tipo: 'vibra', schema: [22] }]);
+  });
+  it('timer: avvio → «timer» coi testi della Focus Bar e schermo acceso; fermo → «timer-ferma» e schermo libero', () => {
+    s.motore.avvia({ sec: 90, label: 'Hack squat', tipo: 'recupero' });
+    expect(di('timer')).toEqual([expect.objectContaining({
+      fine: ORA.getTime() + 90_000, tot: 90, titolo: 'Recupero · Hack squat', fineTitolo: 'Recupero finito', volume: COSTANTI.voce.bassa,
+    })]);
+    expect(String(di('timer')[0]?.['frase'])).toMatch(/^Vai! /);
+    expect(di('schermo')).toEqual([{ tipo: 'schermo', acceso: true }]);
+    expect(s.schermo.stato()).toBe('attivo');
+    s.motore.ferma();
+    expect(tipi().at(-2)).toBe('timer-ferma');
+    expect(di('schermo')).toEqual([{ tipo: 'schermo', acceso: true }, { tipo: 'schermo', acceso: false }]);
+    expect(s.schermo.stato()).toBe('libero');
+  });
+  it('scadenza viva: la frase la dice la pagina col messaggio «voce», dopo aver chiesto timer-esito', () => {
+    s.motore.avvia({ sec: 90, label: 'Hack squat', tipo: 'recupero' });
+    vi.advanceTimersByTime(90_000);
+    const dopo = tipi().slice(tipi().indexOf('timer-esito'));
+    expect(dopo.filter((t) => t === 'timer-esito' || t === 'voce' || t === 'timer-ferma')).toEqual(['timer-esito', 'voce', 'timer-ferma']);
+    expect(di('voce').map((m) => m['testo'])).toEqual(['Dieci secondi', di('timer')[0]?.['frase']]);   // la stessa frase data al guscio
+  });
+  it('salvaFile: file-condividi; con primaSalva file-salva', async () => {
+    expect(await s.salvaFile('a.json', new Blob(['{}']), 'application/json')).toBe('condiviso');
+    expect(await s.salvaFile('b.json', new Blob(['{}']), 'application/json', { primaSalva: true })).toBe('scaricato');
+    expect(tipi()).toEqual(['file-condividi', 'file-salva']);
+  });
+  it('report: «Salva PDF» manda «stampa» col nome del giorno, e window.print non parte', () => {
+    const stampa = spiaStampa();
+    s.router.avvia(s.viste, 'report');
+    document.querySelector<HTMLElement>('#btnPrint')?.click();
+    vi.advanceTimersByTime(COSTANTI.report.stampaDopoMs);
+    expect(di('stampa')).toEqual([{ tipo: 'stampa', nome: 'ironhorse-report-2026-11-16' }]);
+    expect(stampa).not.toHaveBeenCalled();
+  });
+  it('pannello «Schermo»: a telefono bloccato l\'avviso arriva dal guscio, e la riga sotto lo dice', () => {
+    expect(s.timerNativo).toBe(true);
+    s.router.avvia(s.viste, 'allenamento');
+    expect(document.querySelector('#hero .limite')?.textContent).toBe(LIMITE_NATIVO);
+    expect(pannelloSchermo('seduta', true)).toContain(LIMITE_NATIVO);
+    expect(pannelloSchermo('seduta', true)).not.toContain(testo('schermo.limite'));
+    expect(pannelloSchermo('seduta')).toContain(testo('schermo.limite'));
+  });
+  it('diagnostica: «Installata: sì»', async () => {
+    s.router.avvia(s.viste, 'storico');
+    document.querySelector<HTMLElement>('#btnDiagnostica')?.click();
+    await vi.waitFor(() => { expect(document.querySelector('.dati-diagnostica')?.textContent).toContain('Installata: sì'); });
+  });
+});
+
+describe('capacità che mancano: resta il browser', () => {
+  it('senza «stampa» (o se il guscio dice di no): window.print', () => {
+    for (const o of [{ capacita: ['voce'] }, { risposte: { stampa: { ok: false, errore: 'interno' } } }]) {
+      montaGuscio();
+      crea(o);
+      const stampa = spiaStampa();
+      s.router.avvia(s.viste, 'report');
+      document.querySelector<HTMLElement>('#btnPrint')?.click();
+      vi.advanceTimersByTime(COSTANTI.report.stampaDopoMs);
+      expect(stampa).toHaveBeenCalledTimes(1);
+    }
+  });
+  it('solo «aptica»: nessun messaggio di voce, schermo o timer; la voce è quella del browser', () => {
+    crea({ capacita: ['aptica'] });
+    s.voce.disponibile();
+    s.voce.parla('Vai!', 'bassa');
+    s.motore.avvia({ sec: 90, label: 'Hack squat', tipo: 'recupero' });
+    s.motore.ferma();
+    s.aptica.vibra('tap', 'tocco');
+    expect(tipi()).toEqual(['vibra']);
+    expect(s.schermo.stato()).not.toBe('attivo');
+    expect(s.timerNativo).toBe(false);
+    s.router.avvia(s.viste, 'allenamento');
+    expect(document.querySelector('#hero .limite')?.textContent).toBe(testo('schermo.limite'));   // senza timer nativo resta vera quella di sempre
+  });
+  it('ponte rotto: i Servizi nascono e lavorano come nel browser', () => {
+    crea({ rotto: 'lancia' });
+    expect(() => {
+      s.voce.parla('Vai!', 'bassa');
+      s.motore.avvia({ sec: 90, label: 'Hack squat', tipo: 'recupero' });
+      vi.advanceTimersByTime(1000);
+      s.motore.ferma();
+    }).not.toThrow();
+    expect(s.motore.attivo()).toBe(false);
+  });
+});

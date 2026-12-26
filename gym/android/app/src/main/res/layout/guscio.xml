@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Il contenitore prende come padding gli inset di barre, tacca e tastiera (MainActivity). La WebView entra da
+     codice, sotto alla schermata d'errore. Il fondo è lo stesso della finestra, di proposito: sotto le barre di
+     sistema si vede lui, qualunque tema resti alla finestra. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/contenitore"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    tools:ignore="Overdraw">
+
+    <!-- Senza rete al primo avvio (o pagina che non parte): la lingua di «Oggi», una cosa sola da fare. -->
+    <LinearLayout
+        android:id="@+id/errore"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/errore_fondo"
+        android:clickable="true"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="28dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.16"
+            android:text="@string/app_nome"
+            android:textAllCaps="true"
+            android:textColor="@color/testo_2"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/errore_titolo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-light"
+            android:letterSpacing="-0.03"
+            android:lineSpacingMultiplier="0.96"
+            android:text="@string/senza_rete_titolo"
+            android:textColor="@color/testo"
+            android:textSize="34sp" />
+
+        <TextView
+            android:id="@+id/errore_testo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/senza_rete_testo"
+            android:textColor="@color/testo_2"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/riprova"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/tasto_chiaro"
+            android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@null"
+            android:text="@string/riprova"
+            android:textAllCaps="false"
+            android:textColor="@color/inchiostro"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+</FrameLayout>

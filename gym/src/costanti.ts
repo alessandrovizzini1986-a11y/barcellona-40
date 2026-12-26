@@ -11,6 +11,8 @@ export const CHIAVI_LS = {
   elenco: 'gym_elenco',                   // 3.0: '1' = «Inizia» apre l'elenco di sempre invece di «una serie alla volta»
   blocco: 'gym_blocco_v1',               // 2.0: cronometro EMOM/AMRAP in corso (dominio/blocco.ts); si toglie a fine blocco
   novitaTrainer: 'tour_trainer_novita_hub_done',  // 2.0: passo «Novità» (Settimana per esercizio, Tutta la scheda) visto; flag come D-T3
+  benvenutoApp: 'gym_app_benvenuto',     // 3.0, app Android: '1' = al primo avvio si è scelto «Comincio da zero»
+  notificheApp: 'gym_app_notifiche',     // 3.0, app Android: quando si è proposto l'ultima volta il permesso delle notifiche (epoch ms)
 } as const;
 
 /** IndexedDB (bp-1 §8.1): nome unico perché l'origine *.github.io è condivisa con altre app. */

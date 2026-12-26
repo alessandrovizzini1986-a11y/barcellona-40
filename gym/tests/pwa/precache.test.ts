@@ -42,6 +42,10 @@ describe('escludiPredefinito', () => {
       expect(escludiPredefinito(r), r).toBe(false);
     }
   });
+  it('niente sotto app/: il file dell\'app Android e versione.json non entrano nell\'offline', () => {
+    for (const r of ['app/ironhorse.apk', 'app/versione.json', 'app/vecchie/ironhorse-1.apk']) expect(escludiPredefinito(r), r).toBe(true);
+    for (const r of ['assets/app-1.js', 'application.js', 'trainer/app/x.js']) expect(escludiPredefinito(r), r).toBe(false);
+  });
 });
 
 describe('T-SW-10 elencaPrecache', () => {
@@ -53,6 +57,14 @@ describe('T-SW-10 elencaPrecache', () => {
     ]);
     for (const [, r] of voci) expect(r).toMatch(/^[0-9a-f]{16}$/);
     expect(voci.find(([p]) => p === 'index.html')?.[1]).toBe(revDi(Buffer.from('<html>1</html>')));
+  });
+  it('un .apk e versione.json sotto app/ non cambiano né l\'elenco né la versione', () => {
+    distTipica();
+    const prima = elencaPrecache(dir);
+    scrivi('app/ironhorse.apk', 'PK finto');
+    scrivi('app/versione.json', '{"codice":2,"nome":"1.1","url":"ironhorse.apk","note":""}');
+    expect(elencaPrecache(dir)).toEqual(prima);
+    expect(versioneDi(elencaPrecache(dir))).toBe(versioneDi(prima));
   });
   it('accetta un filtro diverso', () => {
     distTipica();

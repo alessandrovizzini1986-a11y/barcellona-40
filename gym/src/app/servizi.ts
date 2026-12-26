@@ -7,12 +7,16 @@
      modifica()/sostituisci() (C-42).
    - cicloVita: l'ordine unico del rientro (§4.4, C-15), registrato da avvio.ts e trainer.ts con pwa/ciclo-vita.ts.
    - Vista trainer (C-32): motore, schermo, cassetto, serie, allenamento, luogo, avvisoPerso sono oggetti nulli che non
-     scrivono nulla; segreti in memoria; niente Focus Bar, cassetto, avviso perso né sezione Dati. */
+     scrivono nulla; segreti in memoria; niente Focus Bar, cassetto, avviso perso né sezione Dati.
+   - App Android (nativo/ponte.ts): dove il guscio dichiara una capacità, qui si sceglie l'adattatore nativo di voce,
+     schermo, aptica, file, stampa e timer; senza ponte ogni scelta ricade su quella del browser. Il resto dell'app
+     Android (tasto Indietro, widget, primo avvio) lo collega avvio.ts con app/android.ts. */
 import type {
   AllenamentoPerTimer, ApiCassetto, ApiLuogo, Archivio, AzioniSerie, Contesto, EventoArchivio, GestoreSchermo,
   IdVista, ModoApp, MotoreTimer, RapportoAvvio, Servizi, Vista,
 } from '../types.ts';
 import { CHIAVI_LS } from '../costanti.ts';
+import { dataLocale } from '../catalogo/calendario.ts';
 import { catalogo } from '../catalogo/catalogo.ts';
 import { creaDepositoSegreti } from '../crypto/segreti.ts';
 import { creaDominio } from '../dominio/dominio.ts';
@@ -21,14 +25,16 @@ import { azioneProtetta, proteggiVista } from '../errori/confine.ts';
 import { annota, tenta, tentaAsync } from '../errori/diagnostica.ts';
 import { creaAptica } from '../feedback/aptica.ts';
 import { conSuono, creaMotoreSuono } from '../feedback/suono.ts';
-import { creaVoce } from '../feedback/voce.ts';
+import { creaVoce, creaVoceNativa } from '../feedback/voce.ts';
+import { creaPonte } from '../nativo/ponte.ts';
 import { sessioneInCorso } from '../persistenza/bonifica.ts';
 import { creaGestoreAggiornamento, type GestoreAggiornamento } from '../pwa/aggiornamento.ts';
 import { creaBannerAggiornamento } from '../pwa/banner-aggiornamento.ts';
 import type { AscoltatoreCicloVita } from '../pwa/ciclo-vita.ts';
 import { salvaFile } from '../pwa/file.ts';
-import { suggerisciInstallazione } from '../pwa/installazione.ts';
+import { eInstallata, suggerisciInstallazione } from '../pwa/installazione.ts';
 import { firmaDocumento, versioneSW } from '../pwa/registra.ts';
+import { creaControlloSchermoNativo } from '../schermo/controllo-nativo.ts';
 import { creaGestoreSchermo } from '../schermo/gestore.ts';
 import { creaControlloSchermo } from '../schermo/wakelock.ts';
 import { creaAvvisoPerso } from '../timer/avviso-perso.ts';
@@ -37,6 +43,7 @@ import { creaMotoreTimer } from '../timer/motore.ts';
 import { tipoDi } from '../timer/nucleo.ts';
 import { creaAzioniSerie } from '../ui/allenamento/azioni.ts';
 import { creaAllenamentoPerTimer } from '../ui/allenamento/per-timer.ts';
+import type { Guida } from '../ui/allenamento/guida.ts';
 import { creaVistaAllenamento } from '../ui/allenamento/vista.ts';
 import { creaCelebrazioni } from '../ui/componenti/festa.ts';
 import { creaToast } from '../ui/componenti/toast.ts';
@@ -58,6 +65,8 @@ import { creaFocusBar } from '../ui/strumenti/focus-bar.ts';
 import { creaCassetto } from '../ui/strumenti/tastierino.ts';
 import { testo } from '../ui/testi.ts';
 import { creaContestoVivo, type ContestoVivo } from './contesto-vivo.ts';
+import { creaNotificheNative } from './notifiche-nativo.ts';
+import { creaTimerNativo } from './timer-nativo.ts';
 
 /** Numero di versione per la diagnostica (impostaVersione): testoDiagnostica scrive già «IronHorse » davanti. Quella
  *  del SW, quando c'è, si aggiunge dopo la registrazione (bp-2 §6.4). */
@@ -93,6 +102,10 @@ export interface ServiziApp extends Servizi {
   impostaRegistrazione(reg: ServiceWorkerRegistration | null): void;
   /** C-33, vista trainer: un Archivio nuovo dietro il getter, poi dominio, Contesto e viste ricalcolati. */
   sostituisciArchivio(a: Archivio): void;
+  /** «Una serie alla volta», per chi la chiude da fuori (il tasto Indietro dell'app Android); null in vista trainer. */
+  readonly guida: Guida | null;
+  /** App Android appena installata: con lo storico vuoto, il foglio «Porta qui il tuo storico» della sezione Dati. */
+  proponiPrimoAvvio(): void;
 }
 
 /* ───────────────────────── oggetti nulli della vista trainer (C-32) ───────────────────────── */
@@ -170,13 +183,13 @@ export function creaServizi(d: {
   const dominio = creaDominio(catalogo, () => archivio.stato.sessioni);
   const ui = creaStatoUi(modo, 'allenamento');
   const toast = creaToast(perId(doc, 'toasts'), doc);
-  const voce = creaVoce({
-    win, doc, storage,
-    sessioneCorrente: () => (trainer ? null : sessioneInCorso(archivio.stato, adesso())?.id ?? null),
-  });
+  const ponte = creaPonte(win);
+  const scelta = { doc, storage, sessioneCorrente: () => (trainer ? null : sessioneInCorso(archivio.stato, adesso())?.id ?? null) };
+  // la WebView non ha la sintesi vocale: con la capacità «voce» parla il telefono, pronto o no (lo dice disponibile())
+  const voce = ponte.ha('voce') ? creaVoceNativa({ ponte, ...scelta }) : creaVoce({ win, ...scelta });
   // SPEC Forge §6.4: l'aptica che suona (volume dal livello della voce); in vista trainer niente suoni (§4.15)
-  const aptica = trainer ? creaAptica({ nav: win.navigator, doc })
-    : conSuono(creaAptica({ nav: win.navigator, doc }), creaMotoreSuono({ win, doc, livello: () => voce.livello() }));
+  const aptica = trainer ? creaAptica({ nav: win.navigator, doc, ponte })
+    : conSuono(creaAptica({ nav: win.navigator, doc, ponte }), creaMotoreSuono({ win, doc, livello: () => voce.livello() }));
   const celebra = creaCelebrazioni({ doc, win, aptica, trainer });
   const segreti = creaDepositoSegreti(trainer ? null : archivio.kv);
 
@@ -193,6 +206,7 @@ export function creaServizi(d: {
   let ultimoControlloSw = adesso();
   let ultimoAvviso: { testo: string; il: number } | null = null;
   let viste: Vista[] = [];
+  let guida: Guida | null = null;
   /** Recupero, plank, RT o modalità trainer: niente banner d'aggiornamento né ricarica a metà serie (bp-2 §6.3). */
   const occupato = (): boolean => motore.attivo() || allenamento.rtInCorsa() || ui.focus.aperto;
 
@@ -243,13 +257,14 @@ export function creaServizi(d: {
     get luogo() { return luogo; },
     segreti,
     get avvisoPerso() { return avvisoPerso; },
+    timerNativo: !trainer && ponte.ha('timer'),
     esegui(nome, fn) {
       azioneProtetta(nome, fn, { toast, dopo: () => { router.invalida('ui'); } })();
     },
     toast,
     conferma: (t) => win.confirm(t),
     chiedi: (t, predefinito) => win.prompt(t, predefinito),
-    salvaFile: (nome, blob, tipo) => salvaFile(nome, blob, tipo, { nav: win.navigator, doc }),
+    salvaFile: (nome, blob, tipo, opz) => salvaFile(nome, blob, tipo, { nav: win.navigator, doc, ponte, ...opz }),
     adesso,
 
     contestoVivo,
@@ -325,6 +340,8 @@ export function creaServizi(d: {
       router.invalida('ricaricato');
       intestazione.aggiorna();
     },
+    get guida() { return guida; },
+    proponiPrimoAvvio() { sezione?.proponiPrimoAvvio(); },
   };
 
   const aggiornamento = creaGestoreAggiornamento({
@@ -345,9 +362,20 @@ export function creaServizi(d: {
     avvisoPerso = ap;
     const fb = creaFocusBar(perId(doc, 'focus-bar'), () => s);
     focusBar = fb;
+    const timerNativo = s.timerNativo ? creaTimerNativo({ ponte, allenamento: () => allenamento, voce, ora: adesso }) : null;
+    // la notifica di fine recupero ha bisogno del permesso: lo si propone a recupero avviato, mai sopra un'altra cosa aperta
+    const notifiche = timerNativo && ponte.ha('notifiche') ? creaNotificheNative({
+      ponte, host: perId(doc, 'sheetHost'), storage, ora: adesso, pianifica, toast,
+      libero: () => {
+        const t = motore.stato();
+        return t !== null && tipoDi(t) === 'recupero' && t.fine > adesso() && doc.visibilityState !== 'hidden'
+          && cassetto.aperto() === null && doc.querySelector('#sheetHost .sheet, #tutHost .tut') === null;
+      },
+    }) : null;
     const esegui = creaEsecutoreEffetti({
       vista: () => fb, allenamento: () => allenamento, celebra: () => celebra, voce, aptica, avvisoPerso: ap,
       motore: () => motore, ora: adesso, dopoChiusura: () => { banner.aggiorna(); },
+      ...(timerNativo ? { giaAvvisato: timerNativo.avvisato } : {}),
     });
     motore = creaMotoreTimer({
       ora: adesso, pianifica, annulla, storage, visibile: () => doc.visibilityState !== 'hidden',
@@ -360,7 +388,9 @@ export function creaServizi(d: {
       dopoAvvio: (t) => {
         if (tipoDi(t) !== 'plank') celebra.precaricaCavallo();
         ap.chiudi();
+        if (tipoDi(t) === 'recupero') notifiche?.suRecupero();
       },
+      ...(timerNativo ? { dopoStato: timerNativo.osserva } : {}),
       uid: () => Math.random().toString(36).slice(2, 10),
       ascoltaStorage: (cb) => {
         const f = (e: StorageEvent): void => { if (e.key === null || e.key === CHIAVI_LS.timer) cb(); };
@@ -370,7 +400,7 @@ export function creaServizi(d: {
     });
     const api = 'wakeLock' in win.navigator ? win.navigator.wakeLock : null;
     schermo = creaGestoreSchermo({
-      controllo: creaControlloSchermo({ api, doc }), storage, trainer: false,
+      controllo: ponte.ha('schermo') ? creaControlloSchermoNativo(ponte) : creaControlloSchermo({ api, doc }), storage, trainer: false,
       motore: () => motore, allenamento: () => allenamento, ora: adesso, pianifica, annulla,
     });
     cassetto = creaCassetto(perId(doc, 'cassetto'), () => s);
@@ -393,8 +423,8 @@ export function creaServizi(d: {
   const intestazione = creaIntestazione(perId(doc, 'testata'), s);
 
   const sezione = trainer ? null : creaSezioneDati(s, {
-    versioneApp: versioneSW, installazione: suggerisciInstallazione(win), rapporto: d.rapporto,
-    idb: tenta('servizi', () => win.indexedDB) ?? null, storage,
+    versioneApp: versioneSW, installazione: suggerisciInstallazione(win), installata: eInstallata(win), rapporto: d.rapporto,
+    idb: tenta('servizi', () => win.indexedDB) ?? null, storage, appAndroid: ponte.info()?.app.nome ?? '',
   });
   // bottone «↑» per tornare in cima, in ogni vista (anche trainer)
   tenta('servizi.su', () => { creaBottoneSu(doc, win); }, 'errore');
@@ -424,13 +454,15 @@ export function creaServizi(d: {
     sezioneDati: (h) => { if (sezione) sezione.disegna(h); else h.innerHTML = ''; },
     bannerTrainer: (h) => { if (d.bannerTrainer) d.bannerTrainer(h); else h.innerHTML = ''; },
   }));
-  vistaReport = proteggi(creaVistaReport(s, perId(doc, 'view-report'), { schedaCompilata: (x) => schedaCompilata(s, x) }));
-  viste = trainer ? [storico, vistaReport] : [
-    proteggi(creaVistaAllenamento(s, perId(doc, 'view-workout'))),       // #focusHost esiste già (index.html)
-    proteggi(creaVistaScheda(s, perId(doc, 'view-plan'))),
-    storico,
-    vistaReport,
-  ];
+  vistaReport = proteggi(creaVistaReport(s, perId(doc, 'view-report'), {
+    schedaCompilata: (x) => schedaCompilata(s, x),
+    // app Android: window.print() nella WebView non fa nulla, stampa (e salva il PDF) il guscio
+    stampa: () => ponte.ha('stampa') && ponte.invia({ tipo: 'stampa', nome: 'ironhorse-report-' + dataLocale(adesso()) }) !== null,
+  }));
+  const vistaAllenamento = trainer ? null : creaVistaAllenamento(s, perId(doc, 'view-workout'));   // #focusHost esiste già (index.html)
+  guida = vistaAllenamento?.guida ?? null;
+  viste = vistaAllenamento ? [proteggi(vistaAllenamento), proteggi(creaVistaScheda(s, perId(doc, 'view-plan'))), storico, vistaReport]
+    : [storico, vistaReport];
 
   // §4.2 punto 4 (INV-062): il giorno del boot
   if (!trainer) ui.giorno = giornoAlBoot(dominio, contestoVivo.contesto());

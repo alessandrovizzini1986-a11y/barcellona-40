@@ -88,7 +88,9 @@ function zona(rel: string): string {
 const B = ['costanti', 'diagnostica'];
 /** Valori ammessi per zona importatrice: zone o file precisi ('catalogo/calendario.ts'). Intra-zona sempre ammesso.
  *  Oltre alla tabella (segnalato nel rapporto P01): costanti ed errori/diagnostica.ts sono la base di tutti i moduli
- *  con effetti (annota/tenta, §5.1), e P04 legge anche data/contributi.json (C-12, §1.2). */
+ *  con effetti (annota/tenta, §5.1), e P04 legge anche data/contributi.json (C-12, §1.2).
+ *  nativo/ (il ponte verso l'app Android) è una foglia: la usano app, il gruppo pwa/feedback/schermo/timer e il
+ *  salvagente; la UI no, le funzioni native le arrivano già scelte dai Servizi. */
 const AMMESSI: Readonly<Record<string, readonly string[]>> = {
   types: [], costanti: [], messaggi: [], proiezione: [],
   catalogo: ['costanti', 'data'],
@@ -97,10 +99,11 @@ const AMMESSI: Readonly<Record<string, readonly string[]>> = {
   dominio3: ['costanti', 'catalogo'],
   dominio4: ['costanti', 'catalogo', 'dominio3', 'data/landmark-rp.json', 'data/contributi.json'],
   crypto: [],
+  nativo: [...B],
   condivisione: [...B, 'crypto', 'persistenza', 'proiezione'],
-  errori: [...B, 'ui/dom.ts'],
+  errori: [...B, 'ui/dom.ts', 'nativo'],
   sw: ['messaggi'],
-  pwa: [...B, 'messaggi'],
+  pwa: [...B, 'messaggi', 'nativo'],
   'ui-base': [...B, 'catalogo', 'dominio3', 'css'],
   'ui-allenamento': [...B, 'ui-base', 'catalogo', 'dominio3', 'dominio4', 'persistenza/bonifica.ts', 'css'],
   'ui-strumenti': [...B, 'ui-base', 'dominio3', 'dominio4', 'css'],
@@ -215,6 +218,16 @@ describe('il controllo riconosce le violazioni (file finti)', () => {
     ['src/catalogo/catalogo.ts', "import x from 'lodash';", /pacchetti/],
     ['src/catalogo/catalogo.ts', "const m = import.meta.glob('../data/scheda-*.json', { eager: true });", null],
     ['src/timer/motore.ts', "import { x } from '../ui/testi.ts';", /pwa non può importare/],
+    ['src/nativo/ponte.ts', "import { annota } from '../errori/diagnostica.ts';\nimport { COSTANTI } from '../costanti.ts';", null],
+    ['src/nativo/ponte.ts', "import { FRASI } from '../feedback/frasi.ts';", /nativo non può importare/],
+    ['src/nativo/ponte.ts', "import { tenta } from '../errori/salvagente.ts';", /nativo non può importare/],
+    ['src/feedback/voce.ts', "import type { Ponte } from '../nativo/ponte.ts';", null],
+    ['src/schermo/controllo-nativo.ts', "import type { Ponte } from '../nativo/ponte.ts';", null],
+    ['src/pwa/file.ts', "import { consegnaFile } from '../nativo/ponte.ts';", null],
+    ['src/errori/salvagente.ts', "import { consegnaFile } from '../nativo/ponte.ts';", null],
+    ['src/ui/allenamento/guida.ts', "import { creaPonte } from '../../nativo/ponte.ts';", /ui-allenamento non può importare/],
+    ['src/ui/report/vista.ts', "import type { Ponte } from '../../nativo/ponte.ts';", /ui-report non può importare tipi/],
+    ['src/dominio/target.ts', "import { creaPonte } from '../nativo/ponte.ts';", /dominio3 non può importare/],
     ['src/app/servizi.ts', "import { azioneProtetta } from '../errori/confine.ts';\nimport x from '../ui/storico/vista.ts';", null],
     ['scripts/pubblica.ts', "import { pubblicabile } from '../src/persistenza/proiezione.ts';\nimport { readFile } from 'node:fs/promises';", null],
     ['scripts/pubblica.ts', "import s from '../src/data/scheda-1.json';", /JSON/],

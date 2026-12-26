@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Il widget «Prossimo allenamento»: riga piccola, titolo, riga sotto, e a destra la stella col conteggio.
+     Così com'è (senza dati) dice «Apri IronHorse»: è ciò che si vede finché l'app non ha mandato niente.
+     L'id di sistema «background» dice ad Android 12+ quale vista porta gli angoli arrotondati. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_fondo"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="6dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_sopra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:ellipsize="end"
+            android:letterSpacing="0.14"
+            android:singleLine="true"
+            android:text="@string/app_nome"
+            android:textAllCaps="true"
+            android:textColor="@color/testo_2"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_titolo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="-0.01"
+            android:singleLine="true"
+            android:text="@string/widget_vuoto_titolo"
+            android:textColor="@color/testo"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/widget_riga"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="@string/widget_vuoto_riga"
+            android:textColor="@color/testo_2"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_stella"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@string/widget_stella"
+            android:src="@drawable/ic_stella" />
+
+        <TextView
+            android:id="@+id/widget_conteggio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:textColor="@color/testo"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+</LinearLayout>

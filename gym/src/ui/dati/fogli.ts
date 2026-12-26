@@ -9,7 +9,7 @@ import { annota } from '../../errori/diagnostica.ts';
 import { apriFoglio } from '../componenti/foglio.ts';
 import { $, delega, html, type Grezzo } from '../dom.ts';
 import { fmtData, fmtOra } from '../formato.ts';
-import { testo } from '../testi.ts';
+import { NOME_TRAINER, testo } from '../testi.ts';
 
 /** Testi nuovi di P06 che non stanno nel catalogo di ui/testi.ts (P07): rapporto P06. */
 export const T = {
@@ -46,6 +46,13 @@ export const T = {
   quarantenaSpiega: 'Queste voci non erano leggibili: non le uso, ma restano nei backup.',
   diagnosticaTitolo: '🩺 Diagnostica',
   diagnosticaSpiega: 'Resta sul telefono. Copiala solo se vuoi mandarla a chi ti aiuta: chiavi e passphrase sono oscurate.',
+  primoTitolo: 'Porta qui il tuo storico',
+  primoSpiega: 'Le sedute che hai già fatto arrivano in un attimo. Da dove le prendo?',
+  primoLink: 'Incolla il link del trainer',
+  primoLinkSotto: 'Quello che hai mandato a ' + NOME_TRAINER + ': le sedute arrivano dal sito.',
+  primoFile: 'Scegli il file di backup',
+  primoFileSotto: 'Un file ironhorse-backup che hai salvato dall\'altra app.',
+  primoZero: 'Comincio da zero',
 } as const;
 
 const MOTIVI: Readonly<Record<MotivoSnapshot, string>> = {
@@ -238,6 +245,32 @@ export function mostraLink(host: HTMLElement, url: string, toast: (t: string, s?
   }, (azione, _el, fine, f) => {
     if (azione === 'info-chiudi') fine(null);
     else if (azione === 'link-copia') copia(url, toast, campo(f, 'link'));
+  });
+}
+
+/** Primo avvio dell'app Android con lo storico vuoto (IronHorse 3, stile in app-android.css): le due strade della
+ *  sezione Dati, una cosa alla volta. Il foglio si chiude e lascia il posto al flusso scelto, che è quello di sempre:
+ *  `ripristina` chiede il link, `importa` riceve il file. `daZero` solo con «Comincio da zero». */
+export function foglioPrimoAvvio(host: HTMLElement, o: { ripristina: () => void; importa: (f: File) => void; daZero: () => void }): void {
+  const strada = (azione: string, titolo: string, sotto: string): Grezzo =>
+    html`<button type="button" class="f3-strada" data-a="${azione}"><b>${titolo}</b><span>${sotto}</span></button>`;
+  const f = apriFoglio(host, {
+    titolo: T.primoTitolo, classe: 'f3',
+    corpo: html`<p class="f3-testo">${T.primoSpiega}</p>
+      ${strada('primo-link', T.primoLink, T.primoLinkSotto)}${strada('primo-file', T.primoFile, T.primoFileSotto)}
+      <input type="file" data-a="primo-scelto" accept="application/json,.json" hidden>
+      <button type="button" class="f3-lieve" data-a="primo-zero">${T.primoZero}</button>`,
+  });
+  delega(f.el, 'click', (azione) => {
+    if (azione === 'primo-link') { f.chiudi(); o.ripristina(); }
+    else if (azione === 'primo-file') $<HTMLInputElement>('input[type="file"]', f.el)?.click();
+    else if (azione === 'primo-zero') { o.daZero(); f.chiudi(); }
+  });
+  delega(f.el, 'change', (azione, el) => {
+    const file = azione === 'primo-scelto' ? (el as HTMLInputElement).files?.[0] : undefined;
+    if (!file) return;
+    f.chiudi();
+    o.importa(file);
   });
 }
 
