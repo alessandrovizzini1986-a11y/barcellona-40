@@ -111,6 +111,15 @@ describe('con tutte le capacità', () => {
     expect(document.querySelector('#hero [data-a="notifiche"]')).toBeNull();
     expect(document.getElementById('toasts')?.textContent).toContain('Notifiche attive');
   });
+  it('rientro (cicloVita.visibile): «pronto» ridetto al guscio, in fondo, perché quello dell\'avvio può essersi perso', () => {
+    expect(di('pronto')).toEqual([]);                          // quello dell'avvio lo manda main.ts, non i Servizi
+    s.cicloVita.visibile?.(false);
+    expect(di('pronto')).toEqual([{ tipo: 'pronto' }]);
+    expect(tipi().at(-1)).toBe('pronto');                      // dopo la riconciliazione del timer, lo schermo e i permessi
+    s.cicloVita.nascosta?.();
+    s.cicloVita.visibile?.(false);
+    expect(di('pronto')).toHaveLength(2);                      // a ogni rientro
+  });
   it('diagnostica: «Installata: sì»', async () => {
     s.router.avvia(s.viste, 'storico');
     document.querySelector<HTMLElement>('#btnDiagnostica')?.click();

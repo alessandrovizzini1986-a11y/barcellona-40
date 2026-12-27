@@ -3,6 +3,7 @@
    iniettata (indexedDB nel browser, fake-indexeddb nei test). Nessuna logica dei dati qui: solo struttura e I/O. */
 import type { DepositoKv, Meta, Snapshot, Stato, TipoErroreIDB, VoceLegacy } from '../types.ts';
 import { IDB } from '../costanti.ts';
+import { annota, tenta } from '../errori/diagnostica.ts';
 
 export class ErroreIDB extends Error {
   readonly tipo: TipoErroreIDB;
@@ -59,10 +60,20 @@ export function apriDB(o: OpzioniApertura): Promise<IDBDatabase> {
     }, o.timeoutMs);
     req.onupgradeneeded = (ev) => {
       const db = req.result;
-      if (ev.oldVersion < 1) {
-        db.createObjectStore(IDB.store.kv);
-        db.createObjectStore(IDB.store.snapshot);
-        db.createObjectStore(IDB.store.legacy);
+      try {
+        if (ev.oldVersion < 1) {
+          db.createObjectStore(IDB.store.kv);
+          db.createObjectStore(IDB.store.snapshot);
+          db.createObjectStore(IDB.store.legacy);
+        }
+      } catch (e) {
+        // La transazione di versione può essere già finita quando l'evento arriva: Chromium 113 (le WebView vecchie) la
+        // annulla dopo 60 s senza risposta dalla pagina, e createObjectStore lancia InvalidStateError. Da qui non deve
+        // uscire: sarebbe un errore non gestito, col toast d'errore globale a chi non ha fatto niente. L'apertura
+        // fallisce con onerror (o col timeout) e l'archivio parte dalla copia locale. abort(): se la transazione è
+        // ancora viva, mai un database di versione 1 senza i suoi store.
+        annota('avviso', 'idb.struttura', e);
+        tenta('idb.struttura', () => { req.transaction?.abort(); });
       }
     };
     req.onblocked = () => { o.suBloccato(); };

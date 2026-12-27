@@ -2,11 +2,12 @@
    <a download> con l'URL revocato dopo COSTANTI.revocaUrlMs (60 s) o all'uscita dalla pagina, mai subito. Da chiamare
    nel tocco, prima di ogni await lento (C-45: chi ha un await crittografico prima passa dal bottone di consegna).
    C-34: su Android .json e .md finiscono quasi sempre nel download; il tipo MIME non si cambia per aggirarlo.
-   Nell'app Android (capacità «file» del ponte) la WebView non ha né share né <a download>: il file va al guscio, che
+   Nell'app Android (ponte presente) la WebView non ha né share né <a download>: il file va al guscio, che
    lo salva nei Download e poi apre il foglio di condivisione ('salvato'); se non riesce a salvarlo resta il foglio
-   ('proposto': nessuno può dire dove sia finito il file). Se il guscio non riesce né l'una né l'altra cosa, o il file
-   non si legge, la promessa RIFIUTA: mai il ripiego sul browser, che lì non farebbe nulla e direbbe «scaricato» (chi
-   chiama mostra l'errore, e un azzeramento si ferma). Vedi consegnaFile in nativo/ponte.ts. */
+   ('proposto': nessuno può dire dove sia finito il file). Se il guscio non riesce né l'una né l'altra cosa, se non
+   dichiara la capacità «file» (o info() non si legge), o se il file non si legge, la promessa RIFIUTA: mai il ripiego
+   sul browser, che lì non farebbe nulla e direbbe «scaricato» (chi chiama mostra l'errore, e un azzeramento si
+   ferma). Si decide sulla presenza del ponte, non sulla capacità. Vedi consegnaFile in nativo/ponte.ts. */
 import { COSTANTI } from '../costanti.ts';
 import { annota } from '../errori/diagnostica.ts';
 import { consegnaFile, creaPonte, type Ponte } from '../nativo/ponte.ts';
@@ -43,7 +44,7 @@ export function salvaFile(nome: string, blob: Blob, tipo: string, d: { nav?: Nav
   const doc = d.doc ?? document;
   const file = new File([blob], nome, { type: tipo });
   const ponte = d.ponte ?? creaPonte();
-  if (!ponte.ha('file')) return conBrowser(file, nav, doc);
+  if (!ponte.presente) return conBrowser(file, nav, doc);
   return file.arrayBuffer().then((b) => consegnaFile(ponte, nome, tipo, new Uint8Array(b))).then((e) => {
     if (e === null) throw new Error('file: consegna nativa non riuscita');
     return e;

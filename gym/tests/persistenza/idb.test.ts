@@ -1,6 +1,7 @@
 // IndexedDB (bp-1 §8, §18 I1–I10): fake-indexeddb con new IDBFactory() per ogni test.
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
+import { azzeraDiagnostica, leggiDiagnostica } from '../../src/errori/diagnostica.ts';
 import {
   ErroreConflitto, ErroreIDB, apriDB, classificaErrore, commit, depositoKv, leggiLegacy, leggiSnapshot, leggiStatoEMeta,
   type OpzioniApertura, type PayloadCommit,
@@ -68,6 +69,52 @@ describe('apriDB (bp-1 §8.2)', () => {
     req.result = { close };
     (req.onsuccess as () => void)();
     expect(close).toHaveBeenCalledTimes(1);
+  });
+  it('transazione di versione già finita all\'arrivo di upgradeneeded (WebView 113, pagina ferma un minuto): il gestore non lancia e l\'apertura fallisce', async () => {
+    azzeraDiagnostica();
+    // l'errore vero letto nel logcat dell'emulatore e ripetuto con Chromium 113
+    const finita = new DOMException('Failed to execute \'createObjectStore\' on \'IDBDatabase\': The database is not running a version change transaction.', 'InvalidStateError');
+    const abort = vi.fn(() => { throw new DOMException('The transaction has finished.', 'InvalidStateError'); });
+    const req: Record<string, unknown> = {
+      result: { createObjectStore: () => { throw finita; } }, transaction: { abort },
+      error: new DOMException('Version change transaction was aborted in upgradeneeded event handler.', 'AbortError'),
+    };
+    const p = apriDB(opz({ open: () => req } as unknown as IDBFactory));
+    // prima della correzione l'eccezione usciva dal gestore: nel browser «Uncaught», cioè il toast d'errore globale
+    expect(() => { (req.onupgradeneeded as (e: { oldVersion: number }) => void)({ oldVersion: 0 }); }).not.toThrow();
+    expect(abort).toHaveBeenCalledTimes(1);
+    (req.onerror as () => void)();
+    await expect(p).rejects.toBeInstanceOf(ErroreIDB);
+    expect(leggiDiagnostica().map((v) => v.livello + ' ' + v.dove + ' ' + v.nome)).toContain('avviso idb.struttura InvalidStateError');
+    azzeraDiagnostica();
+  });
+  it('uno store che non si crea a transazione viva: tutto annullato, mai un database di versione 1 a metà', async () => {
+    azzeraDiagnostica();
+    const vera = new IDBFactory();
+    let rompi = true;
+    // la fabbrica consegna la richiesta vera; il primo ascoltatore di upgradeneeded fa lanciare la seconda createObjectStore
+    const f = {
+      open: (nome: string, v?: number) => {
+        const r = vera.open(nome, v);
+        r.addEventListener('upgradeneeded', () => {
+          if (!rompi) return;
+          const db = r.result, crea = db.createObjectStore.bind(db);
+          let n = 0;
+          db.createObjectStore = (...a: Parameters<IDBDatabase['createObjectStore']>) => {
+            if (++n === 2) throw new Error('guasto di prova');
+            return crea(...a);
+          };
+        });
+        return r;
+      },
+    } as unknown as IDBFactory;
+    await expect(apriDB(opz(f))).rejects.toBeInstanceOf(ErroreIDB);
+    expect(leggiDiagnostica().some((v) => v.dove === 'idb.struttura' && v.messaggio === 'guasto di prova')).toBe(true);
+    rompi = false;
+    const db = await apriDB(opz(f));                 // il database non esiste: si ricrea per intero
+    expect([...db.objectStoreNames].sort()).toEqual(['kv', 'legacy', 'snapshot']);
+    db.close();
+    azzeraDiagnostica();
   });
 });
 

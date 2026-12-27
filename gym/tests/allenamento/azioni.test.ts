@@ -270,7 +270,7 @@ describe('azioni senza scrittura', () => {
     expect(b.avvii[1]).toEqual({ sec: 420, label: 'Mobilità', tipo: 'riscaldamento' });
     // …alla scadenza la voce legge il prossimo passo di allora: la rampa consigliata della leg press
     expect(b.s.allenamento.fraseProssima()).toBe('Vertical leg press. Passo di rampa: 75 per 6');
-    expect(b.s.allenamento.testoProssima()).toBe('Rampa · passo 1/3 · 75 kg × 6');
+    expect(b.s.allenamento.testoProssima()).toBe('rampa 75 × 6 · Vertical leg press');
     rampeManuali(b.s.ui).set('vertical-leg-press', false);          // rampa chiusa a mano: la prima serie, come sempre
     expect(b.s.allenamento.fraseProssima()).toMatch(/^Vertical leg press, serie 1,/);
     await spuntaSerie(b.s, 'vertical-leg-press', 0);                // a seduta cominciata il riscaldamento non si ripropone

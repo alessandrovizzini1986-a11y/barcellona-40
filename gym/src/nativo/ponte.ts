@@ -2,8 +2,8 @@
    sito e gli mette davanti window.IronHorseNativo: due metodi, stringa JSON in e stringa JSON fuori. Nel browser
    l'oggetto non c'è e tutto resta com'è.
    Da qui non esce mai un'eccezione: ponte assente, che lancia, risposta che non è JSON o con ok:false → null, cioè
-   «funzione non disponibile», e chi chiama ripiega su ciò che fa il browser (non per i file, se il guscio dichiara di
-   saperli consegnare: vedi consegnaFile). Una funzione nativa si usa solo se info()
+   «funzione non disponibile», e chi chiama ripiega su ciò che fa il browser (mai per i file, se il ponte è presente:
+   vedi consegnaFile). Una funzione nativa si usa solo se info()
    la elenca fra le capacità (ha()). Foglia: oltre ai tipi importa solo la diagnostica, dove finiscono il tipo del
    messaggio e il codice d'errore, mai i dati. Il permesso GitHub e la chiave del trainer non passano mai di qui. */
 import { annota } from '../errori/diagnostica.ts';
@@ -184,7 +184,7 @@ export function base64(byte: Uint8Array): string {
  *  foglio di condivisione risponde quando si apre, non quando il file è arrivato da qualche parte, quindi da solo è
  *  'proposto' e non promette nulla. Prima di Android 10 il guscio non può scrivere nei Download e a file-salva apre lui
  *  il foglio (lo dice con `dove: "condivisione"`): è 'proposto', senza aprirne un secondo.
- *  null = non consegnato (capacità assente o entrambe le vie fallite). Con la capacità presente chi chiama NON ripiega
+ *  null = non consegnato (capacità assente o entrambe le vie fallite). Col ponte presente chi chiama NON ripiega
  *  sul browser (nella WebView <a download> non fa nulla): lo tratta come un errore. */
 export function consegnaFile(ponte: Ponte, nome: string, mime: string, byte: Uint8Array): 'salvato' | 'proposto' | null {
   if (!ponte.ha('file')) return null;

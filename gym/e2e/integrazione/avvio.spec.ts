@@ -90,3 +90,29 @@ test('«Copia dettagli»: la riga della versione è «IronHorse 2.0», col nome 
   await expect.poll(async () => (await registroPiattaforma(page)).appunti?.split('\n').find((r) => r.startsWith('IronHorse')))
     .toBe('IronHorse 2.0');
 });
+
+test('primo avvio con la transazione di versione di IndexedDB già annullata (WebView 113, pagina ferma un minuto): nessun toast d\'errore, si parte dalla copia locale', async ({ page }) => {
+  const nonGestiti: string[] = [];
+  page.on('pageerror', (e) => { nonGestiti.push(e.name + ': ' + e.message); });
+  // come quando il motore annulla la transazione prima che giri il gestore dell'app: qui la annulla un ascoltatore
+  // registrato per primo, e la createObjectStore dell'app lancia (sull'emulatore: InvalidStateError, «Uncaught»)
+  await page.addInitScript(() => {
+    const vera: unknown = Object.getOwnPropertyDescriptor(IDBFactory.prototype, 'open')?.value;
+    IDBFactory.prototype.open = function (this: IDBFactory, ...a: Parameters<IDBFactory['open']>): IDBOpenDBRequest {
+      const r = (vera as (...x: Parameters<IDBFactory['open']>) => IDBOpenDBRequest).apply(this, a);
+      r.addEventListener('upgradeneeded', () => { r.transaction?.abort(); });
+      return r;
+    };
+  });
+  await apri(page, { ora: ORA });
+  await page.clock.runFor(1500);                                   // oltre i toast d'avvio
+  await expect(page.locator('#dayChips button.on')).toBeVisible();
+  expect(nonGestiti).toEqual([]);
+  await expect(toast(page, 'Qualcosa non ha funzionato')).toHaveCount(0);
+  await tab(page, 'history');
+  await apriPaginaStorico(page, 'dati');
+  await page.locator('#btnDiagnostica').click();
+  const diagnostica = page.locator('#sheetHost pre.dati-diagnostica');
+  await expect(diagnostica).toContainText('Modalità dati: solo-mirror');
+  await expect(diagnostica).toContainText('avviso idb.struttura');
+});

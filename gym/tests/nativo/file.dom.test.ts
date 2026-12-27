@@ -1,7 +1,8 @@
 // File e installazione nell'app Android: salvaFile e il salvagente passano dal ponte (prima i Download, poi il foglio
-// di condivisione). Con la capacità «file», se il guscio non consegna il file NON si ripiega sul browser (nella WebView
-// <a download> non fa nulla e si direbbe «scaricato» senza file): si rifiuta, e chi chiama lo dice. Il browser resta
-// solo per chi la capacità non l'ha; con window.IronHorseNativo l'app è installata.
+// di condivisione). Col ponte presente, se il guscio non consegna il file NON si ripiega sul browser (nella WebView
+// <a download> non fa nulla e si direbbe «scaricato» senza file): si rifiuta, e chi chiama lo dice. Vale anche quando
+// la capacità «file» manca o info() non si legge (ponte rotto). Il browser resta solo per chi il ponte non l'ha; con
+// window.IronHorseNativo l'app è installata.
 // Il browser senza ponte resta quello di tests/pwa/file.dom.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { raccogliSalvagente, scaricaSalvagente } from '../../src/errori/salvagente.ts';
@@ -70,15 +71,21 @@ describe('salvaFile col ponte', () => {
     expect(f.messaggi).toEqual([]);
     expect(clic).toEqual([]);
   });
-  it('capacità «file» mancante o ponte rotto: il browser, subito e senza messaggi (share resta nel tocco)', async () => {
-    for (const o of [{ capacita: ['voce', 'timer'] }, { rotto: 'lancia' as const }]) {
+  it('ponte presente ma capacità «file» mancante, o ponte rotto (info() non si legge): la promessa rifiuta, né share né <a download>', async () => {
+    for (const o of [{ capacita: ['voce', 'timer'] }, { rotto: 'lancia' as const }, { rotto: 'testo' as const }]) {
       const win = {}, n = navChe();
       const f = installaPonteFinto(o, win);
-      const p = salvaFile('a.json', blob(), 'application/json', { nav: n.nav, ponte: creaPonte(win) });
-      expect(n.condivisi).toHaveLength(1);                     // prima di ogni await
-      expect(await p).toBe('condiviso');
+      await expect(salvaFile('a.json', blob(), 'application/json', { nav: n.nav, ponte: creaPonte(win) })).rejects.toThrow('consegna nativa non riuscita');
+      expect(n.condivisi).toEqual([]);
+      expect(clic).toEqual([]);
       expect(f.messaggi).toEqual([]);
     }
+  });
+  it('senza ponte (il browser): share subito, nel tocco, come sempre', async () => {
+    const n = navChe();
+    const p = salvaFile('a.json', blob(), 'application/json', { nav: n.nav, ponte: creaPonte({}) });
+    expect(n.condivisi).toHaveLength(1);                       // prima di ogni await
+    expect(await p).toBe('condiviso');
   });
   it('senza `ponte` guarda window: nell\'app trova IronHorseNativo, nel browser no', async () => {
     const n = navChe();
@@ -102,7 +109,7 @@ describe('salvagente col ponte', () => {
     expect(JSON.parse(contenuto(f.messaggi[0]))).toEqual(s);
     expect(clic).toEqual([]);
   });
-  it('salvataggio fallito → solo condivisione; guscio che non consegna → lancia, senza <a download>; ponte rotto → <a download> come nel browser', async () => {
+  it('salvataggio fallito → solo condivisione; guscio che non consegna, senza capacità «file» o rotto → lancia, senza <a download>; senza ponte → <a download>', async () => {
     const s = await raccogliSalvagente('prova', null, null);
     const f = installaPonteFinto({ risposte: { 'file-salva': KO } }, window);
     expect(scaricaSalvagente(s)).toBe('proposto');
@@ -111,7 +118,12 @@ describe('salvagente col ponte', () => {
     installaPonteFinto({ risposte: { 'file-condividi': KO, 'file-salva': KO } }, window);
     expect(() => scaricaSalvagente(s)).toThrow('consegna nativa non riuscita');
     expect(clic).toEqual([]);
-    installaPonteFinto({ rotto: 'lancia' }, window);
+    for (const o of [{ capacita: ['voce', 'timer'] }, { rotto: 'lancia' as const }]) {
+      installaPonteFinto(o, window);
+      expect(() => scaricaSalvagente(s)).toThrow('consegna nativa non riuscita');
+      expect(clic).toEqual([]);
+    }
+    delete (window as { IronHorseNativo?: unknown }).IronHorseNativo;      // il browser: nulla cambia
     expect(scaricaSalvagente(s)).toBeNull();
     expect(clic).toHaveLength(1);
   });

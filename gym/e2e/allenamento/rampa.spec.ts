@@ -45,3 +45,16 @@ test.describe('rampa dell\'hack squat', () => {
     await expect(page.locator('#cavallata')).toHaveCount(0);
   });
 });
+
+test('Scheda 3: il passo di rampa annunciato dopo un altro timer porta il nome dell\'esercizio, e nella riga della Focus Bar ci sta intero', async ({ page }) => {
+  await apri(page, { ora: '2026-12-28T18:00:00+01:00' });
+  await page.locator('#dayChips button[data-g="A"]').click();
+  await page.locator('[data-a="warm"][data-i="0"]').click();       // aerobico già fatto
+  await page.locator('[data-a="warmgo"][data-i="1"]').click();     // il timer della mobilità: dopo viene l'avvicinamento alla leg press
+  await expect(page.locator('#focus-bar [data-testid="fb-titolo"]')).toContainText('Mobilità');
+  const riga = page.locator('#focus-bar [data-testid="fb-prossima"]');
+  // sotto il titolo di un altro passo, senza il nome la rampa sembrava sua; in forma corta, come la dice la voce
+  await expect(riga).toHaveText('Prossima: rampa 75 × 6 · Vertical leg press');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await riga.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);   // niente puntini (390 e 412 px)
+});

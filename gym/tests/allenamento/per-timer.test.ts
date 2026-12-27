@@ -74,11 +74,11 @@ describe('il prossimo passo è uno solo per guida, voce, Focus Bar e timer nativ
   it('Scheda 3, esercizio da cominciare con la rampa consigliata: testo e frase dicono il passo che la guida mostra', async () => {
     const b = bancoA(), al = b.s.allenamento;
     expect(modelloGuida(b.s, 'oggi')).toMatchObject({ stato: 'rampa', rampa: { k: 0, n: 3, kg: 75, rip: 6 } });
-    expect(al.testoProssima()).toBe('Rampa · passo 1/3 · 75 kg × 6');
+    expect(al.testoProssima()).toBe('rampa 75 × 6 · Vertical leg press');
     expect(al.fraseProssima()).toBe('Vertical leg press. Passo di rampa: 75 per 6');
     await azioni.rampaSpunta(b.s, LP, 0);                           // il passo dopo, come la guida
     expect(modelloGuida(b.s, 'oggi')?.rampa).toMatchObject({ k: 1, kg: 105 });
-    expect(al.testoProssima()).toBe('Rampa · passo 2/3 · 105 kg × 4');
+    expect(al.testoProssima()).toBe('rampa 105 × 4 · Vertical leg press');
     expect(al.fraseProssima()).toBe('Vertical leg press. Passo di rampa: 105 per 4');
     expect(al.prossimaSerie()).toMatchObject({ exId: LP, idx: 0 });  // la serie di lavoro resta quella del dominio
   });
@@ -87,7 +87,7 @@ describe('il prossimo passo è uno solo per guida, voce, Focus Bar e timer nativ
     const tutti = tutteFatte(bancoA().dominio, catalogo.schedaPerId(3) ?? scheda(2), 6, 'A');
     const b = bancoA({ ...tutti, [PD]: [] }), al = b.s.allenamento, m = modelloGuida(b.s, 'oggi');
     expect(m).toMatchObject({ stato: 'rampa', p: { exId: PD, idx: 0 }, rampa: { k: 0, n: 2, kg: 5, rip: 8 } });
-    expect(al.testoProssima()).toBe('Rampa · passo 1/2 · 5 kg × 8');
+    expect(al.testoProssima()).toBe('rampa 5 × 8 · Push down monobraccio al cavo');   // col nome, come la frase
     expect(al.fraseProssima()).toBe('Push down monobraccio al cavo. Passo di rampa: 5 per 8');
   });
 

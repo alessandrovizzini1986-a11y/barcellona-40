@@ -298,6 +298,10 @@ export function creaServizi(d: {
         }
         doc.body.classList.remove('pausa');                                          // 7 (INV-230)
         aggiornaBarre();
+        // app Android: il guscio può aver perso il «pronto» dell'avvio (un onPageStarted arrivato dopo lo cancella) e
+        // credere la pagina non viva per tutta la seduta, con due avvisi a ogni fine recupero. Ridetto a ogni rientro,
+        // lo stato si ripara; per il guscio un «pronto» ripetuto non cambia nulla (MainActivity.webPronta).
+        if (ponte.presente) ponte.invia({ tipo: 'pronto' });
       },
       uscita() {
         void tentaAsync('servizi.flush', archivio.flush(), 'avviso');

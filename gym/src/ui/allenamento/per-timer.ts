@@ -5,13 +5,14 @@
    definizione), testo e frase dicono quel passo: voce, Focus Bar, avviso perso e timer nativo leggono tutti da qui.
    segnaPlank segna la serie del plank finito passando da esitoSpunta (INV-128/129) e non scrive mai senza una seduta
    valida (C-13, N-11). */
-import type { AllenamentoPerTimer, AnnuncioTimer, EffettoSpunta, EpochMs, EsitoPlank, ProssimaSerie, Servizi, Sessione } from '../../types.ts';
+import type { AllenamentoPerTimer, EffettoSpunta, EpochMs, EsitoPlank, ProssimaSerie, Servizi, Sessione } from '../../types.ts';
 import { COSTANTI } from '../../costanti.ts';
 import { annota, tenta, tentaAsync } from '../../errori/diagnostica.ts';
 import { bloccoSalvato } from '../../dominio/blocco.ts';
 import { sessioneInCorso } from '../../persistenza/bonifica.ts';
 import { fraseProssima, prossimaSerie, testoProssima } from '../../dominio/prossima.ts';
 import { esitoSpunta } from '../../dominio/spunta.ts';
+import { fmtNum } from '../formato.ts';
 import { testo } from '../testi.ts';
 import { scorriSottoTestata } from '../scorri.ts';
 import { annuncioRampa } from './azioni.ts';
@@ -35,11 +36,10 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
   };
   /** Il passo di avvicinamento che viene prima di `p`, se la guida lo mostra. Solo dalla Scheda 3: prima la voce dice
    *  sempre la serie di lavoro, come la 1.0. */
-  const avvicinamento = (p: ProssimaSerie | null): AnnuncioTimer | null => {
+  const avvicinamento = (p: ProssimaSerie | null): ReturnType<typeof passoRampa> => {
     const sv = s(), c = corrente(sv);
     if (!p || p.idx !== 0 || !c.giorno || c.ctx.scheda.id < 3) return null;
-    const r = passoRampa(sv, c.giorno, p.exId, c.sessione);
-    return r ? annuncioRampa(r.k, r.n, r) : null;
+    return passoRampa(sv, c.giorno, p.exId, c.sessione);
   };
 
   function segnaPlank(exId: string, idx: number, secondi: number, fine: EpochMs, viva: boolean, sessId: string | null): EsitoPlank {
@@ -103,12 +103,18 @@ export function creaAllenamentoPerTimer(s: () => Servizi,
     prossimaSerie: prossima,
     /** Con l'avvicinamento la frase porta anche il nome: chi ascolta a fine esercizio deve sapere dove andare. */
     fraseProssima: () => {
-      const p = prossima(), a = avvicinamento(p);
-      return p && a ? p.nome + '. ' + a.frase : fraseProssima(p);
+      const p = prossima(), r = avvicinamento(p);
+      return p && r ? p.nome + '. ' + annuncioRampa(r.k, r.n, r).frase : fraseProssima(p);
     },
+    /** Anche il testo scritto (Focus Bar, avviso perso, notifica dell'app) porta il nome: sotto «Recupero · <esercizio
+     *  appena finito>» una rampa senza nome si leggeva come sua. Il passo è in forma corta, quello che dice la voce
+     *  («rampa 5 × 8», senza «passo 1/2» né «kg»): la riga della Focus Bar a 390 px tiene 340 px, e dopo il nome
+     *  «Rampa · passo 1/2 · 5 kg × 8» non ci sta per nessun esercizio. Prima i numeri, poi il nome: se la riga è
+     *  stretta i puntini tagliano la coda del nome, mai il carico. */
     testoProssima: () => {
-      const p = prossima();
-      return p ? avvicinamento(p)?.testo ?? testoProssima(p) : null;
+      const p = prossima(), r = avvicinamento(p);
+      if (!p) return null;
+      return r ? 'rampa ' + fmtNum(r.kg) + ' × ' + String(r.rip) + ' · ' + p.nome : testoProssima(p);
     },
     segnaPlank,
     /** RT in corsa, o un blocco EMOM/AMRAP che sta andando (Scheda 3): per schermo, tour e banner d'aggiornamento è

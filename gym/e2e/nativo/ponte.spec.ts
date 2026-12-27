@@ -24,7 +24,7 @@ const contenuto = (m: Messaggio | undefined): string => Buffer.from(String(m?.['
 test('avvio: «pronto» a fine avvio, nessun timer nel guscio, pannello della voce con la prova che parla dal telefono', async ({ page }) => {
   await avvia(page);
   await expect.poll(() => di(page, 'pronto')).toHaveLength(1);
-  // dei timer il guscio sa solo che non ce ne sono; «pronto» arriva una volta, ad avvio finito
+  // dei timer il guscio sa solo che non ce ne sono; «pronto» arriva una volta ad avvio finito (poi a ogni rientro)
   expect((await messaggi(page)).map((m) => m['tipo']).filter((t) => t === 'pronto' || String(t).startsWith('timer'))).toEqual(['timer-ferma', 'pronto']);
 
   await (await inizia(page)).locator('[data-a="gd-elenco"]').click();
@@ -112,8 +112,9 @@ test('scadenza a pagina nascosta: se il guscio ha già avvisato, al rientro nien
   await expect(g.locator('.gd-quale')).toHaveText('serie 2 di 5');
   await expect(page.locator('#avviso-perso')).toBeHidden();
   const dopo = (await messaggi(page)).slice(prima).map((m) => m['tipo']);
-  // al rientro il guscio sente anche lo schermo e, per la riga del pannello «Schermo», il permesso delle notifiche
-  expect(dopo.filter((t) => t !== 'schermo' && t !== 'permessi')).toEqual(['timer-esito', 'timer-ferma']);
+  // al rientro il guscio sente anche lo schermo e, per la riga del pannello «Schermo», il permesso delle notifiche; in
+  // fondo «pronto» ridetto (quello dell'avvio il guscio può averlo perso: crederebbe la pagina non viva, e due avvisi)
+  expect(dopo.filter((t) => t !== 'schermo' && t !== 'permessi')).toEqual(['timer-esito', 'timer-ferma', 'pronto']);
 });
 
 test('scadenza a pagina nascosta senza avviso del guscio: l\'avviso perso di sempre', async ({ page }) => {
