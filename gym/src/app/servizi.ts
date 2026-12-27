@@ -13,7 +13,7 @@
      Android (tasto Indietro, widget, primo avvio) lo collega avvio.ts con app/android.ts. */
 import type {
   AllenamentoPerTimer, ApiCassetto, ApiLuogo, Archivio, AzioniSerie, Contesto, EventoArchivio, GestoreSchermo,
-  IdVista, ModoApp, MotoreTimer, RapportoAvvio, Servizi, Vista,
+  IdVista, ModoApp, MotoreTimer, RapportoAvvio, Servizi, StatoTimer, Vista,
 } from '../types.ts';
 import { CHIAVI_LS } from '../costanti.ts';
 import { dataLocale } from '../catalogo/calendario.ts';
@@ -210,6 +210,9 @@ export function creaServizi(d: {
   let viste: Vista[] = [];
   let guida: Guida | null = null;
   let notifiche: ReturnType<typeof creaNotificheNative> | undefined;
+  /** Da quando la pagina è visibile senza interruzioni; null se è nascosta. Lo leggono solo gli effetti del timer
+   *  nell'app Android («davanti»): se viene da prima della scadenza, a quell'ora l'app era in primo piano. */
+  let visibileDal: number | null = doc.visibilityState !== 'hidden' ? adesso() : null;
   /** Recupero, plank, RT o modalità trainer: niente banner d'aggiornamento né ricarica a metà serie (bp-2 §6.3). */
   const occupato = (): boolean => motore.attivo() || allenamento.rtInCorsa() || ui.focus.aperto;
 
@@ -278,6 +281,7 @@ export function creaServizi(d: {
     get aggiornamento() { return aggiornamento; },
     cicloVita: {
       nascosta() {
+        visibileDal = null;
         doc.body.classList.add('pausa');
         motore.sospendi();
         contestoVivo.sospendi();
@@ -287,6 +291,8 @@ export function creaServizi(d: {
       visibile() {
         contestoVivo.avvia();                                                         // 1 (A2, INV-028)
         void tentaAsync('servizi.ricarica', archivio.ricaricaSeCambiato(), 'avviso');  // 2
+        // prima del timer; a pagina già visibile (focus, pageshow) resta com'è, e un pageshow a pagina ancora nascosta non conta
+        if (doc.visibilityState !== 'hidden') visibileDal ??= adesso();
         motore.riconcilia();                                                          // 3
         if (allenamento.rtInCorsa()) router.invalida('ui');                          // 4
         schermo.aggiorna();                                                           // 5
@@ -385,7 +391,8 @@ export function creaServizi(d: {
     const esegui = creaEsecutoreEffetti({
       vista: () => fb, allenamento: () => allenamento, celebra: () => celebra, voce, aptica, avvisoPerso: ap,
       motore: () => motore, ora: adesso, dopoChiusura: () => { banner.aggiorna(); },
-      ...(timerNativo ? { giaAvvisato: timerNativo.avvisato } : {}),
+      // app rimasta davanti fino alla scadenza: il guscio ha taciuto, e se la pagina arriva tardi i segnali li dà lei
+      ...(timerNativo ? { giaAvvisato: timerNativo.avvisato, davanti: (t: StatoTimer) => visibileDal !== null && visibileDal <= t.fine } : {}),
     });
     motore = creaMotoreTimer({
       ora: adesso, pianifica, annulla, storage, visibile: () => doc.visibilityState !== 'hidden',

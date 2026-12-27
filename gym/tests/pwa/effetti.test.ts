@@ -12,7 +12,11 @@ import type {
 import { creaOrologioFinto } from '../fabbrica/orologio-finto.ts';
 import { creaStorageFinto } from '../fabbrica/storage-finto.ts';
 
-interface Opz { esitoPlank?: Partial<EsitoPlank>; prossima?: string | null; frase?: string; iniziale?: Record<string, string> }
+interface Opz {
+  esitoPlank?: Partial<EsitoPlank>; prossima?: string | null; frase?: string; iniziale?: Record<string, string>;
+  /** App Android: ciò che rispondono giaAvvisato e davanti; assenti = il browser, che non li passa. */
+  muto?: boolean; davanti?: boolean;
+}
 
 function banco(o: Opz = {}) {
   const orologio = creaOrologioFinto();
@@ -54,6 +58,8 @@ function banco(o: Opz = {}) {
   const esegui = creaEsecutoreEffetti({
     vista: () => ({ timer: (i) => { vista.push(i); } }), allenamento: () => allenamento, celebra: () => celebra,
     voce, aptica, avvisoPerso, motore: m, ora: orologio.ora, dopoChiusura: () => { chiusure++; },
+    ...(o.muto === undefined ? {} : { giaAvvisato: () => o.muto === true }),
+    ...(o.davanti === undefined ? {} : { davanti: () => o.davanti === true }),
   });
   let n = 0;
   motore = creaMotoreTimer({
@@ -275,5 +281,80 @@ describe('T-TM-15 plank perso', () => {
     expect(b.parlato).toEqual([]);
     expect(b.vista).toEqual([]);
     expect(b.storage.getItem(CHIAVI_LS.timer)).toBeNull();
+  });
+});
+
+describe('app Android rimasta davanti, pagina in ritardo oltre i 3 s: il guscio ha taciuto, i segnali arrivano adesso', () => {
+  const FRASE = 'Hack squat, serie 2, 22 e mezzo per lato, 6 ripetizioni';
+  const PROSSIMA = 'Hack squat · S2/4 · 22,5+22,5 × 6';
+  const REC: OpzioniAvvioTimer = { sec: 90, label: 'Hack squat', tipo: 'recupero' };
+  const CAVALLO: OpzioniAvvioTimer = { ...REC, cavallo: true };
+  const RAMPA: OpzioniAvvioTimer = { sec: 60, label: 'Rampa · Hack squat', tipo: 'rampa', cavallo: true,
+    annuncio: { testo: 'Rampa · passo 2/3 · 40 kg × 5', frase: 'Passo di rampa: 40 per 5' } };
+  const TIMER = [REC, CAVALLO, RAMPA, PLANK];
+  /** Pagina sempre visibile ma ferma (una finestra di conferma aperta): quando riparte, il timer è finito da 10 s. */
+  const inRitardo = (o: Opz, x: OpzioniAvvioTimer) => {
+    const b = banco(o);
+    b.avvia(x);
+    b.orologio.imposta(b.T0 + x.sec * 1000 + 10_000);
+    b.orologio.avanza(0);                         // il timeout del motore rimasto in coda gira adesso
+    return b;
+  };
+  const segnali = (b: ReturnType<typeof banco>) => ({ vibrazioni: b.vibrazioni, parlato: b.parlato, cavallate: b.cavallate() });
+  const NESSUNO = { vibrazioni: [], parlato: [], cavallate: 0 };
+
+  it('recupero: vibrazione recupero e «Vai! » + la prossima; il banner dice a che ora è finito', () => {
+    const b = inRitardo({ davanti: true, muto: false }, REC);
+    expect(segnali(b)).toEqual({ vibrazioni: [['recupero', 'sistema']], parlato: ['Vai! ' + FRASE], cavallate: 0 });
+    expect(b.avvisi).toEqual([{ tipo: 'recupero', fineAlle: b.T0 + 90_000, label: 'Hack squat', prossima: PROSSIMA }]);
+    expect(b.vista.at(-1)).toBeNull();            // lo stato l'ha già chiuso il nucleo: niente «VAI!» né lampo sulla barra
+    expect(b.motore.stato()).toBeNull();
+  });
+  it('senza giaAvvisato (nessuno ha chiesto al guscio) vale «non avvisato»: i segnali partono', () => {
+    expect(segnali(inRitardo({ davanti: true }, REC))).toEqual({ vibrazioni: [['recupero', 'sistema']], parlato: ['Vai! ' + FRASE], cavallate: 0 });
+  });
+  it('recupero con cavallo: la cavallata (galoppo incluso) al posto della vibrazione, e «Esercizio finito. Ora: …»', () => {
+    const b = inRitardo({ davanti: true, muto: false }, CAVALLO);
+    expect(segnali(b)).toEqual({ vibrazioni: [], parlato: [FRASI.esercizioFinito + FRASE], cavallate: 1 });
+    expect(b.avvisi).toHaveLength(1);
+  });
+  it('rampa: vibrazione recupero e la frase dell\'annuncio, mai il cavallo', () => {
+    const b = inRitardo({ davanti: true, muto: false }, RAMPA);
+    expect(segnali(b)).toEqual({ vibrazioni: [['recupero', 'sistema']], parlato: ['Vai! Passo di rampa: 40 per 5'], cavallate: 0 });
+    expect(b.avvisi).toEqual([{ tipo: 'rampa', fineAlle: b.T0 + 60_000, label: 'Rampa · Hack squat', prossima: 'Rampa · passo 2/3 · 40 kg × 5' }]);
+  });
+  it('plank: vibrazione esercizio e «Stop. Serie fatta.»; poi come ogni plank perso (serie segnata, recupero ancorato, avviso)', () => {
+    const b = inRitardo({ davanti: true, muto: false }, PLANK);
+    expect(segnali(b)).toEqual({ vibrazioni: [['esercizio', 'sistema']], parlato: [FRASI.stopPlank], cavallate: 0 });
+    expect(b.plank).toEqual([['pl', 1, 45, b.T0 + 45_000, false, 's1']]);
+    expect(b.motore.stato()).toMatchObject({ tipo: 'recupero', inizio: b.T0 + 45_000, fine: b.T0 + 105_000 });
+    expect(b.avvisi).toEqual([{ tipo: 'plank', fineAlle: b.T0 + 45_000, label: 'Plank', plankSerie: 2, prossima: PROSSIMA }]);
+    expect(b.log.slice(-4)).toEqual(['segnaPlank', 'avvio', 'chiudiAvviso', 'avviso']);
+  });
+  it('davanti assente (browser, PWA) o false (rientro dopo un\'assenza): solo il banner, come sempre (N-02)', () => {
+    for (const x of TIMER) {
+      for (const o of [{}, { muto: false }, { davanti: false }, { davanti: false, muto: false }]) {
+        const b = inRitardo(o, x);
+        expect(segnali(b), x.tipo).toEqual(NESSUNO);
+        expect(b.avvisi, x.tipo).toHaveLength(1);
+      }
+    }
+  });
+  it('il guscio ha già avvisato: né segnali né banner, qualunque cosa dica davanti; il plank segna la serie lo stesso', () => {
+    for (const x of TIMER) {
+      for (const o of [{ muto: true }, { muto: true, davanti: false }, { muto: true, davanti: true }]) {
+        const b = inRitardo(o, x);
+        expect(segnali(b), x.tipo).toEqual(NESSUNO);
+        expect(b.avvisi, x.tipo).toEqual([]);
+        expect(b.plank, x.tipo).toHaveLength(x.tipo === 'plank' ? 1 : 0);
+      }
+    }
+  });
+  it('scadenza viva (entro i 3 s): davanti non cambia nulla, i segnali partono una volta sola', () => {
+    const b = banco({ davanti: true, muto: false });
+    b.avvia(REC);
+    b.orologio.avanza(90_000);
+    expect(segnali(b)).toEqual({ vibrazioni: [['recupero', 'sistema']], parlato: [FRASI.dieci, 'Vai! ' + FRASE], cavallate: 0 });
+    expect(b.avvisi).toEqual([]);
   });
 });

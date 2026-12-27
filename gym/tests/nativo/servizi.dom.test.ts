@@ -2,7 +2,7 @@
 // nativi di voce, schermo, aptica, file, stampa e timer; dove la capacità manca resta ciò che fa il browser (i Servizi
 // senza ponte sono quelli di tests/integrazione/servizi.dom.test.ts). Guscio vero di gym/index.html in happy-dom.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { COSTANTI } from '../../src/costanti.ts';
+import { COSTANTI, HAP } from '../../src/costanti.ts';
 import { azzeraDiagnostica } from '../../src/errori/diagnostica.ts';
 import { creaServizi, type ServiziApp } from '../../src/app/servizi.ts';
 import { LIMITE_NATIVO, pannelloSchermo } from '../../src/ui/allenamento/pannello-voce.ts';
@@ -39,6 +39,7 @@ afterEach(() => {
   vi.useRealTimers();
   delete (window as { IronHorseNativo?: unknown }).IronHorseNativo;
   delete (window as { print?: unknown }).print;
+  Reflect.deleteProperty(document, 'visibilityState');
 });
 
 describe('con tutte le capacità', () => {
@@ -124,6 +125,93 @@ describe('con tutte le capacità', () => {
     s.router.avvia(s.viste, 'storico');
     document.querySelector<HTMLElement>('#btnDiagnostica')?.click();
     await vi.waitFor(() => { expect(document.querySelector('.dati-diagnostica')?.textContent).toContain('Installata: sì'); });
+  });
+});
+
+describe('fine recupero con l\'app davanti e la pagina in ritardo: il guscio tace (tocca alla pagina), i segnali li dà lei', () => {
+  const FINE = ORA.getTime() + 90_000;
+  /** document.visibilityState comandabile (happy-dom lo tiene a 'visible'), con la notifica che darebbe pwa/ciclo-vita.ts. */
+  const pagina = (v: DocumentVisibilityState): void => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+    if (v === 'hidden') s.cicloVita.nascosta?.();
+    else s.cicloVita.visibile?.(false);
+  };
+  const recupero = (o: OpzioniPonteFinto = {}): void => {
+    crea(o);
+    s.motore.avvia({ sec: 90, label: 'Hack squat', tipo: 'recupero' });
+  };
+  const banner = (): string | null | undefined => {
+    const host = document.getElementById('avviso-perso');
+    return host?.hidden === false ? host.querySelector('[data-testid="avviso-perso-titolo"]')?.textContent : null;
+  };
+  const VIBRA = [{ tipo: 'vibra', schema: [...HAP.recupero] }];
+
+  it('pagina sempre visibile, timer fermi fino a 10 s dopo la fine (una finestra di conferma aperta): vibrazione, frase e banner', () => {
+    recupero();
+    vi.setSystemTime(FINE + 10_000);
+    vi.advanceTimersByTime(1000);                               // il giro del motore rimasto in coda
+    expect(di('timer-esito')).toHaveLength(1);                  // prima lo si chiede al guscio: non ha avvisato
+    expect(di('vibra')).toEqual(VIBRA);
+    expect(di('voce').map((m) => m['testo'])).toEqual([di('timer')[0]?.['frase']]);
+    expect(banner()).toBe('⏱ Recupero finito alle 18:01');
+    expect(s.motore.attivo()).toBe(false);
+  });
+  it('lo stesso se prima del motore arriva un «rientro» a pagina già visibile (il focus che torna dalla finestra)', () => {
+    recupero();
+    vi.setSystemTime(FINE + 10_000);
+    s.cicloVita.visibile?.(false);
+    expect(di('vibra')).toEqual(VIBRA);
+    expect(di('voce')).toHaveLength(1);
+    expect(banner()).toBe('⏱ Recupero finito alle 18:01');
+  });
+  it('pagina nascosta e di nuovo visibile prima della fine: da lì è rimasta davanti, e in ritardo i segnali arrivano', () => {
+    recupero();
+    pagina('hidden');
+    vi.setSystemTime(ORA.getTime() + 30_000);
+    pagina('visible');
+    vi.setSystemTime(FINE + 10_000);
+    vi.advanceTimersByTime(1000);
+    expect(di('vibra')).toEqual(VIBRA);
+    expect(banner()).toBe('⏱ Recupero finito alle 18:01');
+  });
+  it('pagina nascosta e di nuovo visibile dopo la fine (un rientro): solo il banner, niente segnali in ritardo', () => {
+    recupero();
+    pagina('hidden');
+    vi.setSystemTime(FINE + 10_000);
+    pagina('visible');
+    expect(di('timer-esito')).toHaveLength(1);
+    expect(di('vibra')).toEqual([]);
+    expect(di('voce')).toEqual([]);
+    expect(banner()).toBe('⏱ Recupero finito alle 18:01');
+  });
+  it('un «rientro» annunciato a pagina ancora nascosta (pageshow dalla bfcache) non conta: al rientro vero dopo la fine, solo il banner', () => {
+    recupero();
+    pagina('hidden');
+    vi.setSystemTime(ORA.getTime() + 30_000);
+    s.cicloVita.visibile?.(true);                               // visibilityState è ancora 'hidden'
+    vi.setSystemTime(FINE + 10_000);
+    pagina('visible');
+    expect(di('vibra')).toEqual([]);
+    expect(di('voce')).toEqual([]);
+    expect(banner()).toBe('⏱ Recupero finito alle 18:01');
+  });
+  it('il guscio risponde che ha già avvisato lui: né segnali né banner', () => {
+    recupero();
+    finto.risposte['timer-esito'] = { ok: true, avvisato: true, alle: FINE };
+    vi.setSystemTime(FINE + 10_000);
+    vi.advanceTimersByTime(1000);
+    expect(di('timer-esito')).toHaveLength(1);
+    expect(di('vibra')).toEqual([]);
+    expect(di('voce')).toEqual([]);
+    expect(banner()).toBeNull();
+  });
+  it('senza la capacità «timer» (come nel browser): anche a pagina sempre visibile, in ritardo c\'è solo il banner', () => {
+    recupero({ capacita: ['voce', 'aptica'] });
+    vi.setSystemTime(FINE + 10_000);
+    vi.advanceTimersByTime(1000);
+    expect(di('vibra')).toEqual([]);
+    expect(di('voce')).toEqual([]);
+    expect(banner()).toBe('⏱ Recupero finito alle 18:01');
   });
 });
 

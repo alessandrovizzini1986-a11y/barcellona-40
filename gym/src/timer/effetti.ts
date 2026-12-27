@@ -31,6 +31,11 @@ export function creaEsecutoreEffetti(d: {
    *  era in primo piano. Allora qui niente segnali in ritardo (vibrazione, suono, voce, cavallo) e niente avviso perso;
    *  tutto il resto come sempre: la barra col lampo, il plank che segna la serie, il recupero che parte ancorato. */
   giaAvvisato?: (t: StatoTimer) => boolean;
+  /** App Android: true se la pagina è rimasta visibile senza interruzioni da prima di t.fine: alla scadenza l'app era
+   *  davanti, il guscio ha taciuto perché toccava alla pagina. Se la pagina arriva oltre la tolleranza (timer bloccati
+   *  da una finestra di conferma, pagina lenta) nessuno ha ancora avvisato: i segnali della scadenza partono in ritardo,
+   *  insieme all'avviso perso. Nel browser non c'è, e al rientro vale «niente segnali in ritardo» (N-02). */
+  davanti?: (t: StatoTimer) => boolean;
 }): (e: EffettoTimer) => void {
   const testoProssima = (t: StatoTimer): string | null => t.annuncio?.testo ?? d.allenamento().testoProssima();
   const frase = (t: StatoTimer): string => fraseScadenza(t, () => t.annuncio?.frase ?? d.allenamento().fraseProssima());
@@ -110,9 +115,19 @@ export function creaEsecutoreEffetti(d: {
 
   function persa(t: StatoTimer): void {
     const tipo = tipoDi(t), muto = giaAvvisato(t);
+    const inRitardo = !muto && d.davanti?.(t) === true;      // gli stessi segnali di viva(), adesso
     if (tipo === 'plank') {
+      if (inRitardo) {
+        d.aptica.vibra('esercizio', 'sistema');
+        d.voce.parla(frase(t));
+      }
       plank(t, false, muto);
       return;
+    }
+    if (inRitardo) {
+      if (t.cavallo === true && tipo !== 'rampa') d.celebra().cavallata();
+      else d.aptica.vibra('recupero', 'sistema');
+      d.voce.parla(frase(t));
     }
     if (!muto) d.avvisoPerso.mostra({ tipo, fineAlle: t.fine, label: t.label, prossima: testoProssima(t) }, d.ora());
   }

@@ -103,6 +103,22 @@ export function copia(testoDaCopiare: string, toast: (t: string, s?: 'good' | 'w
   c.writeText(testoDaCopiare).then(() => { toast(T.copiato, 'good'); }, ko);
 }
 
+/** Il selettore di file non copre subito la pagina: un secondo tocco sul bottone prima che arrivi mette in coda un'altra
+ *  richiesta per lo stesso <input type="file">, e dopo la prima scelta il selettore ricompare da solo. */
+const DOPPIO_TOCCO_MS = 700;
+
+/** Per il bottone che apre un selettore di file: false se il click arriva entro DOPPIO_TOCCO_MS dall'ultimo che l'ha
+ *  aperto (sul timeStamp degli eventi). Nessun flag «selettore aperto»: dove l'input non dà l'evento cancel resterebbe
+ *  acceso e il bottone morto. Passato quel tempo il bottone risponde sempre, anche dopo un selettore annullato. */
+export function filtroDoppioTocco(): (e: Event) => boolean {
+  let ultimo = -Infinity;
+  return (e) => {
+    if (e.timeStamp - ultimo < DOPPIO_TOCCO_MS) return false;
+    ultimo = e.timeStamp;
+    return true;
+  };
+}
+
 export type RispostaChiave = { nuova: true } | { chiave: string } | null;
 
 /** bp-5 §6.1 punto 1 e §6.4 punto 2. 'pubblica'/'link'/'anteprima': «Crea una chiave nuova» o «Incolla il link che hai
@@ -262,9 +278,10 @@ export function foglioPrimoAvvio(host: HTMLElement, o: { ripristina: () => void;
       <input type="file" data-a="primo-scelto" accept="application/json,.json" hidden>
       <button type="button" class="f3-lieve" data-a="primo-zero">${T.primoZero}</button>`,
   });
-  delega(f.el, 'click', (azione) => {
+  const nonDoppio = filtroDoppioTocco();
+  delega(f.el, 'click', (azione, _el, e) => {
     if (azione === 'primo-link') { f.chiudi(); o.ripristina(); }
-    else if (azione === 'primo-file') $<HTMLInputElement>('input[type="file"]', f.el)?.click();
+    else if (azione === 'primo-file') { if (nonDoppio(e)) $<HTMLInputElement>('input[type="file"]', f.el)?.click(); }
     else if (azione === 'primo-zero') { o.daZero(); f.chiudi(); }
   });
   delega(f.el, 'change', (azione, el) => {

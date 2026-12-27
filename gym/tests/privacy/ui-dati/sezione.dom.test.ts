@@ -7,6 +7,7 @@ import { creaDepositoSegreti } from '../../../src/crypto/segreti.ts';
 import { azioneProtetta, proteggiVista } from '../../../src/errori/confine.ts';
 import { azzeraDiagnostica } from '../../../src/errori/diagnostica.ts';
 import { creaStatoUi } from '../../../src/ui/stato-ui.ts';
+import { foglioPrimoAvvio } from '../../../src/ui/dati/fogli.ts';
 import { creaSezioneDati } from '../../../src/ui/dati/sezione.ts';
 import type { Archivio, BustaCifrataV1, Contesto, DepositoSegreti, EsitoFile, Servizi, Stato } from '../../../src/types.ts';
 import { stato } from '../../fabbrica/sintetico.ts';
@@ -566,5 +567,47 @@ describe('riquadro d\'errore → «Esporta backup» con l\'esegui vero (bp-5 §8
     await vi.waitFor(() => { expect(b.toast).toHaveBeenCalledWith('Azione non riuscita: riprova.', 'warn'); });
     await new Promise((r) => setTimeout(r, 0));
     expect(crea).not.toHaveBeenCalled();
+  });
+});
+
+describe('doppio tocco sul bottone che apre il selettore di file: una richiesta sola', () => {
+  /** Un click col timeStamp scelto (ms): è su quello che si misura il doppio tocco. */
+  const toccaAlle = (sel: string, ms: number): void => {
+    const e = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(e, 'timeStamp', { value: ms });
+    elemento(sel).dispatchEvent(e);
+  };
+  /** Tocchi ravvicinati, poi a 700 ms dall'apertura: il selettore non manda cancel né change, come quando lo si annulla. */
+  const prova = (bottone: string, input: string): void => {
+    const clic = vi.spyOn(elemento<HTMLInputElement>(input), 'click').mockImplementation(() => undefined);
+    toccaAlle(bottone, 5000);
+    toccaAlle(bottone, 5080);
+    toccaAlle(bottone, 5699);
+    expect(clic).toHaveBeenCalledTimes(1);
+    toccaAlle(bottone, 5700);                     // 700 ms dall'apertura, 1 ms dal tocco scartato: il bottone non resta morto
+    expect(clic).toHaveBeenCalledTimes(2);
+    toccaAlle(bottone, 6399);
+    expect(clic).toHaveBeenCalledTimes(2);
+    toccaAlle(bottone, 60_000);
+    expect(clic).toHaveBeenCalledTimes(3);
+  };
+
+  it('«⬆️ Importa backup»: il secondo tocco entro 700 ms non apre nulla (né azzera il campo); dopo, il bottone riapre', async () => {
+    const b = await banco();
+    b.disegna();
+    const valore = vi.spyOn(elemento<HTMLInputElement>('#fileImport'), 'value', 'set');
+    prova('#btnImport', '#fileImport');
+    expect(valore).toHaveBeenCalledTimes(3);
+    expect(b.errori).toEqual([]);
+  });
+
+  it('primo avvio, «Scegli il file di backup»: lo stesso; gli altri bottoni del foglio non ne risentono', () => {
+    document.body.innerHTML = '<div id="sheetHost"></div>';
+    const o = { ripristina: vi.fn(), importa: vi.fn(), daZero: vi.fn() };
+    foglioPrimoAvvio(elemento('#sheetHost'), o);
+    prova('#sheetHost [data-a="primo-file"] b', '#sheetHost input[type="file"]');   // sul testo del bottone, come un dito
+    toccaAlle('#sheetHost [data-a="primo-link"] b', 60_010);     // 10 ms dopo l'ultima apertura
+    expect(o.ripristina).toHaveBeenCalledTimes(1);
+    expect(foglio()).toBeNull();
   });
 });

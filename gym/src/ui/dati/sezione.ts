@@ -30,8 +30,8 @@ import { $, delega, grezzo, html } from '../dom.ts';
 import { fmtData, fmtOra } from '../formato.ts';
 import { NOME_TRAINER, testo } from '../testi.ts';
 import {
-  apriConsegna, chiediChiave, chiediPassphrase, confermaPiano, copia, foglioCopie, foglioDiagnostica, foglioPrimoAvvio, foglioQuarantena,
-  informa, mostraLink, nuovaPassphrase, T as TF,
+  apriConsegna, chiediChiave, chiediPassphrase, confermaPiano, copia, filtroDoppioTocco, foglioCopie, foglioDiagnostica, foglioPrimoAvvio,
+  foglioQuarantena, informa, mostraLink, nuovaPassphrase, T as TF,
 } from './fogli.ts';
 
 /** Testi nuovi di P06 che non stanno nel catalogo di ui/testi.ts (P07): rapporto P06. I bottoni della 1.0 (r.959–983)
@@ -714,10 +714,11 @@ export function creaSezioneDati(s: Servizi, d: { versioneApp: () => Promise<stri
   const collega = (h: HTMLElement): void => {
     if (collegati.has(h)) return;
     collegati.add(h);
+    const nonDoppio = filtroDoppioTocco();
     delega(h, 'click', (azione, _el, e) => {
       switch (azione) {
         case 'esporta': s.esegui('esporta', sceltaBackup); break;
-        case 'importa': s.esegui('importa', () => {
+        case 'importa': if (nonDoppio(e)) s.esegui('importa', () => {
           const input = $<HTMLInputElement>('#fileImport', h);
           if (input) { input.value = ''; input.click(); }
         }); break;
